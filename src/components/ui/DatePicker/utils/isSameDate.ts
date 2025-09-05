@@ -1,7 +1,9 @@
 import { isSameMonth } from './isSameMonth'
 
-export function isSameDate(date: Date, comparison: Date) {
+export function isSameDate(date: Date | string, comparison: Date | string) {
+    const d = date instanceof Date ? date : new Date(date)
+    const c = comparison instanceof Date ? comparison : new Date(comparison)
     return (
-        isSameMonth(date, comparison) && date.getDate() === comparison.getDate()
+        isSameMonth(d, c) && d.getDate() === c.getDate()
     )
 }

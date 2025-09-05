@@ -1,20 +1,39 @@
 'use client'
 
 import { Card } from '@/components/ui/Card'
-import type { VesselData } from '../types'
-import { calculateTotalUsage } from '../utils'
+import type { StarlinkUsageItem } from '../types'
 
 interface UsageStatsProps {
-    data: VesselData[]
+    data: StarlinkUsageItem[]
+}
+
+// Calculate statistics from API data
+const calculateStats = (data: StarlinkUsageItem[]) => {
+    const uniqueKits = new Set(data.map(item => item.kitNumber))
+    const uniqueVessels = new Set(data.map(item => item.vesselName).filter(Boolean))
+    
+    return data.reduce((totals, item) => ({
+        totalPriority: totals.totalPriority + item.mobilePriorityGb,
+        totalStandard: totals.totalStandard + item.standardGb,
+        totalCombined: totals.totalCombined + item.mobilePriorityGb + item.standardGb,
+        kitCount: uniqueKits.size,
+        vesselCount: uniqueVessels.size
+    }), {
+        totalPriority: 0,
+        totalStandard: 0,
+        totalCombined: 0,
+        kitCount: 0,
+        vesselCount: 0
+    })
 }
 
 export default function UsageStats({ data }: UsageStatsProps) {
-    const stats = calculateTotalUsage(data)
+    const stats = calculateStats(data)
 
     const statCards = [
         {
-            title: 'Total Vessels',
-            value: stats.vesselCount,
+            title: 'Total Kits',
+            value: stats.kitCount,
             suffix: '',
             color: 'text-blue-600 dark:text-blue-400'
         },

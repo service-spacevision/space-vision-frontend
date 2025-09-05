@@ -1,6 +1,8 @@
-export function isSameMonth(date: Date, comparison: Date) {
+export function isSameMonth(date: Date | string, comparison: Date | string) {
+    const d = date instanceof Date ? date : new Date(date);
+    const c = comparison instanceof Date ? comparison : new Date(comparison);
     return (
-        date.getFullYear() === comparison.getFullYear() &&
-        date.getMonth() === comparison.getMonth()
-    )
+        d.getFullYear() === c.getFullYear() &&
+        d.getMonth() === c.getMonth()
+    );
 }

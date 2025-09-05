@@ -1,6 +1,8 @@
 import { cloneElement } from 'react'
 import type { ReactNode, ReactElement } from 'react'
 import type { CommonProps } from '@/@types/common'
+import image from '../../../../public/img/others/auth-split-img.png'
+
 
 interface SplitProps extends CommonProps {
     content?: ReactNode
@@ -13,7 +15,7 @@ const Split = ({ children, content, ...rest }: SplitProps) => {
                 <div className="flex flex-col items-center gap-12">
                     <img
                         className="max-w-[450px] 2xl:max-w-[900px]"
-                        src="/img/others/auth-split-img.png"
+                        src={image.src}
                         alt="auth-split-img"
                     />
                     <div className="text-center max-w-[550px]">

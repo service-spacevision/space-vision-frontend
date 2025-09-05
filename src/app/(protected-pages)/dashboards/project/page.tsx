@@ -8,6 +8,8 @@ import getProjectDashboard from '@/server/actions/getProjectDashboard'
 
 export default async function Page() {
     const data = await getProjectDashboard()
+    console.log({data});
+    
 
     return (
         <div className="flex flex-col gap-4">

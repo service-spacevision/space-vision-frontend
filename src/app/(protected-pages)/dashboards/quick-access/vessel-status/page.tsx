@@ -1,6 +1,8 @@
+'use client'
+
 import { VesselStatusContainer } from './_components'
 
-export default async function Page() {
+export default function Page() {
     return (
         <div className="flex flex-col gap-6 p-6">
             {/* Page Header */}

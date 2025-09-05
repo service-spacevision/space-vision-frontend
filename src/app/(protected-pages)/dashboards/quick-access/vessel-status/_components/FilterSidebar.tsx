@@ -68,6 +68,7 @@ export default function FilterSidebar({ onFiltersChange }: FilterSidebarProps) {
                             Select Date Range:
                         </label>
                         <Select
+                            instanceId="date-range-select"
                             value={dateRangeOptions.find(option => option.value === filters.dateRange)}
                             onChange={(selectedOption) => 
                                 handleFilterChange('dateRange', selectedOption?.value || 'today')
@@ -82,6 +83,7 @@ export default function FilterSidebar({ onFiltersChange }: FilterSidebarProps) {
                             Filter by Vessel:
                         </label>
                         <Select
+                            instanceId="vessel-select"
                             value={vesselOptions.find(option => option.value === filters.vessel)}
                             onChange={(selectedOption) => 
                                 handleFilterChange('vessel', selectedOption?.value || 'all-vessels')
@@ -96,6 +98,7 @@ export default function FilterSidebar({ onFiltersChange }: FilterSidebarProps) {
                             Filter by Group:
                         </label>
                         <Select
+                            instanceId="group-select"
                             value={groupOptions.find(option => option.value === filters.group)}
                             onChange={(selectedOption) => 
                                 handleFilterChange('group', selectedOption?.value || 'all-groups')

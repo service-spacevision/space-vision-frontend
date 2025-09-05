@@ -1,27 +1,51 @@
 'use client'
 
-import { SessionProvider as NextAuthSessionProvider } from 'next-auth/react'
-import SessionContext from './SessionContext'
-import type { Session as NextAuthSession } from 'next-auth'
+import { createContext, useContext } from 'react'
+import { useAuthStore } from '@/store/authStore'
+import type { User } from '@/@types/auth'
 
-type Session = NextAuthSession | null
+interface AuthContextType {
+    user: User | null
+    isAuthenticated: boolean
+    isLoading: boolean
+    logout: () => void
+}
+
+const AuthContext = createContext<AuthContextType | undefined>(undefined)
 
 type AuthProviderProps = {
-    session: Session | null
     children: React.ReactNode
 }
 
-const AuthProvider = (props: AuthProviderProps) => {
-    const { session, children } = props
+const AuthProvider = ({ children }: AuthProviderProps) => {
+    const { user, isAuthenticated, isLoading, clearAuth } = useAuthStore()
+
+    const logout = () => {
+        clearAuth()
+        // Redirect to sign-in page
+        window.location.href = '/sign-in'
+    }
 
     return (
-        /** since the next auth useSession hook was triggering mutliple re-renders, hence we are using the our custom session provider and we still included the next auth session provider, incase we need to use any client hooks from next auth */
-        <NextAuthSessionProvider session={session} refetchOnWindowFocus={false}>
-            <SessionContext.Provider value={session}>
-                {children}
-            </SessionContext.Provider>
-        </NextAuthSessionProvider>
+        <AuthContext.Provider 
+            value={{
+                user,
+                isAuthenticated,
+                isLoading,
+                logout
+            }}
+        >
+            {children}
+        </AuthContext.Provider>
     )
+}
+
+export const useAuth = () => {
+    const context = useContext(AuthContext)
+    if (context === undefined) {
+        throw new Error('useAuth must be used within an AuthProvider')
+    }
+    return context
 }
 
 export default AuthProvider

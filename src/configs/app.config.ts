@@ -1,5 +1,6 @@
 export type AppConfig = {
     apiPrefix: string
+    localApiPrefix: string
     authenticatedEntryPath: string
     unAuthenticatedEntryPath: string
     locale: string
@@ -7,8 +8,9 @@ export type AppConfig = {
 }
 
 const appConfig: AppConfig = {
-    apiPrefix: '/api',
-    authenticatedEntryPath: '/dashboards/ecommerce',
+    apiPrefix: process.env.NEXT_PUBLIC_API_BASE_URL || 'http://103.147.107.239:3000',
+    localApiPrefix: '/api', // For local Next.js API routes (notifications, search, etc.)
+    authenticatedEntryPath: '/dashboards/analytic',
     unAuthenticatedEntryPath: '/sign-in',
     locale: 'en',
     activeNavTranslation: true,

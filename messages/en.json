@@ -25,6 +25,54 @@
                 "adminPanelDesc": "Access admin panel settings"
             }
         },
+
+        "platformManagement" : "Platform Management",
+        "userManagement": {
+            "userManagement": "User Management",
+            "userOverview": "User Overview",
+            "roleManagement": "Role Management",
+            "userManagementDesc": "User management",
+            "userOverviewDesc": "User overview and details",
+            "roleManagementDesc": "User role management and permissions"
+        },
+        "crewManagement": {
+            "crewManagement": "Crew Management",
+            "crewLogin": "Crew Login",
+            "crewLoginDesc": "Crew login management"
+        },
+        "vesselManagement" : {
+            "vesselManagement" : "Vessel Management",
+            "vesselOverview" : "Vessel Overview",
+            "groupOverview" : "Group Overview",
+            "vesselStatus" : "Vessel Status",
+            "vesselManagementDesc" : "Vessel management",
+            "vesselOverviewDesc" : "Overview of all vessels",
+            "GroupOverviewDesc" : "Overview of all groups",
+            "vesselStatusDesc" : "Monitor vessel status"
+        },
+        "telephony" : {
+            "telephony" : "Telephony"
+        },
+        "mikrotikManagement" : {
+            "mikrotikManagement" : "Mikrotik Management",
+            "mikrotikStatus" : "Mikrotik Status",
+            "addmikrotikVessel" : "Add Mikrotik Vessel",
+            "mikrotikManagementDesc" : "Mikrotik management",
+            "mikrotikStatusDesc" : "Monitor Mikrotik status",
+            "addmikrotikVesselDesc" : "Add a new Mikrotik vessel"
+        },
+        "emailManagement" : {
+            "emailManagement" : "Email Management",
+            "emailSender" : "Email Sender",
+            "emailSenderDesc" : "Send emails from the platform"
+        },
+        "pinGenerator" : {
+            "pinGenerator" : "Pin Generator",
+            "generatePin" : "Generate Pin",
+            "pinGeneratorDesc" : "Generate and manage pins",
+            "generatePinDesc" : "Generate new pins"
+        },
+
         "concepts": "Concepts",
         "conceptsAi": {
             "ai": "AI",

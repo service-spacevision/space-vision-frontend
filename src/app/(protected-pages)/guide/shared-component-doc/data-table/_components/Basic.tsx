@@ -1,7 +1,7 @@
-import { useState, useEffect, useMemo } from 'react'
+import { useState, useMemo } from 'react'
 import Button from '@/components/ui/Button'
 import DataTable from '@/components/shared/DataTable'
-import { apiGetCustomers } from '@/services/CustomersService'
+import { useCustomers } from '@/hooks/api'
 import type { ColumnDef, OnSortParam } from '@/components/shared/DataTable'
 
 type Customer = {
@@ -11,23 +11,28 @@ type Customer = {
 }
 
 const Basic = () => {
-    const [data, setData] = useState<Customer[]>([])
-    const [loading, setLoading] = useState(false)
     const [tableData, setTableData] = useState<{
         pageIndex: number
         pageSize: number
         order: '' | 'asc' | 'desc'
         key: string | number
         query: string
-        total: number
     }>({
-        total: 0,
         pageIndex: 1,
         pageSize: 10,
         query: '',
         order: '',
         key: '',
     })
+
+    // Using TanStack Query hook - automatically handles loading, error states, and caching
+    const { data: response, isLoading } = useCustomers<{
+        list: Customer[]
+        total: number
+    }>(tableData)
+
+    const data = response?.list || []
+    const total = response?.total || 0
 
     const columns: ColumnDef<Customer>[] = useMemo(() => {
         return [
@@ -55,52 +60,28 @@ const Basic = () => {
     }, [])
 
     const handlePaginationChange = (pageIndex: number) => {
-        setTableData((prevData) => ({ ...prevData, ...{ pageIndex } }))
+        setTableData((prevData) => ({ ...prevData, pageIndex }))
     }
 
     const handleSelectChange = (pageSize: number) => {
-        setTableData((prevData) => ({ ...prevData, ...{ pageSize } }))
+        setTableData((prevData) => ({ ...prevData, pageSize }))
     }
 
     const handleSort = ({ order, key }: OnSortParam) => {
         setTableData((prevData) => ({
             ...prevData,
-            sort: { order, key },
+            order,
+            key,
         }))
     }
-
-    useEffect(() => {
-        const fetchData = async () => {
-            setLoading(true)
-            const response = await apiGetCustomers<
-                { list: Customer[]; total: number },
-                NonNullable<unknown>
-            >(tableData)
-            if (response) {
-                setData(response.list)
-                setLoading(false)
-                setTableData((prevData) => ({
-                    ...prevData,
-                    ...{ total: response.total },
-                }))
-            }
-        }
-        fetchData()
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [
-        tableData.pageIndex,
-        tableData.order,
-        tableData.key,
-        tableData.pageSize,
-    ])
 
     return (
         <DataTable<Customer>
             columns={columns}
             data={data}
-            loading={loading}
+            loading={isLoading}
             pagingData={{
-                total: tableData.total,
+                total,
                 pageIndex: tableData.pageIndex,
                 pageSize: tableData.pageSize,
             }}
