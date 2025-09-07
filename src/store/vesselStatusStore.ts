@@ -20,7 +20,7 @@ const defaultFilters: FilterOptions = {
     startDate: null,
     endDate: null,
     page: 1,
-    pageSize: 10
+    pageSize: 10 // Shared between table (10, 20, 30, 50, 100) and chart (6, 10, 12, 18, 24) views
 }
 
 export const useVesselStatusStore = create<VesselStatusState>()(

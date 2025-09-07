@@ -32,6 +32,43 @@ export interface StarlinkUsageParams {
     vesselName?: string
 }
 
+// Kit Data API Types
+export interface KitDataSeries {
+    name: string
+    data: number[]
+}
+
+export interface KitDataItem {
+    id: number
+    vessel_name: string
+    vesselkit_number: string
+    startDate: number
+    endDate: number
+    totalPriorityGB: number
+    totalStandardGB: number
+    series: KitDataSeries[]
+    range: string[]
+}
+
+export interface KitDataResponse {
+    success: boolean
+    message: string
+    data: KitDataItem[]
+    pagination: {
+        total: number
+        page: number
+        pageSize: number
+    }
+}
+
+export interface KitDataParams {
+    startDate?: string
+    endDate?: string
+    kitNumber?: string
+    currentPage?: number
+    pageSize?: number
+}
+
 // Transformed Data Types (for UI)
 export interface VesselData {
     vessel: string

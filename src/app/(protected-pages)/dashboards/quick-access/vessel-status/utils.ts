@@ -1,4 +1,85 @@
-import type { VesselData, VesselChartData, FilterOptions } from './types'
+import type { VesselData, VesselChartData, FilterOptions, KitDataParams } from './types'
+
+// Helper function to format dates for API
+export function formatDateForAPI(date: Date | string | null): string | null {
+    if (!date) return null
+    try {
+        const dateObj = date instanceof Date ? date : new Date(date)
+        if (isNaN(dateObj.getTime())) return null
+        
+        const year = dateObj.getFullYear()
+        const month = String(dateObj.getMonth() + 1).padStart(2, '0')
+        const day = String(dateObj.getDate()).padStart(2, '0')
+        
+        return `${year}${month}${day}` // Format: YYYYMMDD
+    } catch {
+        return null
+    }
+}
+
+// Convert FilterOptions to KitDataParams for chart API
+export function buildKitDataParams(filters: FilterOptions): KitDataParams {
+    const params: KitDataParams = {
+        currentPage: filters.page || 1,
+        pageSize: filters.pageSize || 10
+    }
+
+    // Handle date range
+    if (filters.dateRange === 'custom' && filters.startDate && filters.endDate) {
+        const startDate = formatDateForAPI(filters.startDate)
+        const endDate = formatDateForAPI(filters.endDate)
+        
+        if (startDate && endDate) {
+            params.startDate = startDate
+            params.endDate = endDate
+        }
+    } else {
+        // For all predefined ranges, calculate dates
+        const today = new Date()
+        let startDate: Date
+        let endDate: Date
+
+        switch (filters.dateRange) {
+            case 'today':
+                // Today: same date for start and end
+                startDate = new Date(today)
+                endDate = new Date(today)
+                break
+            case 'last-7-days':
+                // Last 7 days: 7 days ago to today
+                startDate = new Date(today)
+                startDate.setDate(today.getDate() - 6) // Include today as the 7th day
+                endDate = new Date(today)
+                break
+            case 'this-month':
+                // This month: 1st day of current month to last day of current month
+                // new Date(year, month + 1, 0) automatically gets the last day of the current month
+                // This works for months with 28, 29, 30, or 31 days
+                startDate = new Date(today.getFullYear(), today.getMonth(), 1)
+                endDate = new Date(today.getFullYear(), today.getMonth() + 1, 0) // Last day of current month
+                break
+            default:
+                // Default to today if no valid range
+                startDate = new Date(today)
+                endDate = new Date(today)
+        }
+
+        const formattedStartDate = formatDateForAPI(startDate)
+        const formattedEndDate = formatDateForAPI(endDate)
+        
+        if (formattedStartDate) params.startDate = formattedStartDate
+        if (formattedEndDate) params.endDate = formattedEndDate
+    }
+
+    // Handle vessel filter - extract vessel name from filter value
+    if (filters.vessel && filters.vessel !== 'all-vessels') {
+        // Note: The API doesn't have vesselName filter for kit-data, but kitNumber could be used
+        // You might need to adjust this based on your API capabilities
+        // For now, we'll skip vessel filtering for kit-data endpoint
+    }
+
+    return params
+}
 
 
 // Formats bytes to GB with decimal places

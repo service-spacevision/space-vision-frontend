@@ -51,8 +51,44 @@ export default function VesselStatusContainer() {
                 params.startDate = startDate
                 params.endDate = endDate
             }
-        } else if (filters.dateRange !== 'today') {
-            params.dateRange = filters.dateRange
+        } else {
+            // For all predefined ranges, calculate dates and send explicit start/end dates
+            const today = new Date()
+            let startDate: Date
+            let endDate: Date
+
+            switch (filters.dateRange) {
+                case 'today':
+                    // Today: same date for start and end
+                    startDate = new Date(today)
+                    endDate = new Date(today)
+                    break
+                case 'last-7-days':
+                    // Last 7 days: 7 days ago to today
+                    startDate = new Date(today)
+                    startDate.setDate(today.getDate() - 6) // Include today as the 7th day
+                    endDate = new Date(today)
+                    break
+                case 'this-month':
+                    // This month: 1st day of current month to last day of current month
+                    // new Date(year, month + 1, 0) automatically gets the last day of the current month
+                    // This works for months with 28, 29, 30, or 31 days
+                    startDate = new Date(today.getFullYear(), today.getMonth(), 1)
+                    endDate = new Date(today.getFullYear(), today.getMonth() + 1, 0) // Last day of current month
+                    break
+                default:
+                    // Default to today if no valid range
+                    startDate = new Date(today)
+                    endDate = new Date(today)
+            }
+
+            const formattedStartDate = formatDate(startDate)
+            const formattedEndDate = formatDate(endDate)
+            
+            if (formattedStartDate && formattedEndDate) {
+                params.startDate = formattedStartDate
+                params.endDate = formattedEndDate
+            }
         }
 
         // Handle vessel filter
@@ -168,10 +204,7 @@ export default function VesselStatusContainer() {
                         pageSize={pageSize}
                     />
                 ) : (
-                    <UsageChart 
-                        // data={usageData}
-                        // loading={isLoading}
-                    />
+                    <UsageChart/>
                 )}
             </div>
 

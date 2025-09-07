@@ -1,14 +1,19 @@
 "use client"
 
 import { useQuery, useInfiniteQuery } from '@tanstack/react-query'
-import { apiGetStarlinkUsage } from '@/services/StarlinkService'
-import type { StarlinkUsageParams } from '@/app/(protected-pages)/dashboards/quick-access/vessel-status/types'
+import { apiGetStarlinkUsage, apiGetStarlinkKitData } from '@/services/StarlinkService'
+import type { 
+    StarlinkUsageParams, 
+    KitDataParams 
+} from '@/app/(protected-pages)/dashboards/quick-access/vessel-status/types'
 
 // Query Keys
 export const starlinkKeys = {
     all: ['starlink'] as const,
     usage: () => [...starlinkKeys.all, 'usage'] as const,
     usageList: (params: StarlinkUsageParams) => [...starlinkKeys.usage(), 'list', params] as const,
+    kitData: () => [...starlinkKeys.all, 'kit-data'] as const,
+    kitDataList: (params: KitDataParams) => [...starlinkKeys.kitData(), 'list', params] as const,
 }
 
 // Main Starlink Usage Query - handles all use cases
@@ -21,6 +26,17 @@ export const useStarlinkUsage = (params: StarlinkUsageParams = {}, enabled = tru
          * staleTime : This mean that the data will be considered fresh for 5 minutes
          * gcTime : This mean that the data will be garbage collected after 10 minutes
          */
+        staleTime: 1000 * 60 * 5, // 5 minutes 
+        gcTime: 1000 * 60 * 10, // 10 minutes
+    })
+}
+
+// Kit Data Query for Charts
+export const useStarlinkKitData = (params: KitDataParams = {}, enabled = true) => {
+    return useQuery({
+        queryKey: starlinkKeys.kitDataList(params),
+        queryFn: () => apiGetStarlinkKitData(params),
+        enabled,
         staleTime: 1000 * 60 * 5, // 5 minutes 
         gcTime: 1000 * 60 * 10, // 10 minutes
     })

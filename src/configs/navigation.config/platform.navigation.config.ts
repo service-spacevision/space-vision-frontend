@@ -123,7 +123,7 @@ const platformNavigationConfig: NavigationTree[] = [
                 subMenu: [
                     {
                         key: 'platform.vesselManagement.vesselOverview',
-                        path: `${PLATFORM_PREFIX_PATH}/vesselManagement/vessel-overview`,
+                        path: `${PLATFORM_PREFIX_PATH}/vessel-management/vessel-overview`,
                         title: 'Vessel Overview',
                         translateKey: 'nav.vesselManagement.vesselOverview',
                         icon: 'vesselOverview',

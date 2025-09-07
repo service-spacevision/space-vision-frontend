@@ -17,11 +17,8 @@ interface FilterModalProps {
 
 const dateRangeOptions = [
     { value: 'today', label: 'Today' },
-    { value: 'yesterday', label: 'Yesterday' },
     { value: 'last-7-days', label: 'Last 7 Days' },
-    { value: 'last-30-days', label: 'Last 30 Days' },
     { value: 'this-month', label: 'This Month' },
-    { value: 'last-month', label: 'Last Month' },
     { value: 'custom', label: 'Custom Range' }
 ]
 
