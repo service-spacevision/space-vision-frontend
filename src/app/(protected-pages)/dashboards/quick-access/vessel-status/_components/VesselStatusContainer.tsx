@@ -10,6 +10,7 @@ import { Button } from '@/components/ui/Button'
 import { HiOutlineFilter } from 'react-icons/hi'
 import { useVesselStatusStore } from '@/store/vesselStatusStore'
 import { useStarlinkUsage } from '@/hooks/api'
+import { formatDateForAPI } from '../utils'
 import type { FilterOptions } from '../types'
 
 export default function VesselStatusContainer() {
@@ -25,27 +26,10 @@ export default function VesselStatusContainer() {
             pageSize: filters.pageSize || 10
         }
 
-        // Helper function to format dates
-        const formatDate = (date: Date | string | null): string | null => {
-            if (!date) return null
-            try {
-                const dateObj = date instanceof Date ? date : new Date(date)
-                if (isNaN(dateObj.getTime())) return null
-                
-                const year = dateObj.getFullYear()
-                const month = String(dateObj.getMonth() + 1).padStart(2, '0')
-                const day = String(dateObj.getDate()).padStart(2, '0')
-                
-                return `${year}-${month}-${day}`
-            } catch {
-                return null
-            }
-        }
-
         // Handle date range
         if (filters.dateRange === 'custom' && filters.startDate && filters.endDate) {
-            const startDate = formatDate(filters.startDate)
-            const endDate = formatDate(filters.endDate)
+            const startDate = formatDateForAPI(filters.startDate)
+            const endDate = formatDateForAPI(filters.endDate)
             
             if (startDate && endDate) {
                 params.startDate = startDate
@@ -82,8 +66,8 @@ export default function VesselStatusContainer() {
                     endDate = new Date(today)
             }
 
-            const formattedStartDate = formatDate(startDate)
-            const formattedEndDate = formatDate(endDate)
+            const formattedStartDate = formatDateForAPI(startDate)
+            const formattedEndDate = formatDateForAPI(endDate)
             
             if (formattedStartDate && formattedEndDate) {
                 params.startDate = formattedStartDate

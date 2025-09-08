@@ -9,7 +9,7 @@ const Page = () => {
             <p>
                 TanStack Query (formerly React Query) is now integrated into this project alongside Axios. 
                 It provides powerful data fetching, caching, synchronization, and server state management 
-                capabilities that significantly improve your app's performance and user experience.
+                capabilities that significantly improve your app&apos;s performance and user experience.
             </p>
             
             <div className="mt-10" id="benefits">
@@ -208,7 +208,7 @@ const SignUpForm = () => {
             <div className="mt-10" id="creating-hooks">
                 <h5>Creating Custom API Hooks</h5>
                 <p>
-                    You can create custom hooks for your API endpoints. Here's the pattern used in this project:
+                    You can create custom hooks for your API endpoints. Here&apos;s the pattern used in this project:
                 </p>
                 
                 <SyntaxHighlighter language="ts">{`// src/hooks/api/useMyFeature.ts

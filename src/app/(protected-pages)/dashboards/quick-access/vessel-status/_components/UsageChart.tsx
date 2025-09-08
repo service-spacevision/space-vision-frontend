@@ -152,7 +152,7 @@ const UsageChart = () => {
                 </div>
 
                 {/* Chart Grid */}
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">{kitData.map((vessel) => {
+                <div className="grid grid-cols-1 md:grid-cols-1 xl:grid-cols-2 gap-6">{kitData.map((vessel) => {
                     // Transform API data to chart format
                     const prioritySeries = vessel.series.find(s => s.name === 'mobile_priority_gb')
                     const standardSeries = vessel.series.find(s => s.name === 'standard_gb')
@@ -256,7 +256,7 @@ const UsageChart = () => {
                                 </div>
                             )}
                         </div>
-                        <div style={{ minWidth: 130 }}>
+                        <div style={{ minWidth: 230 }}>
                             <Select<PageSizeOption>
                                 size="sm"
                                 isSearchable={false}

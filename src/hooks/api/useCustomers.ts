@@ -1,4 +1,4 @@
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
+import { useQuery } from '@tanstack/react-query'
 import { apiGetCustomerLog, apiGetCustomers } from '@/services/CustomersService'
 
 // Query Keys
@@ -11,7 +11,7 @@ export const customerKeys = {
 }
 
 // Get Customers Query
-export const useCustomers = <T = any>(params: Record<string, unknown> = {}) => {
+export const useCustomers = <T = unknown>(params: Record<string, unknown> = {}) => {
     return useQuery({
         queryKey: customerKeys.list(params),
         queryFn: () => apiGetCustomers<T, Record<string, unknown>>(params),
@@ -20,7 +20,7 @@ export const useCustomers = <T = any>(params: Record<string, unknown> = {}) => {
 }
 
 // Get Customer Log Query
-export const useCustomerLog = <T = any>(params: Record<string, unknown> = {}) => {
+export const useCustomerLog = <T = unknown>(params: Record<string, unknown> = {}) => {
     return useQuery({
         queryKey: customerKeys.log(params),
         queryFn: () => apiGetCustomerLog<T, Record<string, unknown>>(params),

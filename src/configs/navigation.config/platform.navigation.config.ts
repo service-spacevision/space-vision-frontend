@@ -140,7 +140,7 @@ const platformNavigationConfig: NavigationTree[] = [
                     },
                     {
                         key: 'platform.vesselManagement.groupOverview',
-                        path: `${PLATFORM_PREFIX_PATH}/vesselManagement/group-overview`,
+                        path: `${PLATFORM_PREFIX_PATH}/vessel-management/group-overview`,
                         title: 'Group Management',
                         translateKey: 'nav.vesselManagement.groupOverview',
                         icon: 'groupOverview',
@@ -157,7 +157,7 @@ const platformNavigationConfig: NavigationTree[] = [
                     },
                     {
                         key: 'platform.vesselManagement.vesselStatus',
-                        path: `${PLATFORM_PREFIX_PATH}/vesselManagement/vessel-status`,
+                        path: `${PLATFORM_PREFIX_PATH}/vessel-management/vessel-status`,
                         title: 'Details',
                         translateKey: 'nav.vesselManagement.vesselStatus',
                         icon: 'vesselStatus',
@@ -207,7 +207,7 @@ const platformNavigationConfig: NavigationTree[] = [
                 subMenu: [
                     {
                         key: 'platform.mikrotikManagement.mikrotikStatus',
-                        path: `${PLATFORM_PREFIX_PATH}/mikrotikManagement/mikrotik-status`,
+                        path: `${PLATFORM_PREFIX_PATH}/mikrotik-management/mikrotik-status`,
                         title: 'Mikrotik Status',
                         translateKey: 'nav.mikrotikManagement.mikrotikStatus',
                         icon: 'mikrotikStatus',
@@ -223,7 +223,7 @@ const platformNavigationConfig: NavigationTree[] = [
                     },
                     {
                         key: 'platform.mikrotikManagement.addMikrotikVessel',
-                        path: `${PLATFORM_PREFIX_PATH}/mikrotikManagement/add-mikrotik-vessel`,
+                        path: `${PLATFORM_PREFIX_PATH}/mikrotik-management/add-mikrotik-vessel`,
                         title: 'Add Mikrotik Vessel',
                         translateKey: 'nav.mikrotikManagement.addmikrotikVessel',
                         icon: 'addMikrotikVessel',
@@ -256,7 +256,7 @@ const platformNavigationConfig: NavigationTree[] = [
                 subMenu: [
                     {
                         key: 'platform.emailManagement.emailSender',
-                        path: `${PLATFORM_PREFIX_PATH}/emailManagement/email-sender`,
+                        path: `${PLATFORM_PREFIX_PATH}/email-management/email-sender`,
                         title: 'Email Sender',
                         translateKey: 'nav.emailManagement.emailSender',
                         icon: 'emailSender',
@@ -289,7 +289,7 @@ const platformNavigationConfig: NavigationTree[] = [
                 subMenu: [
                     {
                         key: 'platform.pinGenerator.generatePin',
-                        path: `${PLATFORM_PREFIX_PATH}/pinGenerator/generate-pin`,
+                        path: `${PLATFORM_PREFIX_PATH}/pin-generator/generate-pin`,
                         title: 'Generate Pin',
                         translateKey: 'nav.pinGenerator.generatePin',
                         icon: 'generatePin',

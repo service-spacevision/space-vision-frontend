@@ -9,7 +9,7 @@ export const helpCenterKeys = {
 }
 
 // Get Support Hub Articles Query
-export const useSupportHubArticles = <T = any>(params: Record<string, unknown> = {}) => {
+export const useSupportHubArticles = <T = unknown>(params: Record<string, unknown> = {}) => {
     return useQuery({
         queryKey: helpCenterKeys.articleList(params),
         queryFn: () => apiGetSupportHubArticles<T, Record<string, unknown>>(params),
@@ -18,7 +18,7 @@ export const useSupportHubArticles = <T = any>(params: Record<string, unknown> =
 }
 
 // Delete Support Hub Article Mutation
-export const useDeleteSupportHubArticle = <T = any>() => {
+export const useDeleteSupportHubArticle = <T = unknown>() => {
     const queryClient = useQueryClient()
     
     return useMutation({
