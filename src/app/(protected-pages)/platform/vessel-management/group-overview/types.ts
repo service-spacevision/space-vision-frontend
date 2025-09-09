@@ -2,7 +2,6 @@ export interface VesselGroup {
     id: number
     groupName: string
     name: string
-    description?: string
     vesselCount: number
     status: 'active' | 'inactive'
     createdAt: string
@@ -12,24 +11,16 @@ export interface VesselGroup {
     maintenanceVessels: number
     totalDataUsage: number // in GB
     lastActivity?: string
-    manager?: string
-    location?: string
 }
 
 export interface GroupFilterOptions {
     search: string
-    status: string
-    sortBy: 'name' | 'vesselCount' | 'createdAt' | 'lastActivity'
-    sortOrder: 'asc' | 'desc'
     page: number
     pageSize: number
 }
 
 export interface AddGroupFormData {
     name: string
-    description?: string
-    manager?: string
-    location?: string
 }
 
 // API Types
@@ -64,17 +55,6 @@ export interface GetVesselGroupsParams {
     page?: number
     pageSize?: number
     search?: string
-    status?: string
-    sortBy?: string
-    sortOrder?: 'asc' | 'desc'
-}
-
-export interface GroupStats {
-    totalGroups: number
-    activeGroups: number
-    inactiveGroups: number
-    totalVessels: number
-    averageVesselsPerGroup: number
 }
 
 export interface GroupTableData {

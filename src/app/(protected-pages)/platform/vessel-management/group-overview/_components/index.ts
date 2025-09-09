@@ -1,6 +1,5 @@
-export { default as StatsCards } from './StatsCards'
-export { default as FilterSection } from './FilterSection'
 export { default as GroupsTable } from './GroupsTable'
 export { default as AddGroupModal } from './AddGroupModal'
+export { default as EditGroupModal } from './EditGroupModal'
 export { default as DeleteGroupModal } from './DeleteGroupModal'
 export { default as GroupOverviewContainer } from './GroupOverviewContainer'

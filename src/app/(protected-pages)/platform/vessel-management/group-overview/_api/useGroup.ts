@@ -32,24 +32,6 @@ export const useVesselGroups = (params: GetVesselGroupsParams = {}, enabled = tr
     })
 }
 
-// Infinite Query for Paginated Data
-export const useVesselGroupsInfinite = (params: Omit<GetVesselGroupsParams, 'page'> = {}) => {
-    return useInfiniteQuery({
-        queryKey: [...vesselGroupKeys.lists(), 'infinite', params],
-        queryFn: ({ pageParam = 1 }) =>
-            apiGetVesselGroups({ ...params, page: pageParam }),
-        initialPageParam: 1,
-        getNextPageParam: (lastPage) => {
-            const { pagination } = lastPage
-            if (!pagination) return undefined
-            const hasNextPage = pagination.page * pagination.pageSize < pagination.total
-            return hasNextPage ? pagination.page + 1 : undefined
-        },
-        staleTime: 1000 * 60 * 5, // 5 minutes
-        gcTime: 1000 * 60 * 10, // 10 minutes
-    })
-}
-
 // Create Vessel Group Mutation
 export const useCreateVesselGroup = () => {
     const queryClient = useQueryClient()

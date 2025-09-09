@@ -5,7 +5,10 @@ import { Button } from '@/components/ui/Button'
 import Dialog from '@/components/ui/Dialog'
 import Input from '@/components/ui/Input'
 import { HiOutlinePlus } from 'react-icons/hi'
-import type { AddGroupFormData } from '../types'
+
+interface AddGroupFormData {
+    name: string
+}
 
 interface AddGroupModalProps {
     isOpen: boolean
@@ -20,74 +23,43 @@ export default function AddGroupModal({
     onSubmit,
     loading = false
 }: AddGroupModalProps) {
-    const [formData, setFormData] = useState<AddGroupFormData>({
-        name: '',
-        description: '',
-        manager: '',
-        location: ''
-    })
+    const [name, setName] = useState('')
+    const [error, setError] = useState('')
 
-    const [errors, setErrors] = useState<Partial<AddGroupFormData>>({})
-
-    const handleInputChange = (field: keyof AddGroupFormData, value: string) => {
-        setFormData(prev => ({
-            ...prev,
-            [field]: value
-        }))
-        
+    const handleInputChange = (value: string) => {
+        setName(value)
         // Clear error when user starts typing
-        if (errors[field]) {
-            setErrors(prev => ({
-                ...prev,
-                [field]: undefined
-            }))
+        if (error) {
+            setError('')
         }
     }
 
     const validateForm = (): boolean => {
-        const newErrors: Partial<AddGroupFormData> = {}
-
-        if (!formData.name.trim()) {
-            newErrors.name = 'Group name is required'
-        } else if (formData.name.length < 2) {
-            newErrors.name = 'Group name must be at least 2 characters'
+        if (!name.trim()) {
+            setError('Group name is required')
+            return false
+        } else if (name.length < 2) {
+            setError('Group name must be at least 2 characters')
+            return false
         }
-
-        setErrors(newErrors)
-        return Object.keys(newErrors).length === 0
+        return true
     }
 
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault()
-        
+
         if (validateForm()) {
-            const trimmedData = {
-                name: formData.name.trim(),
-                description: formData.description?.trim() || undefined,
-                manager: formData.manager?.trim() || undefined,
-                location: formData.location?.trim() || undefined,
-            }
-            onSubmit(trimmedData)
+            onSubmit({ name: name.trim() })
             // Reset form on successful submission
-            setFormData({
-                name: '',
-                description: '',
-                manager: '',
-                location: ''
-            })
-            setErrors({})
+            setName('')
+            setError('')
         }
     }
 
     const handleClose = () => {
         // Reset form when closing
-        setFormData({
-            name: '',
-            description: '',
-            manager: '',
-            location: ''
-        })
-        setErrors({})
+        setName('')
+        setError('')
         onClose()
     }
 
@@ -124,58 +96,14 @@ export default function AddGroupModal({
                         <Input
                             type="text"
                             placeholder="Enter group name"
-                            value={formData.name}
-                            onChange={(e) => handleInputChange('name', e.target.value)}
-                            invalid={!!errors.name}
+                            value={name}
+                            onChange={(e) => handleInputChange(e.target.value)}
+                            invalid={!!error}
                             disabled={loading}
                         />
-                        {errors.name && (
-                            <p className="text-red-500 text-xs mt-1">{errors.name}</p>
+                        {error && (
+                            <p className="text-red-500 text-xs mt-1">{error}</p>
                         )}
-                    </div>
-
-                    {/* Description */}
-                    <div>
-                        <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                            Description
-                        </label>
-                        <Input
-                            type="text"
-                            placeholder="Enter group description (optional)"
-                            value={formData.description || ''}
-                            onChange={(e) => handleInputChange('description', e.target.value)}
-                            disabled={loading}
-                            textArea
-                            rows={3}
-                        />
-                    </div>
-
-                    {/* Manager */}
-                    <div>
-                        <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                            Manager
-                        </label>
-                        <Input
-                            type="text"
-                            placeholder="Enter manager name (optional)"
-                            value={formData.manager || ''}
-                            onChange={(e) => handleInputChange('manager', e.target.value)}
-                            disabled={loading}
-                        />
-                    </div>
-
-                    {/* Location */}
-                    <div>
-                        <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                            Location
-                        </label>
-                        <Input
-                            type="text"
-                            placeholder="Enter location (optional)"
-                            value={formData.location || ''}
-                            onChange={(e) => handleInputChange('location', e.target.value)}
-                            disabled={loading}
-                        />
                     </div>
 
                     {/* Actions */}
