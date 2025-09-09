@@ -1,11 +1,13 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useMemo } from 'react'
 import { Select } from '@/components/ui/Select'
 import { Button } from '@/components/ui/Button'
 import { DatePicker } from '@/components/ui/DatePicker'
 import Dialog from '@/components/ui/Dialog'
 import { useVesselStatusStore } from '@/store/vesselStatusStore'
+import { useAllVesselGroups } from '@/app/(protected-pages)/platform/vessel-management/group-overview/_api/useGroup'
+import { useVesselsByGroup } from '@/app/(protected-pages)/platform/vessel-management/vessel-overview/_api/useVessels'
 import type { FilterOptions } from '../types'
 
 interface FilterModalProps {
@@ -22,49 +24,137 @@ const dateRangeOptions = [
     { value: 'custom', label: 'Custom Range' }
 ]
 
-const vesselOptions = [
-    { value: 'all-vessels', label: 'All Vessels' },
-    { value: 'tug-master', label: 'Tug Master' },
-    { value: 'alfred-n', label: 'Alfred N' },
-    { value: 'prajyot', label: 'Prajyot' },
-    { value: 'tasiilaq', label: 'Tasiilaq' },
-    { value: 'enninberg', label: 'ENNINBERG' },
-    { value: 'killutaq', label: 'Killutaq' },
-    { value: 'polarstjornan', label: 'polarstjornan' },
-    { value: 'gadus', label: 'Gadus' }
-]
-
-const groupOptions = [
-    { value: 'all-groups', label: 'All Groups' },
-    { value: 'group-a', label: 'Group A' },
-    { value: 'group-b', label: 'Group B' },
-    { value: 'group-c', label: 'Group C' }
-]
-
 export default function FilterModal({ 
     isOpen, 
     onClose, 
     onFiltersChange, 
     initialFilters = {
         dateRange: 'today',
-        vessel: 'all-vessels',
-        group: 'all-groups',
+        vessel: 'choose-vessel',
+        group: 'choose-group',
         startDate: null,
         endDate: null
     }
 }: FilterModalProps) {
     const { setFilters } = useVesselStatusStore()
+    const [isClient, setIsClient] = useState(false)
     const [filters, setLocalFilters] = useState<FilterOptions>(initialFilters)
-
-    // Reset local filters when modal opens
+    
+    // Initialize client state for hydration
     useEffect(() => {
-        if (isOpen) {
-            // Ensure dates are properly set when modal opens
+        setIsClient(true)
+    }, [])
+    
+    // Fetch all vessel groups using React Query
+    const { 
+        data: groupsData, 
+        isLoading: loadingGroups
+    } = useAllVesselGroups()
+    
+    // Get selected group ID for fetching vessels
+    const selectedGroupId = filters.group !== 'choose-group' ? parseInt(filters.group) : undefined
+    
+    // Fetch vessels by group using React Query - only when a specific group is selected
+    const { 
+        data: vesselsData, 
+        isLoading: loadingVessels
+    } = useVesselsByGroup(selectedGroupId)
+
+    // Memoized group options
+    const groupOptions = useMemo(() => {
+        const defaultOptions = [{ value: 'choose-group', label: 'Choose Group' }]
+        
+        if (!groupsData?.success || !groupsData?.data) {
+            return defaultOptions
+        }
+        
+        const options = [
+            ...defaultOptions,
+            ...groupsData.data.map(group => ({
+                value: group.id.toString(),
+                label: group.groupName
+            }))
+        ]
+        
+        // Add "All Groups" option after specific groups
+        options.push({ value: 'all-groups', label: 'All Groups' })
+        
+        return options
+    }, [groupsData])
+
+    // Memoized vessel options
+    const vesselOptions = useMemo(() => {
+        const defaultOptions = [{ value: 'choose-vessel', label: 'Choose Vessel' }]
+        
+        // If no specific group is selected, show only default option
+        if (!selectedGroupId) {
+            return defaultOptions
+        }
+        
+        // If we have vessels data, add them to options
+        if (vesselsData?.success && vesselsData?.data) {
+            if (vesselsData.data.length === 0) {
+                return [{ value: 'no-vessels', label: 'No Vessels Found', isDisabled: true }]
+            }
+            
+            const options = [
+                ...defaultOptions,
+                ...vesselsData.data.map(vessel => ({
+                    value: vessel.id.toString(),
+                    label: vessel.name
+                }))
+            ]
+            
+            // Add "All Vessels" option after specific vessels if there are any
+            options.push({ value: 'all-vessels', label: 'All Vessels' })
+            
+            return options
+        }
+        
+        // If loading or no data, show default options
+        return defaultOptions
+    }, [vesselsData, selectedGroupId])
+
+    // Synchronize local filters with initialFilters whenever they change (only after client hydration)
+    useEffect(() => {
+        if (isClient) {
+            // Ensure dates are properly set - handle both Date objects and valid date strings
+            const processDate = (date: Date | string | null | undefined): Date | null => {
+                if (!date) return null
+                if (date instanceof Date && !isNaN(date.getTime())) return date
+                if (typeof date === 'string' && date) {
+                    const parsedDate = new Date(date)
+                    return !isNaN(parsedDate.getTime()) ? parsedDate : null
+                }
+                return null
+            }
+            
             setLocalFilters({
                 ...initialFilters,
-                // Make sure startDate and endDate are Date objects or null
-                startDate: initialFilters.startDate instanceof Date ? initialFilters.startDate : null,
-                endDate: initialFilters.endDate instanceof Date ? initialFilters.endDate : null
+                startDate: processDate(initialFilters.startDate),
+                endDate: processDate(initialFilters.endDate)
+            })
+        }
+    }, [initialFilters, isClient])
+
+    // Additional reset when modal opens (for any last-minute updates)
+    useEffect(() => {
+        if (isOpen) {
+            // Use the same robust date processing
+            const processDate = (date: Date | string | null | undefined): Date | null => {
+                if (!date) return null
+                if (date instanceof Date && !isNaN(date.getTime())) return date
+                if (typeof date === 'string' && date) {
+                    const parsedDate = new Date(date)
+                    return !isNaN(parsedDate.getTime()) ? parsedDate : null
+                }
+                return null
+            }
+            
+            setLocalFilters({
+                ...initialFilters,
+                startDate: processDate(initialFilters.startDate),
+                endDate: processDate(initialFilters.endDate)
             })
         }
     }, [isOpen, initialFilters])
@@ -79,7 +169,9 @@ export default function FilterModal({
             ...(key === 'dateRange' && value !== 'custom' ? {
                 startDate: null,
                 endDate: null
-            } : {})
+            } : {}),
+            // Reset vessel selection when group changes
+            ...(key === 'group' ? { vessel: 'choose-vessel' } : {})
         }))
     }
 
@@ -107,8 +199,8 @@ export default function FilterModal({
     const handleReset = () => {
         const defaultFilters = {
             dateRange: 'today',
-            vessel: 'all-vessels',
-            group: 'all-groups',
+            vessel: 'choose-vessel',
+            group: 'choose-group',
             startDate: null,
             endDate: null
         }
@@ -166,33 +258,44 @@ export default function FilterModal({
 
                     <div>
                         <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                            Filter by Vessel:
-                        </label>
-                        <Select
-                            instanceId="modal-vessel-select"
-                            value={vesselOptions.find(option => option.value === filters.vessel)}
-                            onChange={(selectedOption) => 
-                                handleFilterChange('vessel', selectedOption?.value || 'all-vessels')
-                            }
-                            options={vesselOptions}
-                            placeholder="Select vessel"
-                        />
-                    </div>
-
-                    <div>
-                        <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
                             Filter by Group:
                         </label>
                         <Select
                             instanceId="modal-group-select"
                             value={groupOptions.find(option => option.value === filters.group)}
                             onChange={(selectedOption) => 
-                                handleFilterChange('group', selectedOption?.value || 'all-groups')
+                                handleFilterChange('group', selectedOption?.value || 'choose-group')
                             }
                             options={groupOptions}
-                            placeholder="Select group"
+                            placeholder={loadingGroups ? "Loading groups..." : "Select group"}
+                            isDisabled={loadingGroups}
                         />
                     </div>
+
+                    <div>
+                        <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                            Filter by Vessel:
+                        </label>
+                        <Select
+                            instanceId="modal-vessel-select"
+                            value={vesselOptions.find(option => option.value === filters.vessel)}
+                            onChange={(selectedOption) => 
+                                handleFilterChange('vessel', selectedOption?.value || 'choose-vessel')
+                            }
+                            options={vesselOptions}
+                            placeholder={
+                                !selectedGroupId 
+                                    ? "Choose a group first" 
+                                    : loadingVessels 
+                                        ? "Loading vessels..." 
+                                        : vesselsData?.data?.length === 0
+                                            ? "No vessels in this group"
+                                            : "Choose vessel"
+                            }
+                            isDisabled={loadingVessels || !selectedGroupId}
+                        />
+                    </div>
+
                 </div>
 
                 <div className="flex justify-between items-center pt-6 mt-6 border-t border-gray-200 dark:border-gray-700">

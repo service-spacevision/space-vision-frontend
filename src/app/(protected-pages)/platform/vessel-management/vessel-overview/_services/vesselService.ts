@@ -12,7 +12,7 @@ export async function apiGetVessels(
 ): Promise<GetVesselsResponse> {
     // Clean up undefined values
     const cleanParams = Object.fromEntries(
-        Object.entries(params).filter(([_, value]) => value !== undefined && value !== '')
+        Object.entries(params).filter(([, value]) => value !== undefined && value !== '')
     )
     
     return ApiService.fetchDataWithAxios<GetVesselsResponse>({
@@ -24,8 +24,8 @@ export async function apiGetVessels(
 
 export async function apiCreateVessel(
     data: AddVesselFormData
-): Promise<{ success: boolean; message: string; data: any }> {
-    return ApiService.fetchDataWithAxios<{ success: boolean; message: string; data: any }, AddVesselFormData>({
+): Promise<{ success: boolean; message: string; data: unknown }> {
+    return ApiService.fetchDataWithAxios<{ success: boolean; message: string; data: unknown }, AddVesselFormData>({
         url: '/api/vessels/',
         method: 'post',
         data,
@@ -35,8 +35,8 @@ export async function apiCreateVessel(
 export async function apiUpdateVessel(
     id: number,
     data: Partial<AddVesselFormData>
-): Promise<{ success: boolean; message: string; data: any }> {
-    return ApiService.fetchDataWithAxios<{ success: boolean; message: string; data: any }, Partial<AddVesselFormData>>({
+): Promise<{ success: boolean; message: string; data: unknown }> {
+    return ApiService.fetchDataWithAxios<{ success: boolean; message: string; data: unknown }, Partial<AddVesselFormData>>({
         url: `/api/vessels/${id}`,
         method: 'put',
         data,
@@ -49,5 +49,15 @@ export async function apiDeleteVessel(
     return ApiService.fetchDataWithAxios<{ success: boolean; message: string }>({
         url: `/api/vessels/${id}`,
         method: 'delete',
+    })
+}
+
+export async function apiGetVesselsByGroup(
+    groupId: number
+): Promise<GetVesselsResponse> {
+    return ApiService.fetchDataWithAxios<GetVesselsResponse>({
+        url: '/api/vessels/group',
+        method: 'get',
+        params: { groupId },
     })
 }

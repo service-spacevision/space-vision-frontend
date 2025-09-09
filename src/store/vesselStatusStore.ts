@@ -15,8 +15,8 @@ interface VesselStatusState {
 
 const defaultFilters: FilterOptions = {
     dateRange: 'today',
-    vessel: 'all-vessels',
-    group: 'all-groups',
+    vessel: 'choose-vessel',
+    group: 'choose-group',
     startDate: null,
     endDate: null,
     page: 1,
@@ -29,25 +29,33 @@ export const useVesselStatusStore = create<VesselStatusState>()(
             filters: defaultFilters,
             isLoading: false,
 
-            setFilters: (filters) => set({ 
-                filters: { ...defaultFilters, ...filters }
-            }),
+            setFilters: (filters) => {
+                const newFilters = { ...defaultFilters, ...filters }
+                set({ filters: newFilters })
+            },
 
-            updateFilter: (key, value) => set((state) => ({
-                filters: {
-                    ...state.filters,
-                    [key]: value,
-                    // Reset custom dates if switching away from custom
-                    ...(key === 'dateRange' && value !== 'custom' ? {
-                        startDate: null,
-                        endDate: null
-                    } : {})
-                }
-            })),
+            updateFilter: (key, value) => {
+                set((state) => {
+                    const newFilters = {
+                        ...state.filters,
+                        [key]: value,
+                        // Reset custom dates if switching away from custom
+                        ...(key === 'dateRange' && value !== 'custom' ? {
+                            startDate: null,
+                            endDate: null
+                        } : {}),
+                        // Reset vessel selection when group changes
+                        ...(key === 'group' ? { vessel: 'choose-vessel' } : {})
+                    }
+                    
+                    return { filters: newFilters }
+                })
+            },
 
-            resetFilters: () => set({ 
-                filters: { ...defaultFilters }
-            }),
+            resetFilters: () => {
+                const newFilters = { ...defaultFilters }
+                set({ filters: newFilters })
+            },
 
             setLoading: (isLoading) => set({ isLoading }),
         }),
@@ -56,6 +64,36 @@ export const useVesselStatusStore = create<VesselStatusState>()(
             partialize: (state) => ({
                 filters: state.filters,
             }),
+            // Custom serialization to handle Date objects
+            storage: {
+                getItem: (key) => {
+                    const item = localStorage.getItem(key)
+                    if (!item) return null
+                    
+                    try {
+                        const parsed = JSON.parse(item)
+                        // Convert date strings back to Date objects
+                        if (parsed.state?.filters) {
+                            const filters = parsed.state.filters
+                            if (filters.startDate && typeof filters.startDate === 'string') {
+                                filters.startDate = new Date(filters.startDate)
+                            }
+                            if (filters.endDate && typeof filters.endDate === 'string') {
+                                filters.endDate = new Date(filters.endDate)
+                            }
+                        }
+                        return parsed
+                    } catch {
+                        return null
+                    }
+                },
+                setItem: (key, value) => {
+                    localStorage.setItem(key, JSON.stringify(value))
+                },
+                removeItem: (key) => {
+                    localStorage.removeItem(key)
+                }
+            }
         }
     )
 )

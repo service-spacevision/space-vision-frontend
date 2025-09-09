@@ -28,6 +28,14 @@ export async function apiGetVesselGroups(
     })
 }
 
+export async function apiGetAllVesselGroups(): Promise<GetVesselGroupsResponse> {
+    return ApiService.fetchDataWithAxios<GetVesselGroupsResponse>({
+        url: '/api/vessel-groups/',
+        method: 'get',
+        params: { all: true },
+    })
+}
+
 export async function apiUpdateVesselGroup(
     id: number,
     data: Partial<CreateVesselGroupRequest>

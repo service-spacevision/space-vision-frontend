@@ -1,9 +1,10 @@
 "use client"
 
-import { useQuery, useMutation, useQueryClient, useInfiniteQuery } from '@tanstack/react-query'
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { 
     apiCreateVesselGroup, 
     apiGetVesselGroups, 
+    apiGetAllVesselGroups,
     apiUpdateVesselGroup, 
     apiDeleteVesselGroup 
 } from '../_services/groupService'
@@ -17,6 +18,7 @@ export const vesselGroupKeys = {
     all: ['vessel-groups'] as const,
     lists: () => [...vesselGroupKeys.all, 'list'] as const,
     list: (params: GetVesselGroupsParams) => [...vesselGroupKeys.lists(), params] as const,
+    allGroups: () => [...vesselGroupKeys.all, 'all-groups'] as const,
     details: () => [...vesselGroupKeys.all, 'detail'] as const,
     detail: (id: number) => [...vesselGroupKeys.details(), id] as const,
 }
@@ -29,6 +31,17 @@ export const useVesselGroups = (params: GetVesselGroupsParams = {}, enabled = tr
         enabled,
         staleTime: 1000 * 60 * 5, // 5 minutes 
         gcTime: 1000 * 60 * 10, // 10 minutes
+    })
+}
+
+// Get All Vessel Groups Query (for filters)
+export const useAllVesselGroups = (enabled = true) => {
+    return useQuery({
+        queryKey: vesselGroupKeys.allGroups(),
+        queryFn: () => apiGetAllVesselGroups(),
+        enabled,
+        staleTime: 1000 * 60 * 15, // 15 minutes (groups change less frequently)
+        gcTime: 1000 * 60 * 30, // 30 minutes
     })
 }
 

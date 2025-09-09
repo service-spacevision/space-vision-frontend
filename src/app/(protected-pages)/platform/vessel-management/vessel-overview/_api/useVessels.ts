@@ -3,6 +3,7 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import {
     apiGetVessels,
+    apiGetVesselsByGroup,
     apiCreateVessel,
     apiUpdateVessel,
     apiDeleteVessel
@@ -17,6 +18,7 @@ export const vesselKeys = {
     all: ['vessels'] as const,
     lists: () => [...vesselKeys.all, 'list'] as const,
     list: (params: GetVesselsParams) => [...vesselKeys.lists(), params] as const,
+    byGroup: (groupId?: number) => [...vesselKeys.all, 'by-group', groupId] as const,
     details: () => [...vesselKeys.all, 'detail'] as const,
     detail: (id: number) => [...vesselKeys.details(), id] as const,
 }
@@ -27,6 +29,22 @@ export const useVessels = (params: GetVesselsParams = {}, enabled = true) => {
         queryKey: vesselKeys.list(params),
         queryFn: () => apiGetVessels(params),
         enabled,
+        staleTime: 1000 * 60 * 5, // 5 minutes 
+        gcTime: 1000 * 60 * 10, // 10 minutes
+    })
+}
+
+// Get Vessels by Group Query (for filters)
+export const useVesselsByGroup = (groupId: number | undefined, enabled = true) => {
+    return useQuery({
+        queryKey: vesselKeys.byGroup(groupId),
+        queryFn: () => {
+            if (!groupId) {
+                throw new Error('Group ID is required')
+            }
+            return apiGetVesselsByGroup(groupId)
+        },
+        enabled: enabled && !!groupId, // Only enable when groupId is provided
         staleTime: 1000 * 60 * 5, // 5 minutes 
         gcTime: 1000 * 60 * 10, // 10 minutes
     })

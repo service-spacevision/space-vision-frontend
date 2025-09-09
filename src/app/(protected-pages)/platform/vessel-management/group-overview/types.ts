@@ -55,6 +55,7 @@ export interface GetVesselGroupsParams {
     page?: number
     pageSize?: number
     search?: string
+    all?: boolean
 }
 
 export interface GroupTableData {
