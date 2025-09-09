@@ -30,7 +30,7 @@ export default function VesselStatusContainer() {
     // Build API parameters from filters
     const buildApiParams = () => {
         const params: Record<string, string | number> = {
-            page: filters.page || 1,
+            currentPage: filters.page || 1,
             pageSize: filters.pageSize || 10
         }
 
