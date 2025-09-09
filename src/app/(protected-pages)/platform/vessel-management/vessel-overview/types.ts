@@ -1,27 +1,25 @@
 export interface Vessel {
-    id: string
-    vesselName: string
-    kitpNumber: string
+    id: number
+    vesselsKitNumber: string
+    name: string
     subscriptionPlan: string
-    group: string
-    status: 'active' | 'inactive' | 'maintenance'
-    location?: string
-    lastActivity?: string
-    totalUsage?: number
+    groupId: number
+    deviceId: number | null
     createdAt: string
     updatedAt: string
+    groupName: string
+    // Optional fields that might not come from API but used in UI
+    status?: 'active' | 'inactive' | 'maintenance'
 }
 
 export interface VesselFilterOptions {
-    search: string
-    status: string
-    group: string
-    subscriptionPlan: string
-    dateRange: string
-    startDate?: Date | null
-    endDate?: Date | null
-    page: number
+    name?: string
+    groupId?: number
+    subscriptionPlan?: string
+    currentPage: number
     pageSize: number
+    // UI-only filters (not sent to API)
+    status?: string
 }
 
 export interface VesselTableData {
@@ -33,10 +31,30 @@ export interface VesselTableData {
 }
 
 export interface AddVesselFormData {
-    vesselName: string
-    kitpNumber: string
+    name: string
+    vesselsKitNumber: string
     subscriptionPlan: string
-    group: string
+    groupId: number
+}
+
+// API Types
+export interface GetVesselsParams {
+    name?: string
+    groupId?: number
+    currentPage?: number
+    pageSize?: number
+}
+
+export interface GetVesselsResponse {
+    success: boolean
+    message: string
+    data: Vessel[]
+    pagination: {
+        currentPage: number
+        pageSize: number
+        totalItems: number
+        totalPages: number
+    }
 }
 
 export interface VesselGroup {

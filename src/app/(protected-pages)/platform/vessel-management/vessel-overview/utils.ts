@@ -1,22 +1,6 @@
 import type { Vessel, VesselFilterOptions } from './types'
 
-export const formatDate = (dateString: string): string => {
-    const date = new Date(dateString)
-    return new Intl.DateTimeFormat('en-US', {
-        year: 'numeric',
-        month: 'short',
-        day: 'numeric',
-        hour: '2-digit',
-        minute: '2-digit',
-    }).format(date)
-}
 
-export const formatUsage = (usage: number): string => {
-    if (usage >= 1000) {
-        return `${(usage / 1000).toFixed(1)}TB`
-    }
-    return `${usage.toFixed(1)}GB`
-}
 
 export const getStatusColor = (status: Vessel['status']): string => {
     switch (status) {
@@ -45,48 +29,40 @@ export const getStatusLabel = (status: Vessel['status']): string => {
 }
 
 export const defaultFilters: VesselFilterOptions = {
-    search: '',
-    status: 'all',
-    group: 'all',
-    subscriptionPlan: 'all',
-    dateRange: 'all',
-    startDate: null,
-    endDate: null,
-    page: 1,
+    name: '',
+    groupId: undefined,
+    subscriptionPlan: '',
+    currentPage: 1,
     pageSize: 10,
+    // UI-only filters
+    status: 'all',
 }
 
 export const filterVessels = (vessels: Vessel[], filters: VesselFilterOptions): Vessel[] => {
     return vessels.filter(vessel => {
-        // Search filter
-        if (filters.search) {
-            const searchLower = filters.search.toLowerCase()
-            const matches = vessel.vesselName.toLowerCase().includes(searchLower) ||
-                           vessel.kitpNumber.toLowerCase().includes(searchLower)
+        // Search filter (name)
+        if (filters.name) {
+            const searchLower = filters.name.toLowerCase()
+            const matches = vessel.name.toLowerCase().includes(searchLower) ||
+                           vessel.vesselsKitNumber.toLowerCase().includes(searchLower) ||
+                           vessel.groupName.toLowerCase().includes(searchLower) ||
+                           vessel.subscriptionPlan.toLowerCase().includes(searchLower)
             if (!matches) return false
         }
 
-        // Status filter
-        if (filters.status !== 'all' && vessel.status !== filters.status) {
+        // Status filter (UI only - not sent to API)
+        if (filters.status && filters.status !== 'all' && vessel.status !== filters.status) {
             return false
         }
 
         // Group filter
-        if (filters.group !== 'all' && vessel.group !== filters.group) {
+        if (filters.groupId && vessel.groupId !== filters.groupId) {
             return false
         }
 
-        // Subscription plan filter
-        if (filters.subscriptionPlan !== 'all' && vessel.subscriptionPlan !== filters.subscriptionPlan) {
+        // Subscription plan filter (UI only - not sent to API)
+        if (filters.subscriptionPlan && filters.subscriptionPlan !== 'all' && vessel.subscriptionPlan !== filters.subscriptionPlan) {
             return false
-        }
-
-        // Date range filter
-        if (filters.startDate && filters.endDate) {
-            const vesselDate = new Date(vessel.createdAt)
-            if (vesselDate < filters.startDate || vesselDate > filters.endDate) {
-                return false
-            }
         }
 
         return true

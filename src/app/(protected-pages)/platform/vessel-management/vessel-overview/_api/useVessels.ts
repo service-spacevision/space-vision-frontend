@@ -1,0 +1,86 @@
+"use client"
+
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
+import {
+    apiGetVessels,
+    apiCreateVessel,
+    apiUpdateVessel,
+    apiDeleteVessel
+} from '../_services/vesselService'
+import type {
+    GetVesselsParams,
+    AddVesselFormData
+} from '../types'
+
+// Query Keys
+export const vesselKeys = {
+    all: ['vessels'] as const,
+    lists: () => [...vesselKeys.all, 'list'] as const,
+    list: (params: GetVesselsParams) => [...vesselKeys.lists(), params] as const,
+    details: () => [...vesselKeys.all, 'detail'] as const,
+    detail: (id: number) => [...vesselKeys.details(), id] as const,
+}
+
+// Get Vessels Query
+export const useVessels = (params: GetVesselsParams = {}, enabled = true) => {
+    return useQuery({
+        queryKey: vesselKeys.list(params),
+        queryFn: () => apiGetVessels(params),
+        enabled,
+        staleTime: 1000 * 60 * 5, // 5 minutes 
+        gcTime: 1000 * 60 * 10, // 10 minutes
+    })
+}
+
+// Create Vessel Mutation
+export const useCreateVessel = () => {
+    const queryClient = useQueryClient()
+
+    return useMutation({
+        mutationFn: (data: AddVesselFormData) => apiCreateVessel(data),
+        onSuccess: () => {
+            // Invalidate and refetch vessels
+            queryClient.invalidateQueries({ queryKey: vesselKeys.lists() })
+        },
+        onError: (error) => {
+            console.error('Error creating vessel:', error)
+        },
+    })
+}
+
+// Update Vessel Mutation
+export const useUpdateVessel = () => {
+    const queryClient = useQueryClient()
+
+    return useMutation({
+        mutationFn: ({ id, data }: { id: number; data: Partial<AddVesselFormData> }) =>
+            apiUpdateVessel(id, data),
+        onSuccess: (data, variables) => {
+            // Invalidate and refetch vessels
+            queryClient.invalidateQueries({ queryKey: vesselKeys.lists() })
+            // Invalidate specific vessel detail if we have it cached
+            queryClient.invalidateQueries({ queryKey: vesselKeys.detail(variables.id) })
+        },
+        onError: (error) => {
+            console.error('Error updating vessel:', error)
+        },
+    })
+}
+
+// Delete Vessel Mutation
+export const useDeleteVessel = () => {
+    const queryClient = useQueryClient()
+
+    return useMutation({
+        mutationFn: (id: number) => apiDeleteVessel(id),
+        onSuccess: (data, variables) => {
+            // Invalidate and refetch vessels
+            queryClient.invalidateQueries({ queryKey: vesselKeys.lists() })
+            // Remove the specific vessel from cache
+            queryClient.removeQueries({ queryKey: vesselKeys.detail(variables) })
+        },
+        onError: (error) => {
+            console.error('Error deleting vessel:', error)
+        },
+    })
+}

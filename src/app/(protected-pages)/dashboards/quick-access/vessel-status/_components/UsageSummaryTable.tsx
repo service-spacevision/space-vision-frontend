@@ -1,256 +1,237 @@
 'use client'
 
-import { useState, useMemo } from 'react'
-import { Table } from '@/components/ui/Table'
+import { useMemo, useState, useCallback, useEffect } from 'react'
+import { debounce } from 'lodash'
 import { Card } from '@/components/ui/Card'
-import Pagination from '@/components/ui/Pagination'
-import Select from '@/components/ui/Select'
 import Input from '@/components/ui/Input'
+import DataTable from '@/components/shared/DataTable'
 import { HiOutlineSearch } from 'react-icons/hi'
+import { MdOutlineSatelliteAlt } from "react-icons/md";
 import type { StarlinkUsageItem } from '../types'
+import type { ColumnDef } from '@/components/shared/DataTable'
+
+interface UsageSummaryTableFilters {
+    search?: string
+    currentPage: number
+    pageSize: number
+}
 
 interface UsageSummaryTableProps {
     data: StarlinkUsageItem[]
     loading?: boolean
-    onPaginationChange?: (page: number, pageSize: number) => void
     totalItems?: number
+    filters?: UsageSummaryTableFilters
+    onPaginationChange?: (page: number, pageSize: number) => void
+    onSearchChange?: (search: string) => void
+    onSort?: () => void
+    // Legacy props for backward compatibility
     currentPage?: number
     pageSize?: number
 }
 
-type PageSizeOption = {
-    value: number
-    label: string
-}
-
-const pageSizeOptions: PageSizeOption[] = [
-    { value: 10, label: '10 / page' },
-    { value: 20, label: '20 / page' },
-    { value: 30, label: '30 / page' },
-    { value: 50, label: '50 / page' },
-    { value: 100, label: '100 / page' },
-]
-
-export default function UsageSummaryTable({ 
-    data, 
-    loading = false, 
-    onPaginationChange,
+export default function UsageSummaryTable({
+    data,
+    loading = false,
     totalItems = 0,
-    currentPage: externalCurrentPage = 1,
-    pageSize: externalPageSize = 10
+    filters,
+    onPaginationChange,
+    onSearchChange,
+    onSort,
+    // Legacy props
+    currentPage = 1,
+    pageSize = 10
 }: UsageSummaryTableProps) {
-    const [internalCurrentPage, setInternalCurrentPage] = useState(1)
-    const [internalPageSize, setInternalPageSize] = useState(10)
-    const [searchQuery, setSearchQuery] = useState('')
+    // Create default filters if not provided (backward compatibility)
+    const defaultFilters: UsageSummaryTableFilters = {
+        search: '',
+        currentPage: currentPage,
+        pageSize: pageSize
+    }
 
-    // Use external pagination values if provided, otherwise use internal state
-    const currentPage = totalItems > 0 ? externalCurrentPage : internalCurrentPage
-    const pageSize = totalItems > 0 ? externalPageSize : internalPageSize
+    const activeFilters = filters || defaultFilters
+
+    // Local state for search input to prevent API calls on every keystroke
+    const [searchInput, setSearchInput] = useState(activeFilters.search || '')
+
+    // Debounced search function
+    const debouncedSearch = useCallback(
+        debounce((searchTerm: string) => {
+            onSearchChange?.(searchTerm)
+        }, 500),
+        [onSearchChange]
+    )
+
+    // Update local search input when activeFilters.search changes (e.g., from external reset)
+    useEffect(() => {
+        setSearchInput(activeFilters.search || '')
+    }, [activeFilters.search])
+
+    // Handle search input change
+    const handleSearchInputChange = (value: string) => {
+        setSearchInput(value)
+        if (onSearchChange) {
+            debouncedSearch(value)
+        }
+    }
+
+    // Cleanup debounce on unmount
+    useEffect(() => {
+        return () => {
+            debouncedSearch.cancel()
+        }
+    }, [debouncedSearch])
 
     // Helper function to format date from dateKey (YYYYMMDD)
-    const formatDateKey = (dateKey: string) => {
-        if (dateKey.length === 8) {
-            const year = dateKey.substring(0, 4)
-            const month = dateKey.substring(4, 6)
-            const day = dateKey.substring(6, 8)
-            return `${year}-${month}-${day}`
-        }
-        return dateKey
-    }
-
-    // Filter data based on search query
-    const filteredData = useMemo(() => {
-        if (!searchQuery) return data
-        
-        const query = searchQuery.toLowerCase()
-        return data.filter(item => 
-            (item.vesselName && item.vesselName.toLowerCase().includes(query)) ||
-            item.kitNumber.toLowerCase().includes(query) ||
-            item.chargebeeSubscriptionId.toLowerCase().includes(query)
-        )
-    }, [data, searchQuery])
-
-    // Calculate pagination for local data if no external pagination is provided
-    const paginatedData = useMemo(() => {
-        if (totalItems > 0) {
-            // External pagination - use filtered data as is
-            return filteredData
-        } else {
-            // Local pagination
-            const startIndex = (currentPage - 1) * pageSize
-            const endIndex = startIndex + pageSize
-            return filteredData.slice(startIndex, endIndex)
-        }
-    }, [filteredData, currentPage, pageSize, totalItems])
-
-    const handlePageChange = (page: number) => {
-        if (totalItems > 0) {
-            // External pagination
-            onPaginationChange?.(page, pageSize)
-        } else {
-            // Internal pagination
-            setInternalCurrentPage(page)
-        }
-    }
-
-    const handlePageSizeChange = (option: PageSizeOption | null) => {
-        if (option) {
-            if (totalItems > 0) {
-                // External pagination
-                onPaginationChange?.(1, option.value)
-            } else {
-                // Internal pagination
-                setInternalPageSize(option.value)
-                setInternalCurrentPage(1)
-            }
-        }
-    }
-
-    const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-        setSearchQuery(e.target.value)
-        if (totalItems === 0) {
-            setInternalCurrentPage(1) // Reset to first page when searching (local pagination only)
-        }
-    }
-
-    const totalCount = totalItems > 0 ? totalItems : filteredData.length
-    const totalPages = Math.ceil(totalCount / pageSize)
-    const showPagination = totalCount > 0
-    if (loading) {
-        return (
-            <Card className="p-6">
-                <div className="animate-pulse space-y-4">
-                    <div className="h-6 bg-gray-300 rounded w-1/4"></div>
-                    <div className="space-y-3">
-                        {[...Array(10)].map((_, i) => (
-                            <div key={i} className="h-4 bg-gray-300 rounded"></div>
-                        ))}
+    // const formatDateKey = (dateKey: string) => {
+    //     if (dateKey.length === 8) {
+    //         const year = dateKey.substring(0, 4)
+    //         const month = dateKey.substring(4, 6)
+    //         const day = dateKey.substring(6, 8)
+    //         return `${year}-${month}-${day}`
+    //     }
+    //     return dateKey
+    // }
+    const columns = useMemo<ColumnDef<StarlinkUsageItem>[]>(() => [
+        {
+            header: 'Vessel',
+            accessorKey: 'vesselName',
+            enableSorting: true,
+            cell: ({ row }) => {
+                const item = row.original
+                return (
+                    <div className="text-sm font-medium text-gray-900 dark:text-gray-100">
+                        {item.vesselName || 'N/A'}
                     </div>
-                </div>
-            </Card>
-        )
+                )
+            }
+        },
+        {
+            header: 'Kit Details',
+            accessorKey: 'kitNumber',
+            enableSorting: true,
+            cell: ({ row }) => {
+                const item = row.original
+                return (
+                    <div className="flex items-start space-x-3">
+                        <div className="flex-shrink-0">
+                            <div className="w-10 h-10 bg-blue-100 dark:bg-blue-900/20 rounded-lg flex items-center justify-center">
+                                <MdOutlineSatelliteAlt className="w-5 h-5 text-blue-600 dark:text-blue-400" />
+                            </div>
+                        </div>
+                        <div className="flex-1 min-w-0">
+                            <div className="text-sm font-medium text-gray-900 dark:text-gray-100 truncate">
+                                {item.vesselName || 'N/A'}
+                            </div>
+                            <div className="text-xs text-gray-500 dark:text-gray-400 font-mono">
+                                {item.kitNumber || 'N/A'}
+                            </div>
+                        </div>
+                    </div>
+                )
+            }
+        },
+        {
+            header: 'Priority Data (GB)',
+            accessorKey: 'priorityDataUsed',
+            enableSorting: true,
+            cell: ({ row }) => {
+                const item = row.original
+                return (
+                    <div className="flex items-center justify-center space-x-3">
+                        <p className="text-sm font-medium text-gray-900 dark:text-gray-100">
+                            {item.mobilePriorityGb}
+                        </p>
+                    </div>
+                )
+            }
+        },
+        {
+            header: 'Standard Data (GB)',
+            accessorKey: 'standardDataUsed',
+            enableSorting: true,
+            cell: ({ row }) => {
+                const item = row.original
+                return (
+                    <div className="flex items-center justify-center space-x-3">
+                        <p className="text-sm font-medium text-gray-900 dark:text-gray-100">
+                            {item.standardGb}
+                        </p>
+                    </div>
+                )
+            }
+        },
+        
+    ], [])
+
+    const handlePaginationChange = (page: number) => {
+        onPaginationChange?.(page, activeFilters.pageSize)
+    }
+
+    const handleSelectChange = (pageSize: number) => {
+        onPaginationChange?.(1, pageSize)
+    }
+
+    const handleSort = () => {
+        onSort?.()
     }
 
     return (
         <Card className="p-6">
             <div className="space-y-6">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                {/* Header */}
+                <div className="flex items-center justify-between mb-4">
                     <div>
                         <h2 className="text-lg font-semibold text-gray-900 dark:text-gray-100 mb-1">
-                            Starlink Usage Data
+                            Starlink Usage Data ({totalItems})
                         </h2>
-                        <h3 className="text-base font-medium text-gray-700 dark:text-gray-300">
-                            Individual Kit Usage Details
-                        </h3>
+                        <p className="text-sm text-gray-600 dark:text-gray-400">
+                            Individual kit usage details and data consumption
+                        </p>
                     </div>
-                    <div className="w-full sm:w-auto sm:min-w-[300px]">
-                        <Input
-                            size="sm"
-                            placeholder="Search by vessel, kit number, or subscription ID..."
-                            prefix={<HiOutlineSearch className="text-lg" />}
-                            value={searchQuery}
-                            onChange={handleSearchChange}
-                        />
-                    </div>
-                </div>
-
-                <div className="overflow-hidden">
-                    <Table hoverable overflow>
-                        <thead>
-                            <tr className="bg-primary text-white">
-                                <th className="px-4 py-3 text-left font-semibold">Date</th>
-                                <th className="px-4 py-3 text-left font-semibold">Kit Number</th>
-                                <th className="px-4 py-3 text-left font-semibold">Vessel Name</th>
-                                <th className="px-4 py-3 text-right font-semibold">Priority (GB)</th>
-                                <th className="px-4 py-3 text-right font-semibold">Standard (GB)</th>
-                                <th className="px-4 py-3 text-right font-semibold">Total (GB)</th>
-                                <th className="px-4 py-3 text-left font-semibold">Usage Limit</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {paginatedData.map((item, index) => (
-                                <tr 
-                                    key={`${item.id}-${item.kitNumber}`}
-                                    className={`
-                                        border-b border-gray-200 dark:border-gray-700
-                                        ${index % 2 === 0 ? 'bg-gray-50 dark:bg-gray-800' : 'bg-white dark:bg-gray-900'}
-                                        hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors
-                                    `}
-                                >
-                                    <td className="px-4 py-3 text-gray-900 dark:text-gray-100 font-medium">
-                                        {formatDateKey(item.dateKey)}
-                                    </td>
-                                    <td className="px-4 py-3 text-gray-700 dark:text-gray-300 font-mono text-sm">
-                                        {item.kitNumber}
-                                    </td>
-                                    <td className="px-4 py-3 text-gray-900 dark:text-gray-100">
-                                        {item.vesselName || 'N/A'}
-                                    </td>
-                                    <td className="px-4 py-3 text-right text-gray-900 dark:text-gray-100 font-medium">
-                                        {item.mobilePriorityGb.toFixed(2)}
-                                    </td>
-                                    <td className="px-4 py-3 text-right text-gray-900 dark:text-gray-100 font-medium">
-                                        {item.standardGb.toFixed(2)}
-                                    </td>
-                                    <td className="px-4 py-3 text-right text-gray-900 dark:text-gray-100 font-semibold">
-                                        {(item.mobilePriorityGb + item.standardGb).toFixed(2)}
-                                    </td>
-                                    <td className="px-4 py-3 text-gray-700 dark:text-gray-300">
-                                        {item.usageLimitGB ? `${item.usageLimitGB} GB` : 'Unlimited'}
-                                    </td>
-                                </tr>
-                            ))}
-                        </tbody>
-                    </Table>
-                </div>
-
-                {/* Pagination Controls */}
-                {showPagination && (
-                    <div className="flex items-center justify-between mt-4 pt-4 border-t border-gray-200 dark:border-gray-700">
-                        <div className="flex items-center gap-4">
-                            {totalPages > 1 ? (
-                                <Pagination
-                                    pageSize={pageSize}
-                                    currentPage={currentPage}
-                                    total={totalCount}
-                                    onChange={handlePageChange}
-                                    displayTotal
-                                />
-                            ) : (
-                                <div className="text-sm text-gray-600 dark:text-gray-400">
-                                    Showing {totalCount} of {totalCount} items
-                                </div>
-                            )}
-                            {loading && totalItems > 0 && (
-                                <div className="text-sm text-blue-600 dark:text-blue-400 flex items-center gap-2">
-                                    <div className="animate-spin w-4 h-4 border-2 border-blue-600 border-t-transparent rounded-full"></div>
-                                    Loading...
-                                </div>
-                            )}
-                        </div>
-                        <div style={{ minWidth: 130 }}>
-                            <Select<PageSizeOption>
-                                size="sm"
-                                isSearchable={false}
-                                isDisabled={loading}
-                                value={pageSizeOptions.filter(
-                                    (option) => option.value === pageSize,
-                                )}
-                                options={pageSizeOptions}
-                                onChange={handlePageSizeChange}
+                    <div className="flex items-center gap-4">
+                        <div className="relative">
+                            <Input
+                                type="text"
+                                placeholder="Search by vessel, kit number..."
+                                value={searchInput}
+                                onChange={(e) => handleSearchInputChange(e.target.value)}
+                                className="pl-10 w-64"
+                                disabled={loading}
                             />
+                            <HiOutlineSearch className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
                         </div>
                     </div>
-                )}
+                </div>
 
-                {paginatedData.length === 0 && !loading && (
-                    <div className="text-center py-8 text-gray-500 dark:text-gray-400">
-                        {searchQuery ? 
-                            `No usage data found matching "${searchQuery}"` : 
-                            'No usage data available'
-                        }
-                    </div>
-                )}
+                {/* DataTable */}
+                <DataTable
+                    columns={columns}
+                    data={data}
+                    loading={loading}
+                    noData={data.length === 0 && !loading}
+                    pagingData={{
+                        total: totalItems,
+                        pageIndex: activeFilters.currentPage,
+                        pageSize: activeFilters.pageSize,
+                    }}
+                    onPaginationChange={handlePaginationChange}
+                    onSelectChange={handleSelectChange}
+                    onSort={handleSort}
+                    customNoDataIcon={
+                        <div className="text-center py-12">
+                            <MdOutlineSatelliteAlt className="mx-auto h-12 w-12 text-gray-400 dark:text-gray-500" />
+                            <h3 className="mt-2 text-sm font-medium text-gray-900 dark:text-gray-100">
+                                No usage data found
+                            </h3>
+                            <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
+                                {activeFilters.search
+                                    ? 'Try adjusting your search criteria.'
+                                    : 'No usage data available for the selected period.'
+                                }
+                            </p>
+                        </div>
+                    }
+                />
             </div>
         </Card>
     )

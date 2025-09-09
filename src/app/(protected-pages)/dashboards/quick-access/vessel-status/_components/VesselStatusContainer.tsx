@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useEffect } from 'react'
+import { useSearchParams, useRouter, usePathname } from 'next/navigation'
 import FilterModal from './FilterModal'
 import UsageSummaryTable from './UsageSummaryTable'
 import UsageChart from './UsageChart'
@@ -10,14 +11,114 @@ import { Button } from '@/components/ui/Button'
 import { HiOutlineFilter } from 'react-icons/hi'
 import { useVesselStatusStore } from '@/store/vesselStatusStore'
 import { useStarlinkUsage } from '@/hooks/api'
-import { formatDateForAPI } from '../utils'
+import { formatDateForAPI, parseAPIDate } from '../utils'
 import type { FilterOptions } from '../types'
 
 export default function VesselStatusContainer() {
-    const { filters, updateFilter } = useVesselStatusStore()
+    const { filters, updateFilter, setFilters } = useVesselStatusStore()
     const [isClient, setIsClient] = useState(false)
     const [viewMode, setViewMode] = useState<'table' | 'chart'>('table')
     const [isFilterModalOpen, setIsFilterModalOpen] = useState(false)
+    
+    const searchParams = useSearchParams()
+    const router = useRouter()
+    const pathname = usePathname()
+
+    // Initialize filters from URL parameters on component mount
+    useEffect(() => {
+        if (!isClient) {
+            const urlStartDate = searchParams.get('startDate')
+            const urlEndDate = searchParams.get('endDate')
+            const urlVessel = searchParams.get('vesselName')
+            const urlPage = searchParams.get('page')
+            const urlPageSize = searchParams.get('pageSize')
+
+            // Check if we have URL parameters that should override store values
+            if (urlStartDate && urlEndDate) {
+                const startDate = parseAPIDate(urlStartDate)
+                const endDate = parseAPIDate(urlEndDate)
+                
+                if (startDate && endDate) {
+                    const updatedFilters: FilterOptions = {
+                        ...filters,
+                        dateRange: 'custom',
+                        startDate,
+                        endDate,
+                        vessel: urlVessel || filters.vessel,
+                        page: urlPage ? parseInt(urlPage) : (filters.page || 1),
+                        pageSize: urlPageSize ? parseInt(urlPageSize) : (filters.pageSize || 10)
+                    }
+                    setFilters(updatedFilters)
+                }
+            }
+            setIsClient(true)
+        }
+    }, [isClient, searchParams, filters, setFilters])
+
+    // Update URL when filters change
+    const updateURL = (newFilters: FilterOptions) => {
+        const params = new URLSearchParams()
+        
+        // Always include pagination - ensure page is 1 for filter changes
+        params.set('page', String(newFilters.page || 1))
+        params.set('pageSize', String(newFilters.pageSize || 10))
+        
+        // Add date parameters
+        if (newFilters.dateRange === 'custom' && newFilters.startDate && newFilters.endDate) {
+            const startDate = formatDateForAPI(newFilters.startDate)
+            const endDate = formatDateForAPI(newFilters.endDate)
+            if (startDate && endDate) {
+                params.set('startDate', startDate)
+                params.set('endDate', endDate)
+            }
+        } else {
+            // For predefined ranges, calculate and set the dates
+            const today = new Date()
+            let startDate: Date
+            let endDate: Date
+
+            switch (newFilters.dateRange) {
+                case 'today':
+                    startDate = new Date(today)
+                    endDate = new Date(today)
+                    break
+                case 'last-7-days':
+                    startDate = new Date(today)
+                    startDate.setDate(today.getDate() - 6)
+                    endDate = new Date(today)
+                    break
+                case 'this-month':
+                    startDate = new Date(today.getFullYear(), today.getMonth(), 1)
+                    endDate = new Date(today.getFullYear(), today.getMonth() + 1, 0)
+                    break
+                default:
+                    startDate = new Date(today)
+                    endDate = new Date(today)
+            }
+
+            const formattedStartDate = formatDateForAPI(startDate)
+            const formattedEndDate = formatDateForAPI(endDate)
+            
+            if (formattedStartDate && formattedEndDate) {
+                params.set('startDate', formattedStartDate)
+                params.set('endDate', formattedEndDate)
+            }
+        }
+        
+        // Add vessel filter
+        if (newFilters.vessel && newFilters.vessel !== 'all-vessels') {
+            params.set('vesselName', newFilters.vessel)
+        }
+        
+        // Add group filter if needed
+        if (newFilters.group && newFilters.group !== 'all-groups') {
+            params.set('group', newFilters.group)
+        }
+        
+        // Update the URL without causing a page reload
+        const newURL = `${pathname}?${params.toString()}`
+        router.replace(newURL)
+    }
 
     // Build API parameters from filters
     const buildApiParams = () => {
@@ -97,8 +198,11 @@ export default function VesselStatusContainer() {
     }, [])
 
     const handleFiltersChange = async (newFilters: FilterOptions) => {
-        // This will trigger a re-fetch via the API params change
-        console.log('Filters applied:', newFilters)
+        // Ensure page is reset to 1 when filters change
+        const filtersWithResetPage = { ...newFilters, page: 1 }
+        // Update URL to reflect new filters
+        updateURL(filtersWithResetPage)
+        console.log('Filters applied:', filtersWithResetPage)
     }
 
     const handlePaginationChange = (page: number, pageSize: number) => {
@@ -107,6 +211,14 @@ export default function VesselStatusContainer() {
         if (pageSize !== filters.pageSize) {
             updateFilter('pageSize', pageSize)
         }
+        
+        // Update URL with new pagination
+        const updatedFilters = {
+            ...filters,
+            page,
+            pageSize: pageSize !== filters.pageSize ? pageSize : filters.pageSize
+        }
+        updateURL(updatedFilters)
     }
 
     // Show loading state until client-side hydration is complete

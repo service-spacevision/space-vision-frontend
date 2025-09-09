@@ -12,7 +12,7 @@ interface VesselOverviewState {
     // UI State
     isLoading: boolean
     isAddModalOpen: boolean
-    isFilterSidebarOpen: boolean
+    isFilterModalOpen: boolean
     
     // Filters
     filters: VesselFilterOptions
@@ -29,9 +29,9 @@ interface VesselOverviewState {
     openAddModal: () => void
     closeAddModal: () => void
     
-    // Sidebar actions
-    openFilterSidebar: () => void
-    closeFilterSidebar: () => void
+    // Filter modal actions
+    openFilterModal: () => void
+    closeFilterModal: () => void
     
     // Vessel actions
     addVessel: (vessel: AddVesselFormData) => void
@@ -48,7 +48,7 @@ export const useVesselOverviewStore = create<VesselOverviewState>()(
             totalVessels: 0,
             isLoading: false,
             isAddModalOpen: false,
-            isFilterSidebarOpen: false,
+            isFilterModalOpen: false,
             filters: defaultFilters,
 
             // Data actions
@@ -73,12 +73,7 @@ export const useVesselOverviewStore = create<VesselOverviewState>()(
                     ...state.filters,
                     [key]: value,
                     // Reset page when filtering
-                    ...(key !== 'page' && key !== 'pageSize' ? { page: 1 } : {}),
-                    // Reset custom dates if switching away from custom
-                    ...(key === 'dateRange' && value !== 'custom' ? {
-                        startDate: null,
-                        endDate: null
-                    } : {})
+                    ...(key !== 'currentPage' && key !== 'pageSize' ? { currentPage: 1 } : {})
                 }
             })),
 
@@ -90,15 +85,17 @@ export const useVesselOverviewStore = create<VesselOverviewState>()(
             openAddModal: () => set({ isAddModalOpen: true }),
             closeAddModal: () => set({ isAddModalOpen: false }),
 
-            // Sidebar actions
-            openFilterSidebar: () => set({ isFilterSidebarOpen: true }),
-            closeFilterSidebar: () => set({ isFilterSidebarOpen: false }),
+            // Filter modal actions
+            openFilterModal: () => set({ isFilterModalOpen: true }),
+            closeFilterModal: () => set({ isFilterModalOpen: false }),
 
             // Vessel actions
             addVessel: (vesselData) => {
                 const newVessel: Vessel = {
-                    id: Date.now().toString(), // In real app, this would come from API
+                    id: Date.now(), // In real app, this would come from API
                     ...vesselData,
+                    groupName: '', // This would come from API
+                    deviceId: null,
                     status: 'active',
                     createdAt: new Date().toISOString(),
                     updatedAt: new Date().toISOString(),
@@ -113,14 +110,14 @@ export const useVesselOverviewStore = create<VesselOverviewState>()(
 
             updateVessel: (id, updates) => set((state) => ({
                 vessels: state.vessels.map(vessel =>
-                    vessel.id === id 
+                    vessel.id.toString() === id 
                         ? { ...vessel, ...updates, updatedAt: new Date().toISOString() }
                         : vessel
                 )
             })),
 
             deleteVessel: (id) => set((state) => ({
-                vessels: state.vessels.filter(vessel => vessel.id !== id),
+                vessels: state.vessels.filter(vessel => vessel.id.toString() !== id),
                 totalVessels: state.totalVessels - 1
             })),
         }),

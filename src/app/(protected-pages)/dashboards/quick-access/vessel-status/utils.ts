@@ -17,6 +17,24 @@ export function formatDateForAPI(date: Date | string | null): string | null {
     }
 }
 
+// Helper function to parse API date format (YYYYMMDD) to Date object
+export function parseAPIDate(dateString: string | null): Date | null {
+    if (!dateString || dateString.length !== 8) return null
+    try {
+        const year = parseInt(dateString.substring(0, 4))
+        const month = parseInt(dateString.substring(4, 6)) - 1 // Month is 0-indexed
+        const day = parseInt(dateString.substring(6, 8))
+        
+        const date = new Date(year, month, day)
+        // Validate the date
+        if (isNaN(date.getTime())) return null
+        
+        return date
+    } catch {
+        return null
+    }
+}
+
 // Convert FilterOptions to KitDataParams for chart API
 export function buildKitDataParams(filters: FilterOptions): KitDataParams {
     const params: KitDataParams = {

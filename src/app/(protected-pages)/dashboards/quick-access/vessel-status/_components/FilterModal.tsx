@@ -58,13 +58,23 @@ export default function FilterModal({
 
     // Reset local filters when modal opens
     useEffect(() => {
-        setLocalFilters(initialFilters)
+        if (isOpen) {
+            // Ensure dates are properly set when modal opens
+            setLocalFilters({
+                ...initialFilters,
+                // Make sure startDate and endDate are Date objects or null
+                startDate: initialFilters.startDate instanceof Date ? initialFilters.startDate : null,
+                endDate: initialFilters.endDate instanceof Date ? initialFilters.endDate : null
+            })
+        }
     }, [isOpen, initialFilters])
 
     const handleFilterChange = (key: keyof FilterOptions, value: string | Date | null) => {
         setLocalFilters(prev => ({ 
             ...prev, 
             [key]: value,
+            // Reset page to 1 when any filter changes (except page and pageSize)
+            ...(key !== 'page' && key !== 'pageSize' ? { page: 1 } : {}),
             // Reset custom dates if switching away from custom
             ...(key === 'dateRange' && value !== 'custom' ? {
                 startDate: null,
@@ -77,15 +87,20 @@ export default function FilterModal({
         setLocalFilters(prev => ({
             ...prev,
             startDate: dates[0],
-            endDate: dates[1]
+            endDate: dates[1],
+            // Reset page to 1 when custom date range changes
+            page: 1
         }))
     }
 
     const handleApplyFilters = () => {
+        // Ensure page is set to 1 when applying filters
+        const filtersToApply = { ...filters, page: 1 }
+        
         // Update the store
-        setFilters(filters)
+        setFilters(filtersToApply)
         // Notify parent component
-        onFiltersChange(filters)
+        onFiltersChange(filtersToApply)
         onClose()
     }
 
