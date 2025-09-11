@@ -3,6 +3,7 @@
 import { useMemo } from 'react'
 import { Button } from '@/components/ui/Button'
 import { HiOutlinePlus, HiOutlineFilter } from 'react-icons/hi'
+import type { AddVesselFormData } from '../types'
 import { useVesselOverviewStore } from '../_store/vesselOverviewStore'
 import { useVessels, useCreateVessel, useDeleteVessel } from '../_api/useVessels'
 import VesselTable from './VesselTable'
@@ -78,7 +79,7 @@ export default function VesselOverviewContainer() {
         }
     }
 
-    const handleAddVessel = async (vesselData: any) => {
+    const handleAddVessel = async (vesselData: AddVesselFormData) => {
         try {
             await createVesselMutation.mutateAsync(vesselData)
             closeAddModal()
