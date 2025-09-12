@@ -1,6 +1,6 @@
 'use client'
 
-import { useMemo, useState, useCallback, useEffect } from 'react'
+import { useMemo, useState, useCallback, useEffect, useRef } from 'react'
 import { debounce } from 'lodash'
 import { Card } from '@/components/ui/Card'
 import { Button } from '@/components/ui/Button'
@@ -10,7 +10,7 @@ import {
     HiOutlinePencil,
     HiOutlineTrash,
     HiOutlineDotsVertical,
-    HiOutlineSearch
+    HiOutlineSearch,
 } from 'react-icons/hi'
 import { SiCodeship } from 'react-icons/si'
 import Input from '@/components/ui/Input'
@@ -40,17 +40,21 @@ export default function VesselTable({
     onSearchChange,
     onSort,
     onEdit,
-    onDelete
+    onDelete,
 }: VesselTableProps) {
     // Local state for search input to prevent API calls on every keystroke
     const [searchInput, setSearchInput] = useState(filters.name || '')
+
+    // Ref to maintain focus on the search input
+    const searchInputRef = useRef<HTMLInputElement>(null)
+    const [shouldMaintainFocus, setShouldMaintainFocus] = useState(false)
 
     // Debounced search function
     const debouncedSearch = useCallback(
         debounce((searchTerm: string) => {
             onSearchChange(searchTerm)
         }, 500), // 500ms delay
-        [onSearchChange]
+        [onSearchChange],
     )
 
     // Update local search input when filters.name changes (e.g., from external reset)
@@ -61,8 +65,38 @@ export default function VesselTable({
     // Handle search input change
     const handleSearchInputChange = (value: string) => {
         setSearchInput(value)
+        setShouldMaintainFocus(true)
         debouncedSearch(value)
     }
+
+    // Handle input focus
+    const handleInputFocus = () => {
+        setShouldMaintainFocus(true)
+    }
+
+    // Handle input blur
+    const handleInputBlur = () => {
+        setShouldMaintainFocus(false)
+    }
+
+    // Maintain focus after re-renders when user is actively typing
+    useEffect(() => {
+        if (
+            shouldMaintainFocus &&
+            searchInputRef.current &&
+            document.activeElement !== searchInputRef.current
+        ) {
+            const cursorPosition = searchInputRef.current.selectionStart
+            searchInputRef.current.focus()
+            // Restore cursor position
+            if (cursorPosition !== null) {
+                searchInputRef.current.setSelectionRange(
+                    cursorPosition,
+                    cursorPosition,
+                )
+            }
+        }
+    }, [vessels, shouldMaintainFocus]) // Re-run when vessels data changes
 
     // Cleanup debounce on unmount
     useEffect(() => {
@@ -105,70 +139,74 @@ export default function VesselTable({
         </Dropdown>
     )
 
-    const columns = useMemo<ColumnDef<Vessel>[]>(() => [
-        {
-            header: 'Vessel Details',
-            accessorKey: 'name',
-            enableSorting: true,
-            cell: ({ row }) => {
-                const vessel = row.original
-                return (
-                    <div className="flex items-start space-x-3">
-                        <div className="flex-shrink-0">
-                            <div className="w-10 h-10 bg-blue-100 dark:bg-blue-900/20 rounded-lg flex items-center justify-center">
-                                <SiCodeship className="w-5 h-5 text-blue-600 dark:text-blue-400" />
+    const columns = useMemo<ColumnDef<Vessel>[]>(
+        () => [
+            {
+                header: 'Vessel Details',
+                accessorKey: 'name',
+                enableSorting: true,
+                cell: ({ row }) => {
+                    const vessel = row.original
+                    return (
+                        <div className="flex items-start space-x-3">
+                            <div className="flex-shrink-0">
+                                <div className="w-10 h-10 bg-blue-100 dark:bg-blue-900/20 rounded-lg flex items-center justify-center">
+                                    <SiCodeship className="w-5 h-5 text-blue-600 dark:text-blue-400" />
+                                </div>
+                            </div>
+                            <div className="flex-1 min-w-0">
+                                <div className="text-sm font-medium text-gray-900 dark:text-gray-100 truncate">
+                                    {vessel.name}
+                                </div>
+                                <div className="text-xs text-gray-500 dark:text-gray-400 font-mono">
+                                    {vessel.vesselsKitNumber}
+                                </div>
                             </div>
                         </div>
-                        <div className="flex-1 min-w-0">
-                            <div className="text-sm font-medium text-gray-900 dark:text-gray-100 truncate">
-                                {vessel.name}
-                            </div>
-                            <div className="text-xs text-gray-500 dark:text-gray-400 font-mono">
-                                {vessel.vesselsKitNumber}
-                            </div>
-                        </div>
+                    )
+                },
+            },
+            {
+                header: 'Subscription Plan',
+                accessorKey: 'subscriptionPlan',
+                enableSorting: true,
+                cell: ({ row }) => (
+                    <div className="text-sm text-gray-900 dark:text-gray-100">
+                        {row.original.subscriptionPlan}
                     </div>
-                )
-            }
-        },
-        {
-            header: 'Subscription Plan',
-            accessorKey: 'subscriptionPlan',
-            enableSorting: true,
-            cell: ({ row }) => (
-                <div className="text-sm text-gray-900 dark:text-gray-100">
-                    {row.original.subscriptionPlan}
-                </div>
-            )
-        },
-        {
-            header: 'Group',
-            accessorKey: 'groupName',
-            enableSorting: true,
-            cell: ({ row }) => (
-                <div className="text-sm text-gray-700 dark:text-gray-300">
-                    {row.original.groupName}
-                </div>
-            )
-        },
-        {
-            header: 'Status',
-            accessorKey: 'status',
-            enableSorting: true,
-            cell: ({ row }) => getStatusBadge(row.original.status || 'active')
-        },
-        {
-            header: () => <div className="text-right">Actions</div>,
-            id: 'actions',
-            enableSorting: false,
-            maxSize: 100,
-            cell: ({ row }) => (
-                <div className="flex justify-end">
-                    <ActionDropdown vessel={row.original} />
-                </div>
-            )
-        }
-    ], [])
+                ),
+            },
+            {
+                header: 'Group',
+                accessorKey: 'groupName',
+                enableSorting: true,
+                cell: ({ row }) => (
+                    <div className="text-sm text-gray-700 dark:text-gray-300">
+                        {row.original.groupName}
+                    </div>
+                ),
+            },
+            {
+                header: 'Status',
+                accessorKey: 'status',
+                enableSorting: true,
+                cell: ({ row }) =>
+                    getStatusBadge(row.original.status || 'active'),
+            },
+            {
+                header: () => <div className="text-right">Actions</div>,
+                id: 'actions',
+                enableSorting: false,
+                maxSize: 100,
+                cell: ({ row }) => (
+                    <div className="flex justify-end">
+                        <ActionDropdown vessel={row.original} />
+                    </div>
+                ),
+            },
+        ],
+        [],
+    )
 
     const handlePaginationChange = (page: number) => {
         onPaginationChange(page, filters.pageSize)
@@ -198,10 +236,15 @@ export default function VesselTable({
                     <div className="flex items-center gap-4">
                         <div className="relative">
                             <Input
+                                ref={searchInputRef}
                                 type="text"
                                 placeholder="Search vessels..."
                                 value={searchInput}
-                                onChange={(e) => handleSearchInputChange(e.target.value)}
+                                onChange={(e) =>
+                                    handleSearchInputChange(e.target.value)
+                                }
+                                onFocus={handleInputFocus}
+                                onBlur={handleInputBlur}
                                 className="pl-10 w-64"
                                 disabled={loading}
                             />
@@ -233,8 +276,7 @@ export default function VesselTable({
                             <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
                                 {filters.name
                                     ? 'Try adjusting your search criteria.'
-                                    : 'Get started by adding a new vessel.'
-                                }
+                                    : 'Get started by adding a new vessel.'}
                             </p>
                         </div>
                     }
