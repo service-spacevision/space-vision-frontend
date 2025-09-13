@@ -1,12 +1,13 @@
 'use client'
 
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { Button } from '@/components/ui/Button'
 import Dialog from '@/components/ui/Dialog'
 import Input from '@/components/ui/Input'
 import Select from '@/components/ui/Select'
 import { HiOutlinePlus } from 'react-icons/hi'
 import type { AddVesselFormData } from '../types'
+import { useAllVesselGroups } from '../../group-overview/_api/useGroup'
 
 interface AddVesselModalProps {
     isOpen: boolean
@@ -25,13 +26,6 @@ type PlanOption = {
     label: string
 }
 
-// Mock data - in real app, these would come from API or props
-const mockGroups: GroupOption[] = [
-    { value: 'al-mabrouk', label: 'Al Mabrouk' },
-    { value: 'mediterranean-fleet', label: 'Mediterranean Fleet' },
-    { value: 'atlantic-group', label: 'Atlantic Group' },
-    { value: 'pacific-vessels', label: 'Pacific Vessels' },
-]
 
 const mockPlans: PlanOption[] = [
     { value: 'basic', label: 'Basic Plan - 100GB' },
@@ -47,11 +41,36 @@ export default function AddVesselModal({
     loading = false
 }: AddVesselModalProps) {
     const [formData, setFormData] = useState<AddVesselFormData>({
-        vesselName: '',
-        kitpNumber: '',
-        subscriptionPlan: '',
-        group: ''
+        "vesselsKitNumber": "",
+        "name": "",
+        "subscriptionPlan": "",
+        "groupId": 1,
+        "deviceId": ""
     })
+
+    const {
+        data: groupsData,
+        isLoading: loadingGroups
+    } = useAllVesselGroups()
+
+    // Memoized group options
+    const groupOptions = useMemo(() => {
+        const defaultOptions = [{ value: 'choose-group', label: 'Choose Group' }]
+
+        if (!groupsData?.success || !groupsData?.data) {
+            return defaultOptions
+        }
+
+        const options = [
+            ...defaultOptions,
+            ...groupsData.data.map(group => ({
+                value: group.id.toString(),
+                label: group.groupName
+            }))
+        ]
+
+        return options
+    }, [groupsData])
 
     const [errors, setErrors] = useState<Partial<AddVesselFormData>>({})
 
@@ -73,22 +92,22 @@ export default function AddVesselModal({
     const validateForm = (): boolean => {
         const newErrors: Partial<AddVesselFormData> = {}
 
-        if (!formData.vesselName.trim()) {
-            newErrors.vesselName = 'Vessel name is required'
+        if (!formData.name.trim()) {
+            newErrors.name = 'Vessel name is required'
         }
 
-        if (!formData.kitpNumber.trim()) {
-            newErrors.kitpNumber = 'KITP number is required'
-        } else if (!/^[A-Z0-9]{6,12}$/.test(formData.kitpNumber.trim())) {
-            newErrors.kitpNumber = 'KITP number must be 6-12 alphanumeric characters'
+        if (!formData.vesselsKitNumber.trim()) {
+            newErrors.vesselsKitNumber = 'KITP number is required'
+        } else if (!/^[A-Z0-9]{6,12}$/.test(formData.vesselsKitNumber.trim())) {
+            newErrors.vesselsKitNumber = 'KITP number must be 6-12 alphanumeric characters'
         }
 
         if (!formData.subscriptionPlan) {
             newErrors.subscriptionPlan = 'Subscription plan is required'
         }
 
-        if (!formData.group) {
-            newErrors.group = 'Group is required'
+        if (!formData.groupId) {
+            newErrors.groupId = undefined // indicate error for groupId
         }
 
         setErrors(newErrors)
@@ -102,10 +121,10 @@ export default function AddVesselModal({
             onSubmit(formData)
             // Reset form on successful submission
             setFormData({
-                vesselName: '',
-                kitpNumber: '',
+                name: '',
+                vesselsKitNumber: '',
                 subscriptionPlan: '',
-                group: ''
+                groupId: 0
             })
             setErrors({})
         }
@@ -114,17 +133,17 @@ export default function AddVesselModal({
     const handleClose = () => {
         // Reset form when closing
         setFormData({
-            vesselName: '',
-            kitpNumber: '',
+            name: '',
+            vesselsKitNumber: '',
             subscriptionPlan: '',
-            group: ''
+            groupId: 0
         })
         setErrors({})
         onClose()
     }
 
     const handleGroupChange = (option: GroupOption | null) => {
-        handleInputChange('group', option?.value || '')
+        handleInputChange('groupId', option?.value || '')
     }
 
     const handlePlanChange = (option: PlanOption | null) => {
@@ -164,13 +183,13 @@ export default function AddVesselModal({
                         <Input
                             type="text"
                             placeholder="Enter vessel name"
-                            value={formData.vesselName}
-                            onChange={(e) => handleInputChange('vesselName', e.target.value)}
-                            invalid={!!errors.vesselName}
+                            value={formData.name}
+                            onChange={(e) => handleInputChange('name', e.target.value)}
+                            invalid={!!errors.name}
                             disabled={loading}
                         />
-                        {errors.vesselName && (
-                            <p className="text-red-500 text-xs mt-1">{errors.vesselName}</p>
+                        {errors.name && (
+                            <p className="text-red-500 text-xs mt-1">{errors.name}</p>
                         )}
                     </div>
 
@@ -182,13 +201,13 @@ export default function AddVesselModal({
                         <Input
                             type="text"
                             placeholder="Enter KITP number (e.g., KIT123ABC)"
-                            value={formData.kitpNumber}
-                            onChange={(e) => handleInputChange('kitpNumber', e.target.value.toUpperCase())}
-                            invalid={!!errors.kitpNumber}
+                            value={formData.vesselsKitNumber}
+                            onChange={(e) => handleInputChange('vesselsKitNumber', e.target.value.toUpperCase())}
+                            invalid={!!errors.vesselsKitNumber}
                             disabled={loading}
                         />
-                        {errors.kitpNumber && (
-                            <p className="text-red-500 text-xs mt-1">{errors.kitpNumber}</p>
+                        {errors.vesselsKitNumber && (
+                            <p className="text-red-500 text-xs mt-1">{errors.vesselsKitNumber}</p>
                         )}
                         <p className="text-xs text-gray-500 mt-1">
                             6-12 alphanumeric characters
@@ -218,14 +237,16 @@ export default function AddVesselModal({
                             Group *
                         </label>
                         <Select<GroupOption>
-                            placeholder="Select group"
-                            options={mockGroups}
-                            value={mockGroups.filter(group => group.value === formData.group)}
+                            placeholder={loadingGroups ? 'Loading groups...' : 'Select group'}
+                            options={groupOptions}
+                            value={groupOptions.filter(group => group.value === formData.groupId.toString())}
                             onChange={handleGroupChange}
-                            isDisabled={loading}
+                            isDisabled={loading || loadingGroups}
                         />
-                        {errors.group && (
-                            <p className="text-red-500 text-xs mt-1">{errors.group}</p>
+                        {errors.groupId === undefined && (
+                            <p className="text-red-500 text-xs mt-1">
+                                Group is required
+                            </p>
                         )}
                     </div>
 

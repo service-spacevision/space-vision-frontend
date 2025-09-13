@@ -1,6 +1,6 @@
 'use client'
 
-import { useMemo, useState, useCallback, useEffect } from 'react'
+import { useMemo, useState, useCallback, useEffect, useRef } from 'react'
 import { debounce } from 'lodash'
 import { Card } from '@/components/ui/Card'
 import { Button } from '@/components/ui/Button'
@@ -44,10 +44,12 @@ export default function GroupsTable({
 }: GroupsTableProps) {
     // Local state for search input to prevent API calls on every keystroke
     const [searchInput, setSearchInput] = useState(filters.search)
+    const searchInputRef = useRef<HTMLInputElement>(null)
+    const [wasFocused, setWasFocused] = useState(false)
 
     // Debounced search function
-    const debouncedSearch = useCallback(
-        debounce((searchTerm: string) => {
+    const debouncedSearch = useMemo(
+        () => debounce((searchTerm: string) => {
             onSearchChange(searchTerm)
         }, 500), // 500ms delay
         [onSearchChange]
@@ -58,10 +60,26 @@ export default function GroupsTable({
         setSearchInput(filters.search)
     }, [filters.search])
 
+    // Preserve focus after re-renders
+    useEffect(() => {
+        if (wasFocused && searchInputRef.current && document.activeElement !== searchInputRef.current) {
+            searchInputRef.current.focus()
+        }
+    })
+
     // Handle search input change
     const handleSearchInputChange = (value: string) => {
         setSearchInput(value)
         debouncedSearch(value)
+    }
+
+    // Handle focus events
+    const handleSearchFocus = () => {
+        setWasFocused(true)
+    }
+
+    const handleSearchBlur = () => {
+        setWasFocused(false)
     }
 
     // Cleanup debounce on unmount
@@ -87,7 +105,7 @@ export default function GroupsTable({
         )
     }
 
-    const ActionDropdown = ({ group }: { group: VesselGroup }) => (
+    const ActionDropdown = useCallback(({ group }: { group: VesselGroup }) => (
         <Dropdown
             trigger="click"
             placement="bottom-end"
@@ -111,7 +129,7 @@ export default function GroupsTable({
                 Delete Group
             </Dropdown.Item>
         </Dropdown>
-    )
+    ), [onEdit, onDelete])
 
     const columns = useMemo<ColumnDef<VesselGroup>[]>(() => [
         {
@@ -153,7 +171,7 @@ export default function GroupsTable({
                 </div>
             )
         }
-    ], [])
+    ], [ActionDropdown])
 
     const handlePaginationChange = (page: number) => {
         onPaginationChange(page, filters.pageSize)
@@ -183,10 +201,13 @@ export default function GroupsTable({
                     <div className="flex items-center gap-4">
                         <div className="relative">
                             <Input
+                                ref={searchInputRef}
                                 type="text"
                                 placeholder="Search groups..."
                                 value={searchInput}
                                 onChange={(e) => handleSearchInputChange(e.target.value)}
+                                onFocus={handleSearchFocus}
+                                onBlur={handleSearchBlur}
                                 className="pl-10 w-64"
                                 disabled={loading}
                             />

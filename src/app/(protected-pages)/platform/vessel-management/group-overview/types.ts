@@ -52,8 +52,9 @@ export interface GetVesselGroupsResponse {
 }
 
 export interface GetVesselGroupsParams {
-    page?: number
+    currentPage?: number
     pageSize?: number
+    groupName?: string
     search?: string
     all?: boolean
 }

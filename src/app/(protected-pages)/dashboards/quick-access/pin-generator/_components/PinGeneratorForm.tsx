@@ -8,9 +8,13 @@ import Input from '@/components/ui/Input'
 import Button from '@/components/ui/Button'
 import { FormItem, Form } from '@/components/ui/Form'
 import type { PinGeneratorFormData } from '../types'
+import { useAllVessels } from '@/app/(protected-pages)/platform/vessel-management/vessel-overview/_api/useVessels'
+import { useMemo } from 'react'
+import { Select } from '@/components/ui'
 
 const validationSchema = z.object({
     vesselName: z.string().min(1, 'Vessel name is required'),
+    vesselId: z.number().optional(),
     kitpNumber: z.string().min(1, 'KITP number is required'),
     numberOfPins: z
         .number()
@@ -29,15 +33,66 @@ const PinGeneratorForm = ({ onGenerate, onViewAllPins, isGenerating }: PinGenera
         control,
         handleSubmit,
         formState: { errors, isSubmitting },
-        reset
+        reset,
+        setValue,
+        watch
     } = useForm<PinGeneratorFormData>({
         resolver: zodResolver(validationSchema),
         defaultValues: {
             vesselName: '',
+            vesselId: undefined,
             kitpNumber: '',
             numberOfPins: 1
         }
     })
+
+    // Watch vessel selection to auto-fill KITP
+    const selectedVesselName = watch('vesselName')
+
+    const {
+        data: vesselsData,
+        isLoading: loadingVessels
+    } = useAllVessels()
+
+    // Memoized vessel options
+    const vesselsOptions = useMemo(() => {
+        const defaultOptions = [{ value: 'choose-vessel', label: 'Choose Vessel' }]
+
+        if (!vesselsData?.success || !vesselsData?.data) {
+            return defaultOptions
+        }
+
+        const options = [
+            ...defaultOptions,
+            ...vesselsData.data.map(vessel => ({
+                value: vessel.id.toString(), // Use vessel ID as unique identifier
+                label: `${vessel.name} (${vessel.vesselsKitNumber}) - ${vessel.groupName}`,
+                kitpNumber: vessel.vesselsKitNumber,
+                vesselName: vessel.name
+            }))
+        ]
+
+        return options
+    }, [vesselsData])
+
+    // Auto-fill KITP when vessel is selected
+    const handleVesselChange = (selectedOption: { value: string; label: string; kitpNumber?: string; vesselName?: string } | null) => {
+        const vesselId = selectedOption?.value || ''
+        const vesselName = selectedOption?.vesselName || ''
+
+        setValue('vesselName', vesselName) // Store vessel name for form submission
+
+        if (vesselId && vesselId !== 'choose-vessel') {
+            const selectedVessel = vesselsData?.data?.find(vessel => vessel.id.toString() === vesselId)
+            if (selectedVessel) {
+                setValue('vesselId', selectedVessel.id) // Store vessel ID
+                setValue('kitpNumber', selectedVessel.vesselsKitNumber)
+            }
+        } else {
+            setValue('vesselId', undefined)
+            setValue('kitpNumber', '')
+        }
+    }
 
     const onSubmit = async (data: PinGeneratorFormData) => {
         await onGenerate(data)
@@ -65,14 +120,24 @@ const PinGeneratorForm = ({ onGenerate, onViewAllPins, isGenerating }: PinGenera
                     <Controller
                         name="vesselName"
                         control={control}
-                        render={({ field }) => (
-                            <Input
-                                {...field}
-                                placeholder="e.g., Vessel Name: Vessel1"
-                                autoComplete="off"
-                                className="transition-all duration-200 focus:ring-2 focus:ring-blue-500"
-                            />
-                        )}
+                        render={({ field }) => {
+                            // Find the currently selected vessel by name to get its ID for the select
+                            const selectedVessel = vesselsData?.data?.find(vessel => vessel.name === field.value)
+                            const selectedOption = selectedVessel
+                                ? vesselsOptions.find(option => option.value === selectedVessel.id.toString())
+                                : vesselsOptions.find(option => option.value === 'choose-vessel')
+
+                            return (
+                                <Select
+                                    instanceId="vessel-select"
+                                    value={selectedOption}
+                                    onChange={handleVesselChange}
+                                    options={vesselsOptions}
+                                    placeholder={loadingVessels ? "Loading vessels..." : "Select vessel"}
+                                    isDisabled={loadingVessels}
+                                />
+                            )
+                        }}
                     />
                 </FormItem>
 
@@ -84,14 +149,31 @@ const PinGeneratorForm = ({ onGenerate, onViewAllPins, isGenerating }: PinGenera
                     <Controller
                         name="kitpNumber"
                         control={control}
-                        render={({ field }) => (
-                            <Input
-                                {...field}
-                                placeholder="e.g., KITP18498164"
-                                autoComplete="off"
-                                className="transition-all duration-200 focus:ring-2 focus:ring-blue-500"
-                            />
-                        )}
+                        render={({ field }) => {
+                            const isAutoFilled = Boolean(selectedVesselName && selectedVesselName !== 'choose-vessel')
+                            return (
+                                <div className="relative">
+                                    <Input
+                                        {...field}
+                                        placeholder={isAutoFilled ? "Auto-filled from vessel" : "e.g., KITP18498164"}
+                                        autoComplete="off"
+                                        readOnly={isAutoFilled}
+                                        className={`transition-all duration-200 focus:ring-2 focus:ring-blue-500 ${isAutoFilled ? 'bg-blue-50 border-blue-200 text-blue-800 cursor-not-allowed' : ''
+                                            }`}
+                                    />
+                                    {isAutoFilled && (
+                                        <div className="absolute right-3 top-1/2 transform -translate-y-1/2 text-xs text-blue-600 font-medium bg-blue-100 px-2 py-1 rounded">
+                                            ✓ Auto-filled
+                                        </div>
+                                    )}
+                                    {!isAutoFilled && (
+                                        <div className="absolute right-3 top-1/2 transform -translate-y-1/2 text-xs text-gray-400">
+                                            Select vessel first
+                                        </div>
+                                    )}
+                                </div>
+                            )
+                        }}
                     />
                 </FormItem>
 
@@ -107,7 +189,7 @@ const PinGeneratorForm = ({ onGenerate, onViewAllPins, isGenerating }: PinGenera
                             <div className="relative">
                                 <Input
                                     {...field}
-                                    type="number"
+                                    type="text"
                                     min="1"
                                     max="50"
                                     placeholder="1-50"
@@ -133,7 +215,7 @@ const PinGeneratorForm = ({ onGenerate, onViewAllPins, isGenerating }: PinGenera
                     >
                         {isGenerating ? 'Generating...' : '🔑 Generate PINs'}
                     </Button>
-                    
+
                     <Button
                         type="button"
                         variant="plain"

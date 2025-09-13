@@ -6,11 +6,14 @@ import {
     apiGetVesselsByGroup,
     apiCreateVessel,
     apiUpdateVessel,
-    apiDeleteVessel
+    apiDeleteVessel,
+    apiGetAllVessels,
+    apiGetSubscriptionPlans
 } from '../_services/vesselService'
 import type {
     GetVesselsParams,
-    AddVesselFormData
+    AddVesselFormData,
+    UpdateVesselFormData
 } from '../types'
 
 // Query Keys
@@ -18,9 +21,11 @@ export const vesselKeys = {
     all: ['vessels'] as const,
     lists: () => [...vesselKeys.all, 'list'] as const,
     list: (params: GetVesselsParams) => [...vesselKeys.lists(), params] as const,
+    allVessels: () => [...vesselKeys.all, 'all-vessels'] as const,
     byGroup: (groupId?: number) => [...vesselKeys.all, 'by-group', groupId] as const,
     details: () => [...vesselKeys.all, 'detail'] as const,
     detail: (id: number) => [...vesselKeys.details(), id] as const,
+    subscriptionPlans: () => [...vesselKeys.all, 'subscription-plans'] as const,
 }
 
 // Get Vessels Query
@@ -33,6 +38,18 @@ export const useVessels = (params: GetVesselsParams = {}, enabled = true) => {
         gcTime: 1000 * 60 * 10, // 10 minutes
     })
 }
+
+// Get All Vessel Query (for filters)
+export const useAllVessels = (enabled = true) => {
+    return useQuery({
+        queryKey: vesselKeys.allVessels(),
+        queryFn: () => apiGetAllVessels(),
+        enabled,
+        staleTime: 1000 * 60 * 15, // 15 minutes (groups change less frequently)
+        gcTime: 1000 * 60 * 30, // 30 minutes
+    })
+}
+
 
 // Get Vessels by Group Query (for filters)
 export const useVesselsByGroup = (groupId: number | undefined, enabled = true) => {
@@ -71,7 +88,7 @@ export const useUpdateVessel = () => {
     const queryClient = useQueryClient()
 
     return useMutation({
-        mutationFn: ({ id, data }: { id: number; data: Partial<AddVesselFormData> }) =>
+        mutationFn: ({ id, data }: { id: number; data: Partial<UpdateVesselFormData> }) =>
             apiUpdateVessel(id, data),
         onSuccess: (data, variables) => {
             // Invalidate and refetch vessels
@@ -100,5 +117,16 @@ export const useDeleteVessel = () => {
         onError: (error) => {
             console.error('Error deleting vessel:', error)
         },
+    })
+}
+
+// Get Subscription Plans Query
+export const useSubscriptionPlans = (enabled = true) => {
+    return useQuery({
+        queryKey: vesselKeys.subscriptionPlans(),
+        queryFn: () => apiGetSubscriptionPlans(),
+        enabled,
+        staleTime: 1000 * 60 * 30, // 30 minutes (plans change rarely)
+        gcTime: 1000 * 60 * 60, // 1 hour
     })
 }

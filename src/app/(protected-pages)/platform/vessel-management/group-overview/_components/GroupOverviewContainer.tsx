@@ -36,9 +36,10 @@ export default function GroupOverviewContainer() {
 
     // API hooks
     const { data: vesselGroupsData, isLoading, error: fetchError } = useVesselGroups({
-        page: filters.page,
+        currentPage: filters.page,
         pageSize: filters.pageSize,
-        search: filters.search || undefined,
+        // search: filters.search || undefined,
+        groupName: filters.search || undefined,
     })
 
     const createGroupMutation = useCreateVesselGroup()

@@ -1,0 +1,507 @@
+'use client'
+
+import { useState, useMemo } from 'react'
+import { Card } from '@/components/ui/Card'
+import { Select } from '@/components/ui/Select'
+import { Button } from '@/components/ui/Button'
+import { Radio } from '@/components/ui/Radio'
+import { Spinner } from '@/components/ui/Spinner'
+import { Badge } from '@/components/ui/Badge'
+import DataTable from '@/components/shared/DataTable'
+import Input from '@/components/ui/Input'
+import { HiOutlineEye, HiOutlineWifi, HiOutlineUsers, HiOutlineSearch } from 'react-icons/hi'
+import { motion, AnimatePresence } from 'framer-motion'
+import type { MikroTikStatusState, MikroTikUsageData } from '../types'
+import type { ColumnDef } from '@/components/shared/DataTable'
+import { 
+    generateMockUsageData, 
+    generateMockVesselOptions, 
+    formatUptime,
+    getUsageBadgeColor
+} from '../utils'
+
+export default function MikroTikStatusContainer() {
+    const [state, setState] = useState<MikroTikStatusState>({
+        selectedVessel: '',
+        showStatus: false,
+        loading: false,
+        error: null,
+        usageData: [],
+        mode: 'This Session'
+    })
+
+    const [searchInput, setSearchInput] = useState('')
+    const [filteredData, setFilteredData] = useState<MikroTikUsageData[]>([])
+
+    const vesselOptions = generateMockVesselOptions()
+
+    const handleVesselSelect = (value: string) => {
+        setState(prev => ({
+            ...prev,
+            selectedVessel: value,
+            showStatus: false
+        }))
+    }
+
+    const handleModeChange = (value: string) => {
+        setState(prev => ({
+            ...prev,
+            mode: value as 'This Session' | 'All Time'
+        }))
+    }
+
+    const handleSearchChange = (value: string) => {
+        setSearchInput(value)
+        if (state.usageData.length > 0) {
+            const filtered = state.usageData.filter(user =>
+                user.username.toLowerCase().includes(value.toLowerCase())
+            )
+            setFilteredData(filtered)
+        }
+    }
+
+    const handleViewStatus = async () => {
+        if (!state.selectedVessel) return
+
+        setState(prev => ({ ...prev, loading: true, error: null }))
+        
+        try {
+            // Simulate API call
+            await new Promise(resolve => setTimeout(resolve, 1500))
+            
+            const data = generateMockUsageData()
+            setState(prev => ({
+                ...prev,
+                loading: false,
+                showStatus: true,
+                usageData: data
+            }))
+            setFilteredData(data)
+        } catch {
+            setState(prev => ({
+                ...prev,
+                loading: false,
+                error: 'Failed to fetch usage data. Please try again.'
+            }))
+        }
+    }
+
+    // Define columns for DataTable
+    const columns = useMemo<ColumnDef<MikroTikUsageData>[]>(() => [
+        {
+            header: 'User Details',
+            accessorKey: 'username',
+            enableSorting: true,
+            cell: ({ row }) => {
+                const user = row.original
+                return (
+                    <div className="flex items-center space-x-3">
+                        <div className="w-10 h-10 bg-blue-100 dark:bg-blue-900/30 rounded-lg flex items-center justify-center">
+                            <span className="text-sm font-medium text-blue-600 dark:text-blue-400">
+                                {user.username.charAt(0).toUpperCase()}
+                            </span>
+                        </div>
+                        <div>
+                            <div className="text-sm font-medium text-gray-900 dark:text-gray-100 font-mono">
+                                {user.username}
+                            </div>
+                            <div className="text-xs text-gray-500 dark:text-gray-400">
+                                Session active
+                            </div>
+                        </div>
+                    </div>
+                )
+            }
+        },
+        {
+            header: 'Uptime',
+            accessorKey: 'uptime',
+            enableSorting: true,
+            cell: ({ row }) => (
+                <div className="text-sm text-gray-600 dark:text-gray-400 font-mono">
+                    {formatUptime(row.original.uptime)}
+                </div>
+            )
+        },
+        {
+            header: 'Upload (MB)',
+            accessorKey: 'upload',
+            enableSorting: true,
+            cell: ({ row }) => (
+                <div className="text-center">
+                    <span className="text-sm font-medium text-gray-900 dark:text-gray-100">
+                        {row.original.upload.toLocaleString()}
+                    </span>
+                </div>
+            )
+        },
+        {
+            header: 'Download (MB)',
+            accessorKey: 'download',
+            enableSorting: true,
+            cell: ({ row }) => (
+                <div className="text-center">
+                    <span className="text-sm font-medium text-gray-900 dark:text-gray-100">
+                        {row.original.download.toLocaleString()}
+                    </span>
+                </div>
+            )
+        },
+        {
+            header: 'Total Used (MB)',
+            accessorKey: 'totalUsed',
+            enableSorting: true,
+            cell: ({ row }) => (
+                <div className="text-center">
+                    <span className="text-sm font-semibold text-gray-900 dark:text-gray-100">
+                        {row.original.totalUsed.toLocaleString()}
+                    </span>
+                </div>
+            )
+        },
+        {
+            header: 'Total Allowed (MB)',
+            accessorKey: 'totalAllowed',
+            enableSorting: true,
+            cell: ({ row }) => (
+                <div className="text-center">
+                    <span className="text-sm text-gray-600 dark:text-gray-400">
+                        {row.original.totalAllowed.toLocaleString()}
+                    </span>
+                </div>
+            )
+        },
+        {
+            header: 'Usage %',
+            accessorKey: 'percentageUsed',
+            enableSorting: true,
+            cell: ({ row }) => (
+                <div className="text-center">
+                    <Badge className={getUsageBadgeColor(row.original.percentageUsed)}>
+                        {row.original.percentageUsed.toFixed(1)}%
+                    </Badge>
+                </div>
+            )
+        }
+    ], [])
+
+    const selectedVesselLabel = vesselOptions.find(v => v.value === state.selectedVessel)?.label
+
+    return (
+        <div className="space-y-6">
+            {/* Header */}
+            <div className="text-center mb-8">
+                <div className="inline-flex items-center justify-center w-16 h-16 bg-gradient-to-r from-blue-500 to-cyan-500 rounded-2xl mb-4">
+                    <HiOutlineWifi className="w-8 h-8 text-white" />
+                </div>
+                <h1 className="text-3xl font-bold bg-gradient-to-r from-blue-600 to-cyan-600 bg-clip-text text-transparent mb-2">
+                    MikroTik Usage Status
+                </h1>
+                <p className="text-gray-600 dark:text-gray-400">
+                    Monitor real-time bandwidth usage and session details for your vessels
+                </p>
+            </div>
+
+            {/* Vessel Selection Card */}
+            <Card className="overflow-hidden bg-gradient-to-br from-blue-50 via-cyan-50 to-indigo-50 dark:from-blue-950/30 dark:via-cyan-950/30 dark:to-indigo-950/30 border-blue-200 dark:border-blue-800 shadow-xl">
+                <div className="relative">
+                    {/* Header Section with Enhanced Design */}
+                    <div className="bg-gradient-to-r from-blue-600 via-cyan-600 to-indigo-600 px-8 py-6 rounded-xl">
+                        <div className="flex items-center gap-4">
+                            <div className="w-14 h-14 bg-white/20 backdrop-blur-sm rounded-xl flex items-center justify-center shadow-lg">
+                                <HiOutlineUsers className="w-7 h-7 text-white" />
+                            </div>
+                            <div className="flex-1">
+                                <h2 className="text-xl font-bold text-white mb-1">
+                                    Vessel Configuration
+                                </h2>
+                                <p className="text-blue-100 text-sm">
+                                    Configure your vessel and monitoring preferences to view real-time MikroTik usage statistics
+                                </p>
+                            </div>
+                            <div className="hidden md:block">
+                                <div className="w-20 h-20 bg-white/10 rounded-full flex items-center justify-center">
+                                    <HiOutlineWifi className="w-10 h-10 text-white/80" />
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    {/* Form Section */}
+                    <div className="p-8 space-y-8">
+                        <div className="grid lg:grid-cols-2 gap-8">
+                            {/* Vessel Selection Section */}
+                            <div className="space-y-4">
+                                <div className="flex items-center gap-3 mb-4">
+                                    <div className="w-8 h-8 bg-blue-100 dark:bg-blue-900/40 rounded-lg flex items-center justify-center">
+                                        <svg className="w-4 h-4 text-blue-600 dark:text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+                                        </svg>
+                                    </div>
+                                    <div>
+                                        <h3 className="text-base font-semibold text-gray-900 dark:text-gray-100">
+                                            Vessel Selection
+                                        </h3>
+                                        <p className="text-xs text-gray-500 dark:text-gray-400">
+                                            Choose the vessel to monitor
+                                        </p>
+                                    </div>
+                                </div>
+                                
+                                <div className="space-y-3">
+                                    <label className="text-sm font-medium text-gray-700 dark:text-gray-300 flex items-center gap-2">
+                                        <span className="w-2 h-2 bg-blue-500 rounded-full"></span>
+                                        Select Vessel
+                                    </label>
+                                    <div className="relative">
+                                        <Select
+                                            value={vesselOptions.find(option => option.value === state.selectedVessel)}
+                                            onChange={(selectedOption) => handleVesselSelect(selectedOption?.value || '')}
+                                            options={vesselOptions}
+                                            placeholder="🚢 Choose a vessel from your fleet..."
+                                            className="w-full"
+                                            size="lg"
+                                        />
+                                        {state.selectedVessel && (
+                                            <div className="mt-3 p-3 bg-green-50 dark:bg-green-900/20 rounded-lg border border-green-200 dark:border-green-800">
+                                                <div className="flex items-center gap-2">
+                                                    <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse"></div>
+                                                    <span className="text-sm font-medium text-green-700 dark:text-green-300">
+                                                        Vessel selected: {selectedVesselLabel}
+                                                    </span>
+                                                </div>
+                                            </div>
+                                        )}
+                                    </div>
+                                </div>
+                            </div>
+
+                            {/* Mode Selection Section */}
+                            <div className="space-y-4">
+                                <div className="flex items-center gap-3 mb-4">
+                                    <div className="w-8 h-8 bg-purple-100 dark:bg-purple-900/40 rounded-lg flex items-center justify-center">
+                                        <svg className="w-4 h-4 text-purple-600 dark:text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                        </svg>
+                                    </div>
+                                    <div>
+                                        <h3 className="text-base font-semibold text-gray-900 dark:text-gray-100">
+                                            Monitoring Mode
+                                        </h3>
+                                        <p className="text-xs text-gray-500 dark:text-gray-400">
+                                            Select data time range
+                                        </p>
+                                    </div>
+                                </div>
+
+                                <div className="space-y-3">
+                                    <label className="text-sm font-medium text-gray-700 dark:text-gray-300 flex items-center gap-2">
+                                        <span className="w-2 h-2 bg-purple-500 rounded-full"></span>
+                                        Time Range
+                                    </label>
+                                    <div className="grid grid-cols-2 gap-3">
+                                        <div 
+                                            className={`relative p-4 rounded-xl border-2 cursor-pointer transition-all duration-200 ${
+                                                state.mode === 'This Session' 
+                                                    ? 'border-blue-500 bg-blue-50 dark:bg-blue-900/20 shadow-md' 
+                                                    : 'border-gray-200 dark:border-gray-700 hover:border-blue-300 hover:bg-gray-50 dark:hover:bg-gray-800/50'
+                                            }`}
+                                            onClick={() => handleModeChange('This Session')}
+                                        >
+                                            <Radio
+                                                value="This Session"
+                                                checked={state.mode === 'This Session'}
+                                                onChange={(value) => handleModeChange(value)}
+                                                className="absolute top-3 right-3"
+                                            />
+                                            <div className="space-y-2">
+                                                <div className="flex items-center gap-2">
+                                                    <div className="w-8 h-8 bg-blue-100 dark:bg-blue-900/40 rounded-lg flex items-center justify-center">
+                                                        <svg className="w-4 h-4 text-blue-600 dark:text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
+                                                        </svg>
+                                                    </div>
+                                                    <span className="font-medium text-gray-900 dark:text-gray-100 text-sm">
+                                                        Current Session
+                                                    </span>
+                                                </div>
+                                                <p className="text-xs text-gray-500 dark:text-gray-400">
+                                                    Real-time active connections
+                                                </p>
+                                            </div>
+                                        </div>
+
+                                        <div 
+                                            className={`relative p-4 rounded-xl border-2 cursor-pointer transition-all duration-200 ${
+                                                state.mode === 'All Time' 
+                                                    ? 'border-blue-500 bg-blue-50 dark:bg-blue-900/20 shadow-md' 
+                                                    : 'border-gray-200 dark:border-gray-700 hover:border-blue-300 hover:bg-gray-50 dark:hover:bg-gray-800/50'
+                                            }`}
+                                            onClick={() => handleModeChange('All Time')}
+                                        >
+                                            <Radio
+                                                value="All Time"
+                                                checked={state.mode === 'All Time'}
+                                                onChange={(value) => handleModeChange(value)}
+                                                className="absolute top-3 right-3"
+                                            />
+                                            <div className="space-y-2">
+                                                <div className="flex items-center gap-2">
+                                                    <div className="w-8 h-8 bg-green-100 dark:bg-green-900/40 rounded-lg flex items-center justify-center">
+                                                        <svg className="w-4 h-4 text-green-600 dark:text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+                                                        </svg>
+                                                    </div>
+                                                    <span className="font-medium text-gray-900 dark:text-gray-100 text-sm">
+                                                        All Time
+                                                    </span>
+                                                </div>
+                                                <p className="text-xs text-gray-500 dark:text-gray-400">
+                                                    Complete usage history
+                                                </p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        {/* Action Section */}
+                        <div className="border-t border-gray-200 dark:border-gray-700 pt-6">
+                            <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
+                                {/* Status Indicators */}
+                                <div className="flex items-center gap-4">
+                                    <div className="flex items-center gap-2">
+                                        <div className={`w-3 h-3 rounded-full ${state.selectedVessel ? 'bg-green-500 animate-pulse' : 'bg-gray-300'}`}></div>
+                                        <span className="text-sm text-gray-600 dark:text-gray-400">
+                                            Vessel: {state.selectedVessel ? 'Selected' : 'Not Selected'}
+                                        </span>
+                                    </div>
+                                    <div className="flex items-center gap-2">
+                                        <div className="w-3 h-3 rounded-full bg-blue-500"></div>
+                                        <span className="text-sm text-gray-600 dark:text-gray-400">
+                                            Mode: {state.mode}
+                                        </span>
+                                    </div>
+                                </div>
+
+                                {/* Action Button */}
+                                <Button
+                                    variant="solid"
+                                    size="lg"
+                                    onClick={handleViewStatus}
+                                    disabled={!state.selectedVessel || state.loading}
+                                    className="px-8 py-4 bg-gradient-to-r from-blue-600 via-cyan-600 to-indigo-600 hover:from-blue-700 hover:via-cyan-700 hover:to-indigo-700 text-white font-semibold shadow-xl hover:shadow-2xl transform hover:scale-[1.02] transition-all duration-200 disabled:transform-none disabled:shadow-lg"
+                                    icon={state.loading ? <Spinner size="sm" className="text-white" /> : <HiOutlineEye />}
+                                >
+                                    {state.loading ? 'Analyzing Data...' : 'View Usage Status'}
+                                </Button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </Card>
+
+            {/* Error Message */}
+            <AnimatePresence>
+                {state.error && (
+                    <motion.div
+                        initial={{ opacity: 0, y: -10 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0, y: -10 }}
+                    >
+                        <Card className="p-4 bg-red-50 dark:bg-red-950/20 border-red-200 dark:border-red-800">
+                            <p className="text-red-700 dark:text-red-400 text-center">{state.error}</p>
+                        </Card>
+                    </motion.div>
+                )}
+            </AnimatePresence>
+
+            {/* Usage Data Table */}
+            <AnimatePresence>
+                {state.showStatus && (
+                    <motion.div
+                        initial={{ opacity: 0, y: 20 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0, y: -20 }}
+                        transition={{ duration: 0.3, ease: "easeOut" }}
+                    >
+                        <Card className="p-6">
+                            <div className="space-y-6">
+                                {/* Table Header */}
+                                <div className="flex items-center justify-between">
+                                    <div className="flex items-center gap-3">
+                                        <div className="w-10 h-10 bg-blue-100 dark:bg-blue-900/30 rounded-lg flex items-center justify-center">
+                                            <HiOutlineWifi className="w-5 h-5 text-blue-600 dark:text-blue-400" />
+                                        </div>
+                                        <div>
+                                            <h2 className="text-lg font-semibold text-gray-900 dark:text-gray-100 mb-1">
+                                                Current Session Usage ({filteredData.length})
+                                            </h2>
+                                            <p className="text-sm text-gray-600 dark:text-gray-400">
+                                                {selectedVesselLabel} • {state.mode}
+                                            </p>
+                                        </div>
+                                    </div>
+                                    <div className="flex items-center gap-4">
+                                        <div className="relative">
+                                            <Input
+                                                type="text"
+                                                placeholder="Search users..."
+                                                value={searchInput}
+                                                onChange={(e) => handleSearchChange(e.target.value)}
+                                                className="pl-10 w-64"
+                                                disabled={state.loading}
+                                            />
+                                            <HiOutlineSearch className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
+                                        </div>
+                                        <Badge className="bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-300">
+                                            {filteredData.length} Active Users
+                                        </Badge>
+                                    </div>
+                                </div>
+
+                                {/* DataTable */}
+                                <DataTable
+                                    columns={columns}
+                                    data={filteredData}
+                                    loading={state.loading}
+                                    noData={filteredData.length === 0 && !state.loading}
+                                    pagingData={{
+                                        total: filteredData.length,
+                                        pageIndex: 1,
+                                        pageSize: 10,
+                                    }}
+                                    customNoDataIcon={
+                                        <div className="text-center py-12">
+                                            <HiOutlineWifi className="mx-auto h-12 w-12 text-gray-400 dark:text-gray-500" />
+                                            <h3 className="mt-2 text-sm font-medium text-gray-900 dark:text-gray-100">
+                                                No active sessions found
+                                            </h3>
+                                            <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
+                                                {searchInput
+                                                    ? 'Try adjusting your search criteria.'
+                                                    : 'No active MikroTik sessions for this vessel.'
+                                                }
+                                            </p>
+                                        </div>
+                                    }
+                                />
+
+                                {/* Footer */}
+                                <div className="flex items-center justify-between pt-4 border-t border-gray-200 dark:border-gray-700 text-sm text-gray-600 dark:text-gray-400">
+                                    <span>
+                                        Showing {filteredData.length} active sessions
+                                    </span>
+                                    <span>
+                                        Last updated: {new Date().toLocaleTimeString()}
+                                    </span>
+                                </div>
+                            </div>
+                        </Card>
+                    </motion.div>
+                )}
+            </AnimatePresence>
+        </div>
+    )
+}

@@ -72,6 +72,12 @@
             "pinGeneratorDesc" : "Generate and manage pins",
             "generatePinDesc" : "Generate new pins"
         },
+        "accessControl" : {
+            "accessControl" : "Access Control",
+            "accessControlDesc" : "Manage access control settings",
+            "groupPermissions": "Group Permissions",
+            "groupPermissionsDesc": "Manage permissions for groups"
+        },
 
         "concepts": "Concepts",
         "conceptsAi": {

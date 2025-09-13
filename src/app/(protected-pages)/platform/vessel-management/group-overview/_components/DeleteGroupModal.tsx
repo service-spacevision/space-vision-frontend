@@ -20,6 +20,8 @@ export default function DeleteGroupModal({
     group,
     loading = false
 }: DeleteGroupModalProps) {
+    
+
     const handleClose = () => {
         if (!loading) {
             onClose()
@@ -27,6 +29,7 @@ export default function DeleteGroupModal({
     }
 
     const handleConfirm = () => {
+        
         onConfirm()
     }
 
@@ -58,7 +61,7 @@ export default function DeleteGroupModal({
                 {/* Content */}
                 <div className="mb-6">
                     <p className="text-sm text-gray-600 dark:text-gray-400 mb-4">
-                        You are about to delete the group <strong>&quot;{group.name}&quot;</strong>. 
+                        You are about to delete the group <strong className='text-red-500'>&quot;{group.groupName}&quot;</strong>. 
                         This action cannot be undone.
                     </p>
                     

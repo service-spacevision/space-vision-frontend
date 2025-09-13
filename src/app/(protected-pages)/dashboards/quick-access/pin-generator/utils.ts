@@ -1,4 +1,27 @@
-import { StoredPin } from './types'
+import { StoredPin, PinData } from './types'
+
+/**
+ * Transform API PinData to UI StoredPin format
+ */
+export const transformPinDataToStoredPin = (pinData: PinData, vesselName?: string): StoredPin => {
+    return {
+        id: pinData.id?.toString() || `${Date.now()}-${Math.random()}`,
+        vesselName: vesselName || pinData.vessel_name || 'Unknown Vessel',
+        vesselKITP: pinData.kitp,
+        username: pinData.username,
+        password: pinData.password,
+        createdAt: pinData.created_at ? new Date(pinData.created_at) : new Date(),
+        generatedBy: pinData.generated_by,
+        vesselId: pinData.vessel_id
+    }
+}
+
+/**
+ * Transform array of API PinData to UI StoredPin format
+ */
+export const transformPinDataArrayToStoredPins = (pinDataArray: PinData[], vesselName?: string): StoredPin[] => {
+    return pinDataArray.map(pinData => transformPinDataToStoredPin(pinData, vesselName))
+}
 
 /**
  * Generate a random password with special characters
@@ -25,7 +48,7 @@ export const generateUsername = (): string => {
 }
 
 /**
- * Generate multiple PINs based on vessel info
+ * Generate multiple PINs based on vessel info (for fallback/demo purposes)
  */
 export const generatePins = (
     vesselName: string,

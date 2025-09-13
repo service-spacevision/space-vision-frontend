@@ -10,6 +10,7 @@ import { HiChevronDown, HiX } from 'react-icons/hi'
 import DefaultOption from './Option'
 import Spinner from '../Spinner/Spinner'
 import { CONTROL_SIZES } from '../utils/constants'
+import { useId } from 'react'
 import type { CommonProps, TypeAttributes } from '../@types/common'
 import type {
     Props as ReactSelectProps,
@@ -72,6 +73,7 @@ export type SelectProps<
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         field?: any
         componentAs?: ReactSelect | CreatableSelect | AsyncSelect
+        instanceId?: string
     }
 
 function Select<
@@ -88,6 +90,7 @@ function Select<
         classNames,
         field,
         invalid,
+        instanceId,
         ...rest
     } = props
 
@@ -95,6 +98,7 @@ function Select<
     const formControlSize = useForm()?.size
     const formItemInvalid = useFormItem()?.invalid
     const inputGroupSize = useInputGroup()?.size
+    const reactId = useId()
 
     const selectSize = (size ||
         inputGroupSize ||
@@ -105,9 +109,13 @@ function Select<
 
     const selectClass = cn(`select select-${selectSize}`, className)
 
+    // Use provided instanceId or generate a stable one
+    const stableInstanceId = instanceId || `react-select-${reactId}`
+
     return (
         <Component<Option, IsMulti, Group>
             className={selectClass}
+            instanceId={stableInstanceId}
             classNames={
                 {
                     control: (state) =>

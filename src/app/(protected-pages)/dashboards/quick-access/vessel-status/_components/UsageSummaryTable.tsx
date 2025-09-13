@@ -1,13 +1,13 @@
 'use client'
 
-import { useMemo, useState, useCallback, useEffect } from 'react'
+import { useMemo, useState, useEffect } from 'react'
 import { debounce } from 'lodash'
 import { Card } from '@/components/ui/Card'
 import Input from '@/components/ui/Input'
 import DataTable from '@/components/shared/DataTable'
 import { HiOutlineSearch } from 'react-icons/hi'
 import { MdOutlineSatelliteAlt } from "react-icons/md";
-import type { StarlinkUsageItem } from '../types'
+import type { KitDataItem } from '../types'
 import type { ColumnDef } from '@/components/shared/DataTable'
 
 interface UsageSummaryTableFilters {
@@ -17,7 +17,7 @@ interface UsageSummaryTableFilters {
 }
 
 interface UsageSummaryTableProps {
-    data: StarlinkUsageItem[]
+    data: KitDataItem[]
     loading?: boolean
     totalItems?: number
     filters?: UsageSummaryTableFilters
@@ -54,8 +54,8 @@ export default function UsageSummaryTable({
     const [searchInput, setSearchInput] = useState(activeFilters.search || '')
 
     // Debounced search function
-    const debouncedSearch = useCallback(
-        debounce((searchTerm: string) => {
+    const debouncedSearch = useMemo(
+        () => debounce((searchTerm: string) => {
             onSearchChange?.(searchTerm)
         }, 500),
         [onSearchChange]
@@ -91,23 +91,23 @@ export default function UsageSummaryTable({
     //     }
     //     return dateKey
     // }
-    const columns = useMemo<ColumnDef<StarlinkUsageItem>[]>(() => [
+    const columns = useMemo<ColumnDef<KitDataItem>[]>(() => [
         {
             header: 'Vessel',
-            accessorKey: 'vesselName',
+            accessorKey: 'vessel_name',
             enableSorting: true,
             cell: ({ row }) => {
                 const item = row.original
                 return (
                     <div className="text-sm font-medium text-gray-900 dark:text-gray-100">
-                        {item.vesselName || 'N/A'}
+                        {item.vessel_name || 'N/A'}
                     </div>
                 )
             }
         },
         {
             header: 'Kit Details',
-            accessorKey: 'kitNumber',
+            accessorKey: 'vesselkit_number',
             enableSorting: true,
             cell: ({ row }) => {
                 const item = row.original
@@ -120,10 +120,10 @@ export default function UsageSummaryTable({
                         </div>
                         <div className="flex-1 min-w-0">
                             <div className="text-sm font-medium text-gray-900 dark:text-gray-100 truncate">
-                                {item.vesselName || 'N/A'}
+                                {item.vessel_name || 'N/A'}
                             </div>
                             <div className="text-xs text-gray-500 dark:text-gray-400 font-mono">
-                                {item.kitNumber || 'N/A'}
+                                {item.vesselkit_number || 'N/A'}
                             </div>
                         </div>
                     </div>
@@ -132,14 +132,14 @@ export default function UsageSummaryTable({
         },
         {
             header: 'Priority Data (GB)',
-            accessorKey: 'priorityDataUsed',
+            accessorKey: 'totalPriorityGB',
             enableSorting: true,
             cell: ({ row }) => {
                 const item = row.original
                 return (
                     <div className="flex items-center justify-center space-x-3">
                         <p className="text-sm font-medium text-gray-900 dark:text-gray-100">
-                            {item.mobilePriorityGb}
+                            {Math.round(item.totalPriorityGB * 100) / 100}
                         </p>
                     </div>
                 )
@@ -147,14 +147,30 @@ export default function UsageSummaryTable({
         },
         {
             header: 'Standard Data (GB)',
-            accessorKey: 'standardDataUsed',
+            accessorKey: 'totalStandardGB',
             enableSorting: true,
             cell: ({ row }) => {
                 const item = row.original
                 return (
                     <div className="flex items-center justify-center space-x-3">
                         <p className="text-sm font-medium text-gray-900 dark:text-gray-100">
-                            {item.standardGb}
+                            {Math.round(item.totalStandardGB * 100) / 100}
+                        </p>
+                    </div>
+                )
+            }
+        },
+        {
+            header: 'Total Usage (GB)',
+            accessorKey: 'combinedGB',
+            enableSorting: true,
+            cell: ({ row }) => {
+                const item = row.original
+                const total = item.totalPriorityGB + item.totalStandardGB
+                return (
+                    <div className="flex items-center justify-center space-x-3">
+                        <p className="text-sm font-semibold text-gray-900 dark:text-gray-100">
+                            {Math.round(total * 100) / 100}
                         </p>
                     </div>
                 )

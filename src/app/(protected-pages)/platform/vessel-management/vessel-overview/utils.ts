@@ -30,8 +30,10 @@ export const getStatusLabel = (status: Vessel['status']): string => {
 
 export const defaultFilters: VesselFilterOptions = {
     name: '',
-    groupId: undefined,
+    vesselsKitNumber: '',
     subscriptionPlan: '',
+    groupId: undefined,
+    deviceId: '',
     currentPage: 1,
     pageSize: 10,
     // UI-only filters

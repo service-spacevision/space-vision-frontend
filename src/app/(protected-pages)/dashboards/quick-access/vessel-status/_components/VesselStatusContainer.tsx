@@ -10,7 +10,7 @@ import Segment from '@/components/ui/Segment'
 import { Button } from '@/components/ui/Button'
 import { HiOutlineFilter } from 'react-icons/hi'
 import { useVesselStatusStore } from '@/store/vesselStatusStore'
-import { useStarlinkUsage } from '@/hooks/api'
+import { useStarlinkKitData } from '@/hooks/api'
 import { formatDateForAPI } from '../utils'
 import type { FilterOptions } from '../types'
 
@@ -102,7 +102,7 @@ export default function VesselStatusContainer() {
     }
 
     const apiParams = buildApiParams()
-    const { data: apiResponse, isLoading, error } = useStarlinkUsage(apiParams)
+    const { data: kitDataResponse, isLoading, error } = useStarlinkKitData(apiParams)
 
     // Initialize client-side state
     useEffect(() => {
@@ -156,8 +156,8 @@ export default function VesselStatusContainer() {
         )
     }
 
-    const usageData = apiResponse?.data || []
-    const totalItems = apiResponse?.pagination?.total || 0
+    const usageData = kitDataResponse?.data || []
+    const totalItems = kitDataResponse?.pagination?.total || 0
     // Use the current page from store to maintain UI state during loading
     const currentPage = filters.page || 1
     const pageSize = filters.pageSize || 10
@@ -204,7 +204,13 @@ export default function VesselStatusContainer() {
                         pageSize={pageSize}
                     />
                 ) : (
-                    <UsageChart/>
+                    <UsageChart
+                        data={usageData}
+                        loading={isLoading}
+                        totalItems={totalItems}
+                        currentPage={currentPage}
+                        pageSize={pageSize}
+                    />
                 )}
             </div>
 

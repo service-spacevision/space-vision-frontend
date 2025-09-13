@@ -8,6 +8,7 @@ import { getNavigation } from '@/server/actions/navigation/getNavigation'
 import { getTheme } from '@/server/actions/theme'
 import { getLocale, getMessages } from 'next-intl/server'
 import type { ReactNode } from 'react'
+import NextTopLoader from 'nextjs-toploader';
 import '@/assets/styles/app.css'
 
 export const metadata = {
@@ -40,6 +41,14 @@ export default async function RootLayout({
                         <LocaleProvider locale={locale} messages={messages}>
                             <ThemeProvider locale={locale} theme={theme}>
                                 <NavigationProvider navigationTree={navigationTree}>
+                                    <NextTopLoader
+                                        color="#2563eb"
+                                        height={3}
+                                        showSpinner={false}
+                                        crawlSpeed={200}
+                                        easing="ease"
+                                        speed={500}
+                                    />
                                     {children}
                                 </NavigationProvider>
                             </ThemeProvider>
