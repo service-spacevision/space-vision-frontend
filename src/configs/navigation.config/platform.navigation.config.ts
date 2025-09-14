@@ -155,23 +155,23 @@ const platformNavigationConfig: NavigationTree[] = [
                         },
                         subMenu: [],
                     },
-                    {
-                        key: 'platform.vesselManagement.vesselStatus',
-                        path: `${PLATFORM_PREFIX_PATH}/vessel-management/vessel-status`,
-                        title: 'Details',
-                        translateKey: 'nav.vesselManagement.vesselStatus',
-                        icon: 'vesselStatus',
-                        type: NAV_ITEM_TYPE_ITEM,
-                        authority: [ADMIN, USER],
-                        meta: {
-                            description: {
-                                translateKey:
-                                    'nav.vesselManagement.vesselStatusDesc',
-                                label: 'Vessel status details',
-                            },
-                        },
-                        subMenu: [],
-                    },
+                    // {
+                    //     key: 'platform.vesselManagement.vesselStatus',
+                    //     path: `${PLATFORM_PREFIX_PATH}/vessel-management/vessel-status`,
+                    //     title: 'Details',
+                    //     translateKey: 'nav.vesselManagement.vesselStatus',
+                    //     icon: 'vesselStatus',
+                    //     type: NAV_ITEM_TYPE_ITEM,
+                    //     authority: [ADMIN, USER],
+                    //     meta: {
+                    //         description: {
+                    //             translateKey:
+                    //                 'nav.vesselManagement.vesselStatusDesc',
+                    //             label: 'Vessel status details',
+                    //         },
+                    //     },
+                    //     subMenu: [],
+                    // },
                 ],
             },
             {

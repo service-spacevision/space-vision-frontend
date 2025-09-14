@@ -4,19 +4,19 @@ import { FaTools, FaExclamationTriangle } from 'react-icons/fa'
 import { TbShipOff } from 'react-icons/tb'
 import { IoBoat } from 'react-icons/io5'
 import './vessel-status-animations.css'
-import type { Vessel } from '../types'
+import type { Vessel } from '../../../platform/vessel-management/vessel-overview/types'
 
-interface VesselStatusBadgeProps {
+interface StatusBadgeProps {
     status: Vessel['status']
     showIcon?: boolean
     size?: 'sm' | 'md' | 'lg'
 }
 
-export default function VesselStatusBadge({ 
+export default function StatusBadge({ 
     status = 'active', 
     showIcon = true, 
     size = 'md' 
-}: VesselStatusBadgeProps) {
+}: StatusBadgeProps) {
     const getStatusConfig = (status: Vessel['status']) => {
         switch (status) {
             case 'active':
@@ -88,12 +88,12 @@ export default function VesselStatusBadge({
     return (
         <div className="relative inline-flex items-center">
             {/* Animated pulse for active status */}
-            {status === 'active' && (
-                <span className="absolute -top-1 -right-1 flex h-3 w-3">
+            {/* {status === 'active' && (
+                <span className="absolute -top-2 -right-1 flex h-3 w-3">
                     <span className={`animate-ping absolute inline-flex h-full w-full rounded-full ${config.pulseColor} opacity-75`}></span>
                     <span className={`relative inline-flex rounded-full ${sizeClasses.pulse} ${config.pulseColor}`}></span>
                 </span>
-            )}
+            )} */}
             
             {/* Main badge */}
             <div className={`
@@ -120,7 +120,7 @@ export default function VesselStatusBadge({
                 <div className={`
                     w-2 h-2 rounded-full 
                     ${config.pulseColor}
-                    ${status === 'active' ? 'status-pulse' : ''}
+                    ${status === 'active' ? 'animate-ping' : ''}
                     ${status === 'maintenance' ? 'animate-ping' : ''}
                 `} />
             </div>

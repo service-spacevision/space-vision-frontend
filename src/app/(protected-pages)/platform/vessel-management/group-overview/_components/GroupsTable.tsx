@@ -4,7 +4,6 @@ import { useMemo, useState, useCallback, useEffect, useRef } from 'react'
 import { debounce } from 'lodash'
 import { Card } from '@/components/ui/Card'
 import { Button } from '@/components/ui/Button'
-import { Badge } from '@/components/ui/Badge'
 import { Dropdown } from '@/components/ui/Dropdown'
 import {
     HiOutlinePencil,
@@ -15,9 +14,9 @@ import {
 } from 'react-icons/hi'
 import Input from '@/components/ui/Input'
 import DataTable from '@/components/shared/DataTable'
-import { getStatusColor } from '../utils'
 import type { VesselGroup, GroupFilterOptions } from '../types'
 import type { ColumnDef } from '@/components/shared/DataTable'
+import StatusBadge from '../../../../ui-components/status/_components/StatusBadge'
 
 interface GroupsTableProps {
     groups: VesselGroup[]
@@ -88,21 +87,10 @@ export default function GroupsTable({
             debouncedSearch.cancel()
         }
     }, [debouncedSearch])
-    const getStatusBadge = (status: string | undefined) => {
-        // Provide a default status if undefined
-        const safeStatus = status || 'active'
-        const color = getStatusColor(safeStatus)
-        return (
-            <Badge
-                className={`
-                    ${color === 'emerald' ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/20 dark:text-emerald-400' : ''}
-                    ${color === 'red' ? 'bg-red-100 text-red-800 dark:bg-red-900/20 dark:text-red-400' : ''}
-                    ${color === 'slate' ? 'bg-slate-100 text-slate-800 dark:bg-slate-900/20 dark:text-slate-400' : ''}
-                `}
-            >
-                {safeStatus.charAt(0).toUpperCase() + safeStatus.slice(1)}
-            </Badge>
-        )
+
+
+    const getStatusBadge = (status: VesselGroup['status']) => {
+        return <StatusBadge status={status} size="md" />
     }
 
     const ActionDropdown = useCallback(({ group }: { group: VesselGroup }) => (

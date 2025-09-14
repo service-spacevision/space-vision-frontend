@@ -14,7 +14,7 @@ import {
 import { SiCodeship } from 'react-icons/si'
 import Input from '@/components/ui/Input'
 import DataTable from '@/components/shared/DataTable'
-import VesselStatusBadge from './VesselStatusBadge'
+import StatusBadge from '../../../../ui-components/status/_components/StatusBadge'
 import type { Vessel, VesselFilterOptions } from '../types'
 import type { ColumnDef } from '@/components/shared/DataTable'
 
@@ -89,7 +89,7 @@ export default function VesselTable({
     }, [debouncedSearch])
 
     const getStatusBadge = (status: Vessel['status']) => {
-        return <VesselStatusBadge status={status} size="md" />
+        return <StatusBadge status={status} size="md" />
     }
 
     const ActionDropdown = useCallback(({ vessel }: { vessel: Vessel }) => (

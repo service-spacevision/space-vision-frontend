@@ -1,4 +1,5 @@
 import type { Config } from "tailwindcss";
+import { TAILWIND_COLORS } from './src/constants/colors.constant';
 
 const config: Config = {
 	content: [
@@ -58,6 +59,10 @@ const config: Config = {
 		},
 		extend: {
 			colors: {
+				// Blue palette colors (direct access)
+				...TAILWIND_COLORS,
+				
+				// Legacy color mappings (keeping for compatibility)
 				'primary': 'var(--primary)',
 				'primary-deep': 'var(--primary-deep)',
 				'primary-mild': 'var(--primary-mild)',

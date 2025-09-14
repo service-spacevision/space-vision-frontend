@@ -1,6 +1,6 @@
 'use client'
 
-import VesselStatusBadge from './VesselStatusBadge'
+import StatusBadge from '../../../../ui-components/status/_components/StatusBadge'
 
 export default function VesselStatusShowcase() {
     return (
@@ -12,33 +12,33 @@ export default function VesselStatusShowcase() {
                 <div className="flex flex-wrap items-center gap-4">
                     <div className="flex flex-col items-start gap-2">
                         <span className="text-sm font-medium text-gray-600 dark:text-gray-400">Active Vessels</span>
-                        <VesselStatusBadge status="active" size="md" />
+                        <StatusBadge status="active" size="md" />
                     </div>
                     <div className="flex flex-col items-start gap-2">
                         <span className="text-sm font-medium text-gray-600 dark:text-gray-400">Under Maintenance</span>
-                        <VesselStatusBadge status="maintenance" size="md" />
+                        <StatusBadge status="maintenance" size="md" />
                     </div>
                     <div className="flex flex-col items-start gap-2">
                         <span className="text-sm font-medium text-gray-600 dark:text-gray-400">Inactive</span>
-                        <VesselStatusBadge status="inactive" size="md" />
+                        <StatusBadge status="inactive" size="md" />
                     </div>
                 </div>
                 
                 <div className="pt-4 border-t border-gray-200 dark:border-gray-700">
                     <h4 className="text-sm font-medium text-gray-700 dark:text-gray-300 mb-3">Different Sizes</h4>
                     <div className="flex items-center gap-3">
-                        <VesselStatusBadge status="active" size="sm" />
-                        <VesselStatusBadge status="active" size="md" />
-                        <VesselStatusBadge status="active" size="lg" />
+                        <StatusBadge status="active" size="sm" />
+                        <StatusBadge status="active" size="md" />
+                        <StatusBadge status="active" size="lg" />
                     </div>
                 </div>
                 
                 <div className="pt-4 border-t border-gray-200 dark:border-gray-700">
                     <h4 className="text-sm font-medium text-gray-700 dark:text-gray-300 mb-3">Without Icons</h4>
                     <div className="flex items-center gap-3">
-                        <VesselStatusBadge status="active" showIcon={false} />
-                        <VesselStatusBadge status="maintenance" showIcon={false} />
-                        <VesselStatusBadge status="inactive" showIcon={false} />
+                        <StatusBadge status="active" showIcon={false} />
+                        <StatusBadge status="maintenance" showIcon={false} />
+                        <StatusBadge status="inactive" showIcon={false} />
                     </div>
                 </div>
             </div>
