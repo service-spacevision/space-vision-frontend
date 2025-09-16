@@ -1,7 +1,7 @@
 'use client'
 
 import { useMemo, useState, useCallback, useEffect, useRef } from 'react'
-import { useMemo, useState, useCallback, useEffect, useRef } from 'react'
+
 import { debounce } from 'lodash'
 import { Card } from '@/components/ui/Card'
 import { Button } from '@/components/ui/Button'
@@ -45,10 +45,10 @@ export default function VesselTable({
     // Local state for search input to prevent API calls on every keystroke
     const [searchInput, setSearchInput] = useState(filters.name || '')
     const searchInputRef = useRef<HTMLInputElement>(null)
-    const [wasFocused, setWasFocused] = useState(false)
+    const [wasFocused] = useState(false)
 
     // Ref to maintain focus on the search input
-    const searchInputRef = useRef<HTMLInputElement>(null)
+
     const [shouldMaintainFocus, setShouldMaintainFocus] = useState(false)
 
     // Debounced search function
@@ -78,14 +78,7 @@ export default function VesselTable({
         debouncedSearch(value)
     }
 
-    // Handle focus events
-    const handleSearchFocus = () => {
-        setWasFocused(true)
-    }
 
-    const handleSearchBlur = () => {
-        setWasFocused(false)
-    }
 
     // Handle input focus
     const handleInputFocus = () => {
@@ -116,47 +109,9 @@ export default function VesselTable({
         }
     }, [vessels, shouldMaintainFocus]) // Re-run when vessels data changes
 
-<<<<<<< HEAD
-    // Handle input focus
-    const handleInputFocus = () => {
-        setShouldMaintainFocus(true)
-    }
-
-    // Handle input blur
-    const handleInputBlur = () => {
-        setShouldMaintainFocus(false)
-    }
-
-    // Maintain focus after re-renders when user is actively typing
-    useEffect(() => {
-        if (
-            shouldMaintainFocus &&
-            searchInputRef.current &&
-            document.activeElement !== searchInputRef.current
-        ) {
-            const cursorPosition = searchInputRef.current.selectionStart
-            searchInputRef.current.focus()
-            // Restore cursor position
-            if (cursorPosition !== null) {
-                searchInputRef.current.setSelectionRange(
-                    cursorPosition,
-                    cursorPosition,
-                )
-            }
-        }
-    }, [vessels, shouldMaintainFocus]) // Re-run when vessels data changes
-
-=======
     // Handle focus events
-    const handleSearchFocus = () => {
-        setWasFocused(true)
-    }
 
-    const handleSearchBlur = () => {
-        setWasFocused(false)
-    }
 
->>>>>>> 26112ded4d7652715a4c6cc64310eeb838c795b6
     // Cleanup debounce on unmount
     useEffect(() => {
         return () => {
@@ -292,7 +247,7 @@ export default function VesselTable({
                         <div className="relative">
                             <Input
                                 ref={searchInputRef}
-                                ref={searchInputRef}
+                           
                                 type="text"
                                 placeholder="Search vessels..."
                                 value={searchInput}
