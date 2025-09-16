@@ -1,10 +1,10 @@
 'use client'
 
 import { useMemo, useState, useCallback, useEffect, useRef } from 'react'
+import { useMemo, useState, useCallback, useEffect, useRef } from 'react'
 import { debounce } from 'lodash'
 import { Card } from '@/components/ui/Card'
 import { Button } from '@/components/ui/Button'
-import { Badge } from '@/components/ui/Badge'
 import { Dropdown } from '@/components/ui/Dropdown'
 import {
     HiOutlinePencil,
@@ -15,9 +15,9 @@ import {
 import { SiCodeship } from 'react-icons/si'
 import Input from '@/components/ui/Input'
 import DataTable from '@/components/shared/DataTable'
+import StatusBadge from '../../../../ui-components/status/_components/StatusBadge'
 import type { Vessel, VesselFilterOptions } from '../types'
 import type { ColumnDef } from '@/components/shared/DataTable'
-import { getStatusColor, getStatusLabel } from '../utils'
 
 interface VesselTableProps {
     vessels: Vessel[]
@@ -44,14 +44,16 @@ export default function VesselTable({
 }: VesselTableProps) {
     // Local state for search input to prevent API calls on every keystroke
     const [searchInput, setSearchInput] = useState(filters.name || '')
+    const searchInputRef = useRef<HTMLInputElement>(null)
+    const [wasFocused, setWasFocused] = useState(false)
 
     // Ref to maintain focus on the search input
     const searchInputRef = useRef<HTMLInputElement>(null)
     const [shouldMaintainFocus, setShouldMaintainFocus] = useState(false)
 
     // Debounced search function
-    const debouncedSearch = useCallback(
-        debounce((searchTerm: string) => {
+    const debouncedSearch = useMemo(
+        () => debounce((searchTerm: string) => {
             onSearchChange(searchTerm)
         }, 500), // 500ms delay
         [onSearchChange],
@@ -62,11 +64,27 @@ export default function VesselTable({
         setSearchInput(filters.name || '')
     }, [filters.name])
 
+    // Preserve focus after re-renders
+    useEffect(() => {
+        if (wasFocused && searchInputRef.current && document.activeElement !== searchInputRef.current) {
+            searchInputRef.current.focus()
+        }
+    })
+
     // Handle search input change
     const handleSearchInputChange = (value: string) => {
         setSearchInput(value)
         setShouldMaintainFocus(true)
         debouncedSearch(value)
+    }
+
+    // Handle focus events
+    const handleSearchFocus = () => {
+        setWasFocused(true)
+    }
+
+    const handleSearchBlur = () => {
+        setWasFocused(false)
     }
 
     // Handle input focus
@@ -98,6 +116,47 @@ export default function VesselTable({
         }
     }, [vessels, shouldMaintainFocus]) // Re-run when vessels data changes
 
+<<<<<<< HEAD
+    // Handle input focus
+    const handleInputFocus = () => {
+        setShouldMaintainFocus(true)
+    }
+
+    // Handle input blur
+    const handleInputBlur = () => {
+        setShouldMaintainFocus(false)
+    }
+
+    // Maintain focus after re-renders when user is actively typing
+    useEffect(() => {
+        if (
+            shouldMaintainFocus &&
+            searchInputRef.current &&
+            document.activeElement !== searchInputRef.current
+        ) {
+            const cursorPosition = searchInputRef.current.selectionStart
+            searchInputRef.current.focus()
+            // Restore cursor position
+            if (cursorPosition !== null) {
+                searchInputRef.current.setSelectionRange(
+                    cursorPosition,
+                    cursorPosition,
+                )
+            }
+        }
+    }, [vessels, shouldMaintainFocus]) // Re-run when vessels data changes
+
+=======
+    // Handle focus events
+    const handleSearchFocus = () => {
+        setWasFocused(true)
+    }
+
+    const handleSearchBlur = () => {
+        setWasFocused(false)
+    }
+
+>>>>>>> 26112ded4d7652715a4c6cc64310eeb838c795b6
     // Cleanup debounce on unmount
     useEffect(() => {
         return () => {
@@ -106,14 +165,10 @@ export default function VesselTable({
     }, [debouncedSearch])
 
     const getStatusBadge = (status: Vessel['status']) => {
-        return (
-            <Badge className={getStatusColor(status)}>
-                {getStatusLabel(status)}
-            </Badge>
-        )
+        return <StatusBadge status={status} size="md" />
     }
 
-    const ActionDropdown = ({ vessel }: { vessel: Vessel }) => (
+    const ActionDropdown = useCallback(({ vessel }: { vessel: Vessel }) => (
         <Dropdown
             trigger="click"
             placement="bottom-end"
@@ -137,7 +192,7 @@ export default function VesselTable({
                 Delete Vessel
             </Dropdown.Item>
         </Dropdown>
-    )
+    ), [onEdit, onDelete])
 
     const columns = useMemo<ColumnDef<Vessel>[]>(
         () => [
@@ -236,6 +291,7 @@ export default function VesselTable({
                     <div className="flex items-center gap-4">
                         <div className="relative">
                             <Input
+                                ref={searchInputRef}
                                 ref={searchInputRef}
                                 type="text"
                                 placeholder="Search vessels..."

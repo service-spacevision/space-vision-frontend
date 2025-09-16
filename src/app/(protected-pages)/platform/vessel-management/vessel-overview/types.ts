@@ -14,8 +14,10 @@ export interface Vessel {
 
 export interface VesselFilterOptions {
     name?: string
-    groupId?: number
+    vesselsKitNumber?: string
     subscriptionPlan?: string
+    groupId?: number
+    deviceId?: string
     currentPage: number
     pageSize: number
     // UI-only filters (not sent to API)
@@ -35,12 +37,24 @@ export interface AddVesselFormData {
     vesselsKitNumber: string
     subscriptionPlan: string
     groupId: number
+    deviceId?: string
+}
+
+export interface UpdateVesselFormData {
+    vesselsKitNumber: string
+    name: string
+    subscriptionPlan: string
+    groupId: number
+    deviceId: string
 }
 
 // API Types
 export interface GetVesselsParams {
     name?: string
+    vesselsKitNumber?: string
+    subscriptionPlan?: string
     groupId?: number
+    deviceId?: string
     currentPage?: number
     pageSize?: number
 }

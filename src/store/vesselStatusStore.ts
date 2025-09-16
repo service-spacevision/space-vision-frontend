@@ -15,12 +15,13 @@ interface VesselStatusState {
 
 const defaultFilters: FilterOptions = {
     dateRange: 'today',
-    vessel: 'choose-vessel',
-    group: 'choose-group',
+    vessel: 'all-vessels',
+    group: 'All Groups',
     startDate: null,
     endDate: null,
     page: 1,
-    pageSize: 10 // Shared between table (10, 20, 30, 50, 100) and chart (6, 10, 12, 18, 24) views
+    pageSize: 10, // Shared between table (10, 20, 30, 50, 100) and chart (6, 10, 12, 18, 24) views
+    search: '' // Global search for vessel name and kit number
 }
 
 export const useVesselStatusStore = create<VesselStatusState>()(
@@ -45,7 +46,7 @@ export const useVesselStatusStore = create<VesselStatusState>()(
                             endDate: null
                         } : {}),
                         // Reset vessel selection when group changes
-                        ...(key === 'group' ? { vessel: 'choose-vessel' } : {})
+                        ...(key === 'group' ? { vessel: 'all-vessels' } : {})
                     }
                     
                     return { filters: newFilters }

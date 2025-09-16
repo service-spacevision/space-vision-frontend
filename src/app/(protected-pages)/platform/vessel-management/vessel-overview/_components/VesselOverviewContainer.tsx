@@ -3,24 +3,29 @@
 import { useMemo } from 'react'
 import { Button } from '@/components/ui/Button'
 import { HiOutlinePlus, HiOutlineFilter } from 'react-icons/hi'
-import type { AddVesselFormData } from '../types'
+
 import { useVesselOverviewStore } from '../_store/vesselOverviewStore'
-import { useVessels, useCreateVessel, useDeleteVessel } from '../_api/useVessels'
+import { useVessels, useCreateVessel, useUpdateVessel, useDeleteVessel } from '../_api/useVessels'
 import VesselTable from './VesselTable'
 import AddVesselModal from './AddVesselModal'
+import EditVesselModal from './EditVesselModal'
 import FilterModal from './FilterModal'
-import type { Vessel, GetVesselsParams } from '../types'
+import type { Vessel, GetVesselsParams, AddVesselFormData, UpdateVesselFormData, VesselFilterOptions } from '../types'
 
 export default function VesselOverviewContainer() {
     const {
         isAddModalOpen,
+        isEditModalOpen,
         isFilterModalOpen,
+        selectedVessel,
         filters,
         setFilters,
         updateFilter,
         resetFilters,
         openAddModal,
         closeAddModal,
+        openEditModal,
+        closeEditModal,
         openFilterModal,
         closeFilterModal,
     } = useVesselOverviewStore()
@@ -28,7 +33,10 @@ export default function VesselOverviewContainer() {
     // Prepare API params from filters
     const apiParams: GetVesselsParams = useMemo(() => ({
         name: filters.name || undefined,
+        vesselsKitNumber: filters.vesselsKitNumber || undefined,
+        subscriptionPlan: filters.subscriptionPlan || undefined,
         groupId: filters.groupId || undefined,
+        deviceId: filters.deviceId || undefined,
         currentPage: filters.currentPage,
         pageSize: filters.pageSize,
     }), [filters])
@@ -41,6 +49,7 @@ export default function VesselOverviewContainer() {
 
     // Mutations
     const createVesselMutation = useCreateVessel()
+    const updateVesselMutation = useUpdateVessel()
     const deleteVesselMutation = useDeleteVessel()
 
     // Extract data from API response
@@ -62,8 +71,27 @@ export default function VesselOverviewContainer() {
     }
 
     const handleEditVessel = (vessel: Vessel) => {
-        // In real app, this would open edit modal
-        console.log('Edit vessel:', vessel)
+        openEditModal(vessel)
+    }
+
+    const handleUpdateVessel = async (vesselData: UpdateVesselFormData) => {
+        if (!selectedVessel) return
+        
+        try {
+            await updateVesselMutation.mutateAsync({
+                id: selectedVessel.id,
+                data: {
+                    ...vesselData,
+                    groupId: Number(vesselData.groupId), // Ensure groupId is a number
+                    deviceId: vesselData.deviceId || undefined // Handle empty deviceId
+                }
+            })
+            closeEditModal()
+            // Refetch will happen automatically due to query invalidation
+        } catch (error) {
+            console.error('Failed to update vessel:', error)
+            // You might want to show a toast notification here
+        }
     }
 
     const handleDeleteVessel = async (vessel: Vessel) => {
@@ -79,9 +107,17 @@ export default function VesselOverviewContainer() {
         }
     }
 
+    const handleFiltersChange = (newFilters: VesselFilterOptions) => {
+        setFilters(newFilters)
+        closeFilterModal()
+    }
+
     const handleAddVessel = async (vesselData: AddVesselFormData) => {
         try {
-            await createVesselMutation.mutateAsync(vesselData)
+            await createVesselMutation.mutateAsync({
+                ...vesselData,
+                groupId: Number(vesselData.groupId) // Ensure groupId is a number
+            })
             closeAddModal()
             // Refetch will happen automatically due to query invalidation
         } catch (error) {
@@ -145,12 +181,21 @@ export default function VesselOverviewContainer() {
                 loading={createVesselMutation.isPending}
             />
 
+            {/* Edit Vessel Modal */}
+            <EditVesselModal
+                isOpen={isEditModalOpen}
+                onClose={closeEditModal}
+                onSubmit={handleUpdateVessel}
+                vessel={selectedVessel}
+                loading={updateVesselMutation.isPending}
+            />
+
             {/* Filter Modal */}
             <FilterModal
                 isOpen={isFilterModalOpen}
                 onClose={closeFilterModal}
                 filters={filters}
-                onFiltersChange={setFilters}
+                onFiltersChange={handleFiltersChange}
                 onResetFilters={resetFilters}
             />
         </div>

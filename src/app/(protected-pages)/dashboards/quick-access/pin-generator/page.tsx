@@ -1,105 +1,145 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useMemo } from 'react'
 import PinGeneratorForm from './_components/PinGeneratorForm'
 import PinTable from './_components/PinTable'
 import PinGeneratorPlaceholder from './_components/PinGeneratorPlaceholder'
-import PinStats from './_components/PinStats'
 import SuccessModal from './_components/SuccessModal'
-import { generatePins, delay } from './utils'
-import type { PinGeneratorFormData, PinGeneratorState } from './types'
+import { transformPinDataArrayToStoredPins } from './utils'
+import { useGeneratePins, useAllPins } from './_api/usePins'
+import { usePinGeneratorStore } from './_store/pinGeneratorStore'
+import type { PinGeneratorFormData, GeneratePinRequest, StoredPin, GetPinsParams } from './types'
 
 export default function Page() {
-    const [state, setState] = useState<PinGeneratorState>({
-        showTable: false,
-        generatedPins: [],
-        isGenerating: false
-    })
-    const [visiblePasswords, setVisiblePasswords] = useState<Set<string>>(new Set())
-    const [successModal, setSuccessModal] = useState<{
-        isVisible: boolean
-        pinsGenerated: number
-        vesselName: string
-    }>({
-        isVisible: false,
-        pinsGenerated: 0,
-        vesselName: ''
-    })
+    const {
+        showTable,
+        isGenerating,
+        visiblePasswords,
+        currentPage,
+        pageSize,
+        successModal,
+        setShowTable,
+        setIsGenerating,
+        togglePasswordVisibility,
+        setCurrentPage,
+        setPageSize,
+        showSuccessModal,
+        hideSuccessModal
+    } = usePinGeneratorStore()
+
+    // Prepare API parameters - useMemo to prevent unnecessary re-renders
+    const paginationParams: GetPinsParams = useMemo(() => ({
+        page: currentPage,
+        pageSize: pageSize
+    }), [currentPage, pageSize])
+
+    // API Hooks
+    const { data: allPinsData, isLoading: loadingPins, refetch: refetchPins } = useAllPins(paginationParams)
+    const generatePinsMutation = useGeneratePins()
+
+    // Transform API data to UI format
+    const transformedPins: StoredPin[] = allPinsData?.success && allPinsData.data
+        ? transformPinDataArrayToStoredPins(allPinsData.data)
+        : []
+
+    // Get pagination info
+    const paginationInfo = allPinsData?.pagination || {
+        total: 0,
+        page: currentPage,
+        pageSize: pageSize
+    }
 
     const handleGenerate = async (data: PinGeneratorFormData) => {
-        setState(prev => ({ ...prev, isGenerating: true }))
-        
-        try {
-            // Simulate API call delay
-            await delay(1500)
-            
-            const newPins = generatePins(data.vesselName, data.kitpNumber, data.numberOfPins)
-            
-            setState(prev => ({
-                ...prev,
-                generatedPins: [...prev.generatedPins, ...newPins],
-                isGenerating: false,
-                showTable: true
-            }))
+        setIsGenerating(true)
 
-            // Show success modal
-            setSuccessModal({
-                isVisible: true,
-                pinsGenerated: data.numberOfPins,
-                vesselName: data.vesselName
-            })
+        try {
+            // Validate required fields
+            if (!data.vesselId || data.vesselName === 'choose-vessel' || !data.vesselName) {
+                throw new Error('Please select a vessel')
+            }
+
+            const generateRequest: GeneratePinRequest = {
+                vessel_id: data.vesselId,
+                kitp: data.kitpNumber,
+                number_of_pins_to_generate: data.numberOfPins
+            }
+
+            const response = await generatePinsMutation.mutateAsync(generateRequest)
+
+            if (response.success) {
+                setShowTable(true)
+                // Reset to first page to see the newly generated pins
+                setCurrentPage(1)
+                showSuccessModal(data.numberOfPins, data.vesselName)
+                // Refetch all pins to update the list
+                await refetchPins()
+            }
         } catch (error) {
             console.error('Error generating PINs:', error)
-            setState(prev => ({ ...prev, isGenerating: false }))
+        } finally {
+            setIsGenerating(false)
         }
     }
 
     const handleViewAllPins = () => {
-        setState(prev => ({ ...prev, showTable: true }))
+        setShowTable(true)
     }
 
-    const handleTogglePasswordVisibility = (pinId: string) => {
-        setVisiblePasswords(prev => {
-            const newSet = new Set(prev)
-            if (newSet.has(pinId)) {
-                newSet.delete(pinId)
-            } else {
-                newSet.add(pinId)
+    const handlePageChange = (page: number) => {
+        if (page !== currentPage) {
+            setCurrentPage(page)
+        }
+    }
+
+    const handlePageSizeChange = (newPageSize: number) => {
+        if (newPageSize !== pageSize) {
+            // Batch the state updates to avoid multiple API calls
+            setPageSize(newPageSize)
+            if (currentPage !== 1) {
+                setCurrentPage(1) // Reset to first page when changing page size
             }
-            return newSet
-        })
+        }
     }
 
-    const handleCloseSuccessModal = () => {
-        setSuccessModal(prev => ({ ...prev, isVisible: false }))
-    }
+    // Auto-show table if there are pins
+    useEffect(() => {
+        if (transformedPins.length > 0 && !showTable) {
+            setShowTable(true)
+        }
+    }, [transformedPins.length, showTable, setShowTable])
 
     return (
         <>
             <div className="space-y-6">
-                {/* Statistics Dashboard */}
-                <PinStats pins={state.generatedPins} />
-                
+
                 <div className="flex flex-col lg:flex-row gap-6">
                     {/* Left side - Table or Placeholder */}
                     <div className="flex-1 order-2 lg:order-1">
-                        {state.showTable ? (
+                        {showTable && transformedPins.length > 0 ? (
                             <PinTable
-                                pins={state.generatedPins}
-                                onTogglePasswordVisibility={handleTogglePasswordVisibility}
+                                pins={transformedPins}
+                                paginationInfo={paginationInfo}
+                                onTogglePasswordVisibility={togglePasswordVisibility}
                                 visiblePasswords={visiblePasswords}
+                                onPageChange={handlePageChange}
+                                onPageSizeChange={handlePageSizeChange}
                             />
+                        ) : loadingPins ? (
+                            <div className="flex justify-center items-center py-16">
+                                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
+                                <span className="ml-3 text-gray-600">Loading PINs...</span>
+                            </div>
                         ) : (
                             <PinGeneratorPlaceholder />
                         )}
                     </div>
-                    
+
                     {/* Right side - PIN Generator Form */}
                     <div className="w-full lg:w-96 order-1 lg:order-2">
                         <PinGeneratorForm
                             onGenerate={handleGenerate}
                             onViewAllPins={handleViewAllPins}
-                            isGenerating={state.isGenerating}
+                            isGenerating={isGenerating}
                         />
                     </div>
                 </div>
@@ -110,7 +150,7 @@ export default function Page() {
                 isVisible={successModal.isVisible}
                 pinsGenerated={successModal.pinsGenerated}
                 vesselName={successModal.vesselName}
-                onClose={handleCloseSuccessModal}
+                onClose={hideSuccessModal}
             />
         </>
     )

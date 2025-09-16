@@ -1,10 +1,9 @@
 'use client'
 
-import { useMemo, useState, useCallback, useEffect } from 'react'
+import { useMemo, useState, useCallback, useEffect, useRef } from 'react'
 import { debounce } from 'lodash'
 import { Card } from '@/components/ui/Card'
 import { Button } from '@/components/ui/Button'
-import { Badge } from '@/components/ui/Badge'
 import { Dropdown } from '@/components/ui/Dropdown'
 import {
     HiOutlinePencil,
@@ -15,9 +14,9 @@ import {
 } from 'react-icons/hi'
 import Input from '@/components/ui/Input'
 import DataTable from '@/components/shared/DataTable'
-import { getStatusColor } from '../utils'
 import type { VesselGroup, GroupFilterOptions } from '../types'
 import type { ColumnDef } from '@/components/shared/DataTable'
+import StatusBadge from '../../../../ui-components/status/_components/StatusBadge'
 
 interface GroupsTableProps {
     groups: VesselGroup[]
@@ -44,10 +43,12 @@ export default function GroupsTable({
 }: GroupsTableProps) {
     // Local state for search input to prevent API calls on every keystroke
     const [searchInput, setSearchInput] = useState(filters.search)
+    const searchInputRef = useRef<HTMLInputElement>(null)
+    const [wasFocused, setWasFocused] = useState(false)
 
     // Debounced search function
-    const debouncedSearch = useCallback(
-        debounce((searchTerm: string) => {
+    const debouncedSearch = useMemo(
+        () => debounce((searchTerm: string) => {
             onSearchChange(searchTerm)
         }, 500), // 500ms delay
         [onSearchChange]
@@ -58,10 +59,26 @@ export default function GroupsTable({
         setSearchInput(filters.search)
     }, [filters.search])
 
+    // Preserve focus after re-renders
+    useEffect(() => {
+        if (wasFocused && searchInputRef.current && document.activeElement !== searchInputRef.current) {
+            searchInputRef.current.focus()
+        }
+    })
+
     // Handle search input change
     const handleSearchInputChange = (value: string) => {
         setSearchInput(value)
         debouncedSearch(value)
+    }
+
+    // Handle focus events
+    const handleSearchFocus = () => {
+        setWasFocused(true)
+    }
+
+    const handleSearchBlur = () => {
+        setWasFocused(false)
     }
 
     // Cleanup debounce on unmount
@@ -70,24 +87,13 @@ export default function GroupsTable({
             debouncedSearch.cancel()
         }
     }, [debouncedSearch])
-    const getStatusBadge = (status: string | undefined) => {
-        // Provide a default status if undefined
-        const safeStatus = status || 'active'
-        const color = getStatusColor(safeStatus)
-        return (
-            <Badge
-                className={`
-                    ${color === 'emerald' ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/20 dark:text-emerald-400' : ''}
-                    ${color === 'red' ? 'bg-red-100 text-red-800 dark:bg-red-900/20 dark:text-red-400' : ''}
-                    ${color === 'slate' ? 'bg-slate-100 text-slate-800 dark:bg-slate-900/20 dark:text-slate-400' : ''}
-                `}
-            >
-                {safeStatus.charAt(0).toUpperCase() + safeStatus.slice(1)}
-            </Badge>
-        )
+
+
+    const getStatusBadge = (status: VesselGroup['status']) => {
+        return <StatusBadge status={status} size="md" />
     }
 
-    const ActionDropdown = ({ group }: { group: VesselGroup }) => (
+    const ActionDropdown = useCallback(({ group }: { group: VesselGroup }) => (
         <Dropdown
             trigger="click"
             placement="bottom-end"
@@ -111,7 +117,7 @@ export default function GroupsTable({
                 Delete Group
             </Dropdown.Item>
         </Dropdown>
-    )
+    ), [onEdit, onDelete])
 
     const columns = useMemo<ColumnDef<VesselGroup>[]>(() => [
         {
@@ -153,7 +159,7 @@ export default function GroupsTable({
                 </div>
             )
         }
-    ], [])
+    ], [ActionDropdown])
 
     const handlePaginationChange = (page: number) => {
         onPaginationChange(page, filters.pageSize)
@@ -183,10 +189,13 @@ export default function GroupsTable({
                     <div className="flex items-center gap-4">
                         <div className="relative">
                             <Input
+                                ref={searchInputRef}
                                 type="text"
                                 placeholder="Search groups..."
                                 value={searchInput}
                                 onChange={(e) => handleSearchInputChange(e.target.value)}
+                                onFocus={handleSearchFocus}
+                                onBlur={handleSearchBlur}
                                 className="pl-10 w-64"
                                 disabled={loading}
                             />

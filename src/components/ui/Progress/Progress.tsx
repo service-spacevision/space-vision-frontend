@@ -45,7 +45,8 @@ const Progress = (props: ProgressProps) => {
         }
         return (
             <span className={`progress-info heading-text font-bold ${variant}`}>
-                {customInfo || `${percent}%`}
+                {/* {customInfo || `${percent}%`} */}
+                {customInfo}
             </span>
         )
     }
@@ -69,7 +70,7 @@ const Progress = (props: ProgressProps) => {
         if (variant === 'line') {
             progress = (
                 <Line
-                    percent={percent}
+                    // percent={percent}
                     size={size}
                     strokeColor={strokeColor}
                     {...props}

@@ -51,7 +51,7 @@ export async function apiDeleteVesselGroup(
     id: number
 ): Promise<{ success: boolean; message: string }> {
     return ApiService.fetchDataWithAxios<{ success: boolean; message: string }>({
-        url: `/api/vessel-groups/${id}`,
+        url: `/api/vessel-groups?groupId=${id}`,
         method: 'delete',
     })
 }

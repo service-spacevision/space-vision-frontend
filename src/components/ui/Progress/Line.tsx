@@ -3,7 +3,7 @@ import { SIZES } from '../utils/constants'
 import type { CommonProps } from '../@types/common'
 
 interface LineProps extends CommonProps {
-    percent: number
+    percent?: number
     strokeColor?: string
     trailClass?: string
     size?: 'sm' | 'md'

@@ -9,15 +9,25 @@ import Notification from '@/components/ui/Notification'
 import toast from '@/components/ui/toast'
 import { HiEye, HiEyeOff, HiClipboard, HiDownload, HiFilter } from 'react-icons/hi'
 import type { ColumnDef } from '@/components/shared/DataTable'
-import type { StoredPin } from '../types'
+import type { StoredPin, PaginationData } from '../types'
 
 interface PinTableProps {
     pins: StoredPin[]
+    paginationInfo: PaginationData
     onTogglePasswordVisibility: (pinId: string) => void
     visiblePasswords: Set<string>
+    onPageChange: (page: number) => void
+    onPageSizeChange: (pageSize: number) => void
 }
 
-const PinTable = ({ pins, onTogglePasswordVisibility, visiblePasswords }: PinTableProps) => {
+const PinTable = ({ 
+    pins, 
+    paginationInfo, 
+    onTogglePasswordVisibility, 
+    visiblePasswords,
+    onPageChange,
+    onPageSizeChange
+}: PinTableProps) => {
     const [filterVessel, setFilterVessel] = useState<string>('')
 
     const filteredPins = useMemo(() => {
@@ -162,8 +172,11 @@ const PinTable = ({ pins, onTogglePasswordVisibility, visiblePasswords }: PinTab
                         Stored PINs
                     </h2>
                     <p className="text-gray-600">
-                        {filteredPins.length} of {pins.length} PIN{pins.length !== 1 ? 's' : ''} 
+                        Showing {filteredPins.length} of {paginationInfo.total} PIN{paginationInfo.total !== 1 ? 's' : ''} 
                         {filterVessel && ' (filtered)'}
+                        {paginationInfo.total > paginationInfo.pageSize && (
+                            <span> • Page {paginationInfo.page} of {Math.ceil(paginationInfo.total / paginationInfo.pageSize)}</span>
+                        )}
                     </p>
                 </div>
                 
@@ -202,9 +215,20 @@ const PinTable = ({ pins, onTogglePasswordVisibility, visiblePasswords }: PinTab
                 columns={columns}
                 data={filteredPins}
                 pagingData={{
-                    total: filteredPins.length,
-                    pageIndex: 1,
-                    pageSize: 10,
+                    total: paginationInfo.total,
+                    pageIndex: paginationInfo.page, // DataTable expects 1-based indexing for currentPage in Pagination component
+                    pageSize: paginationInfo.pageSize,
+                }}
+                onPaginationChange={(page) => {
+                    // DataTable's Pagination component already provides 1-based page numbers
+                    if (page !== paginationInfo.page) {
+                        onPageChange(page)
+                    }
+                }}
+                onSelectChange={(pageSize) => {
+                    if (pageSize !== paginationInfo.pageSize) {
+                        onPageSizeChange(pageSize)
+                    }
                 }}
             />
         </Card>
