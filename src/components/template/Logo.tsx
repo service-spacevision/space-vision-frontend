@@ -24,25 +24,33 @@ const Logo = (props: LogoProps) => {
         logoHeight,
     } = props
 
-    const width = logoWidth || (type === 'full' ? 120 : 40)
+    const width = logoWidth || (type === 'full' ? 40 : 40)
     const height = logoHeight || (type === 'full' ? 40 : 40)
 
     return (
         <div className={classNames('logo', className)} style={style}>
             {mode === 'light' && (
                 <>
-                    <Image
-                        className={classNames(
-                            '',
-                            type === 'full' ? '' : 'hidden',
-                            imgClass,
+                    <div className="flex items-center">
+                        <Image
+                            className={classNames(
+                                '',
+                                type === 'full' ? '' : 'hidden',
+                                imgClass,
+                            )}
+                            src={`${LOGO_SRC_PATH}space-vision-logo-dark-streamline.png`}
+                            alt={`${APP_NAME} logo`}
+                            width={width}
+                            height={height}
+                            priority
+                        />
+                        {/* Space Vision title */}
+                        {type === 'full' && (
+                            <span className="ml-2 text-lg font-semibold text-gray-800 dark:text-gray-200">
+                                {APP_NAME}
+                            </span>
                         )}
-                        src={`${LOGO_SRC_PATH}space-vision-logo-light-full.png`}
-                        alt={`${APP_NAME} logo`}
-                        width={width}
-                        height={height}
-                        priority
-                    />
+                    </div>
                     <Image
                         className={classNames(
                             '',

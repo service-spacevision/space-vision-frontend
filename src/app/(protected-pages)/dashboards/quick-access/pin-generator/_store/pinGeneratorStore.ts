@@ -7,6 +7,10 @@ interface PinGeneratorState {
     isGenerating: boolean
     visiblePasswords: Set<string>
     
+    // Pagination State
+    currentPage: number
+    pageSize: number
+    
     // Success Modal State
     successModal: {
         isVisible: boolean
@@ -19,6 +23,8 @@ interface PinGeneratorState {
     setIsGenerating: (generating: boolean) => void
     setVisiblePasswords: (visiblePasswords: Set<string>) => void
     togglePasswordVisibility: (pinId: string) => void
+    setCurrentPage: (page: number) => void
+    setPageSize: (size: number) => void
     showSuccessModal: (pinsGenerated: number, vesselName: string) => void
     hideSuccessModal: () => void
     reset: () => void
@@ -28,6 +34,8 @@ const initialState = {
     showTable: false,
     isGenerating: false,
     visiblePasswords: new Set<string>(),
+    currentPage: 1,
+    pageSize: 10,
     successModal: {
         isVisible: false,
         pinsGenerated: 0,
@@ -56,6 +64,10 @@ export const usePinGeneratorStore = create<PinGeneratorState>()(
                 }
                 set({ visiblePasswords: newSet })
             },
+
+            setCurrentPage: (currentPage) => set({ currentPage }),
+            
+            setPageSize: (pageSize) => set({ pageSize }),
             
             showSuccessModal: (pinsGenerated, vesselName) => {
                 set({
@@ -82,6 +94,8 @@ export const usePinGeneratorStore = create<PinGeneratorState>()(
             name: 'pin-generator-storage',
             partialize: (state) => ({
                 showTable: state.showTable,
+                currentPage: state.currentPage,
+                pageSize: state.pageSize,
                 // Don't persist sensitive data like visible passwords
             }),
             // Custom storage to handle Set serialization

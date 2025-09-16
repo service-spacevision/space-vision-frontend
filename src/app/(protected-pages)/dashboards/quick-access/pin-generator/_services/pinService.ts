@@ -4,7 +4,8 @@ import ApiService from '@/services/ApiService'
 import type { 
     GeneratePinRequest,
     GeneratePinResponse,
-    GetPinsResponse
+    GetPinsResponse,
+    GetPinsParams
 } from '../types'
 
 export async function apiGeneratePins(
@@ -17,9 +18,20 @@ export async function apiGeneratePins(
     })
 }
 
-export async function apiGetAllPins(): Promise<GetPinsResponse> {
+export async function apiGetAllPins(params?: GetPinsParams): Promise<GetPinsResponse> {
+    const queryParams = new URLSearchParams()
+    
+    if (params?.page) {
+        queryParams.append('page', params.page.toString())
+    }
+    if (params?.pageSize) {
+        queryParams.append('pageSize', params.pageSize.toString())
+    }
+    
+    const url = `/api/pin-management/pins${queryParams.toString() ? `?${queryParams.toString()}` : ''}`
+    
     return ApiService.fetchDataWithAxios<GetPinsResponse>({
-        url: '/api/pin-management/pins',
+        url,
         method: 'get',
     })
 }

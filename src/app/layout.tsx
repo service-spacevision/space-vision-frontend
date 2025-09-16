@@ -43,8 +43,8 @@ export default async function RootLayout({
                                 <NavigationProvider navigationTree={navigationTree}>
                                     <NextTopLoader
                                         color="#2563eb"
-                                        height={3}
-                                        showSpinner={false}
+                                        height={5}
+                                        showSpinner={true}
                                         crawlSpeed={200}
                                         easing="ease"
                                         speed={500}

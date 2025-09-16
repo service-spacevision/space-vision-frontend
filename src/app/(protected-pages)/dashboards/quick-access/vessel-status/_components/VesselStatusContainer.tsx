@@ -5,7 +5,8 @@ import { useState, useEffect } from 'react'
 import FilterModal from './FilterModal'
 import UsageSummaryTable from './UsageSummaryTable'
 import UsageChart from './UsageChart'
-import UsageStats from './UsageStats'
+import SharedSearch from './SharedSearch'
+// import UsageStats from './UsageStats'
 import Segment from '@/components/ui/Segment'
 import { Button } from '@/components/ui/Button'
 import { HiOutlineFilter } from 'react-icons/hi'
@@ -32,6 +33,13 @@ export default function VesselStatusContainer() {
         const params: Record<string, string | number> = {
             currentPage: filters.page || 1,
             pageSize: filters.pageSize || 10
+        }
+
+        // Handle search - API accepts vesselName parameter
+        if (filters.search && filters.search.trim()) {
+            const searchTerm = filters.search.trim()
+            // Only search by vessel name
+            params.vesselName = searchTerm
         }
 
         // Handle date range
@@ -61,6 +69,12 @@ export default function VesselStatusContainer() {
                     startDate.setDate(today.getDate() - 6) // Include today as the 7th day
                     endDate = new Date(today)
                     break
+                case 'last-10-days':
+                    // Last 10 days: 10 days ago to today
+                    startDate = new Date(today)
+                    startDate.setDate(today.getDate() - 9) // Include today as the 10th day
+                    endDate = new Date(today)
+                    break
                 case 'this-month':
                     // This month: 1st day of current month to last day of current month
                     // new Date(year, month + 1, 0) automatically gets the last day of the current month
@@ -83,19 +97,19 @@ export default function VesselStatusContainer() {
             }
         }
 
-        // Handle vessel filter - only add if it's a real vessel ID (not placeholder values)
-        if (filters.vessel && 
+        // Handle vessel filter - only add if it's a real vessel name (not placeholder values)
+        // Don't add vessel filter if search is active to avoid conflicts
+        if (!filters.search && filters.vessel && 
             filters.vessel !== 'all-vessels' && 
-            filters.vessel !== 'choose-vessel' && 
             filters.vessel !== 'no-vessels') {
             params.vesselName = filters.vessel
         }
 
-        // Handle group filter - only add if it's a real group ID (not placeholder values)
+        // Handle group filter - only add if it's a real group name (not placeholder values)
         if (filters.group && 
             filters.group !== 'all-groups' && 
-            filters.group !== 'choose-group') {
-            params.group = filters.group
+            filters.group !== 'All Groups') {
+            params.groupName = filters.group
         }
 
         return params
@@ -165,7 +179,7 @@ export default function VesselStatusContainer() {
     return (
         <div className="space-y-6">
             {/* Usage Statistics */}
-            <UsageStats data={usageData} />
+            {/* <UsageStats data={usageData} /> */}
             
             {/* View Toggle and Filter Controls */}
             <div className="space-y-4">
@@ -174,6 +188,7 @@ export default function VesselStatusContainer() {
                         Usage Data Visualization
                     </h2>
                     <div className="flex items-center gap-3">
+                        <SharedSearch loading={isLoading} />
                         <Button
                             variant="default"
                             size="sm"
@@ -202,6 +217,7 @@ export default function VesselStatusContainer() {
                         totalItems={totalItems}
                         currentPage={currentPage}
                         pageSize={pageSize}
+                        appliedFilters={filters}
                     />
                 ) : (
                     <UsageChart

@@ -2,19 +2,20 @@
 
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { apiGeneratePins, apiGetAllPins } from '../_services/pinService'
-import type { GeneratePinRequest } from '../types'
+import type { GeneratePinRequest, GetPinsParams } from '../types'
 
 // Query Keys
 export const pinKeys = {
     all: ['pins'] as const,
     lists: () => [...pinKeys.all, 'list'] as const,
+    list: (params?: GetPinsParams) => [...pinKeys.lists(), params] as const,
 }
 
-// Get All PINs Query
-export const useAllPins = (enabled = true) => {
+// Get All PINs Query with pagination support
+export const useAllPins = (params?: GetPinsParams, enabled = true) => {
     return useQuery({
-        queryKey: pinKeys.lists(),
-        queryFn: () => apiGetAllPins(),
+        queryKey: pinKeys.list(params),
+        queryFn: () => apiGetAllPins(params),
         enabled,
         staleTime: 1000 * 30, // 30 seconds (PINs should be fresh)
         gcTime: 1000 * 60 * 5, // 5 minutes

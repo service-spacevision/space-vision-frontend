@@ -1,33 +1,40 @@
 'use client'
 
-import { useEffect } from 'react'
+import { useEffect, useMemo } from 'react'
 import PinGeneratorForm from './_components/PinGeneratorForm'
 import PinTable from './_components/PinTable'
 import PinGeneratorPlaceholder from './_components/PinGeneratorPlaceholder'
-// import PinStats from './_components/PinStats'
 import SuccessModal from './_components/SuccessModal'
 import { transformPinDataArrayToStoredPins } from './utils'
 import { useGeneratePins, useAllPins } from './_api/usePins'
 import { usePinGeneratorStore } from './_store/pinGeneratorStore'
-import { useAllVessels } from '@/app/(protected-pages)/platform/vessel-management/vessel-overview/_api/useVessels'
-import type { PinGeneratorFormData, GeneratePinRequest, StoredPin } from './types'
+import type { PinGeneratorFormData, GeneratePinRequest, StoredPin, GetPinsParams } from './types'
 
 export default function Page() {
     const {
         showTable,
         isGenerating,
         visiblePasswords,
+        currentPage,
+        pageSize,
         successModal,
         setShowTable,
         setIsGenerating,
         togglePasswordVisibility,
+        setCurrentPage,
+        setPageSize,
         showSuccessModal,
         hideSuccessModal
     } = usePinGeneratorStore()
 
+    // Prepare API parameters - useMemo to prevent unnecessary re-renders
+    const paginationParams: GetPinsParams = useMemo(() => ({
+        page: currentPage,
+        pageSize: pageSize
+    }), [currentPage, pageSize])
+
     // API Hooks
-    const { data: allPinsData, isLoading: loadingPins, refetch: refetchPins } = useAllPins()
-    const { data: vesselsData } = useAllVessels()
+    const { data: allPinsData, isLoading: loadingPins, refetch: refetchPins } = useAllPins(paginationParams)
     const generatePinsMutation = useGeneratePins()
 
     // Transform API data to UI format
@@ -35,37 +42,24 @@ export default function Page() {
         ? transformPinDataArrayToStoredPins(allPinsData.data)
         : []
 
+    // Get pagination info
+    const paginationInfo = allPinsData?.pagination || {
+        total: 0,
+        page: currentPage,
+        pageSize: pageSize
+    }
+
     const handleGenerate = async (data: PinGeneratorFormData) => {
         setIsGenerating(true)
 
         try {
-            // Use vessel ID if available, otherwise find by name
-            let vesselId: number
-            let vesselName: string = data.vesselName
-
-            if (data.vesselId) {
-                // Use the vessel ID from the form
-                vesselId = data.vesselId
-                vesselName = data.vesselName
-            } else if (data.vesselName === 'all-vessels') {
-                // For "All Vessels", we'll use a special ID or handle differently
-                // For now, let's use the first vessel as fallback
-                vesselId = vesselsData?.data?.[0]?.id || 1
-                vesselName = 'All Vessels'
-            } else if (data.vesselName === 'choose-vessel' || !data.vesselName) {
+            // Validate required fields
+            if (!data.vesselId || data.vesselName === 'choose-vessel' || !data.vesselName) {
                 throw new Error('Please select a vessel')
-            } else {
-                // Find vessel by name (fallback for backward compatibility)
-                const selectedVessel = vesselsData?.data?.find(vessel => vessel.name === data.vesselName)
-                if (!selectedVessel) {
-                    throw new Error('Selected vessel not found')
-                }
-                vesselId = selectedVessel.id
-                vesselName = selectedVessel.name
             }
 
             const generateRequest: GeneratePinRequest = {
-                vessel_id: vesselId,
+                vessel_id: data.vesselId,
                 kitp: data.kitpNumber,
                 number_of_pins_to_generate: data.numberOfPins
             }
@@ -74,7 +68,9 @@ export default function Page() {
 
             if (response.success) {
                 setShowTable(true)
-                showSuccessModal(data.numberOfPins, vesselName)
+                // Reset to first page to see the newly generated pins
+                setCurrentPage(1)
+                showSuccessModal(data.numberOfPins, data.vesselName)
                 // Refetch all pins to update the list
                 await refetchPins()
             }
@@ -89,6 +85,22 @@ export default function Page() {
         setShowTable(true)
     }
 
+    const handlePageChange = (page: number) => {
+        if (page !== currentPage) {
+            setCurrentPage(page)
+        }
+    }
+
+    const handlePageSizeChange = (newPageSize: number) => {
+        if (newPageSize !== pageSize) {
+            // Batch the state updates to avoid multiple API calls
+            setPageSize(newPageSize)
+            if (currentPage !== 1) {
+                setCurrentPage(1) // Reset to first page when changing page size
+            }
+        }
+    }
+
     // Auto-show table if there are pins
     useEffect(() => {
         if (transformedPins.length > 0 && !showTable) {
@@ -99,8 +111,6 @@ export default function Page() {
     return (
         <>
             <div className="space-y-6">
-                {/* Statistics Dashboard */}
-                {/* <PinStats pins={transformedPins} /> */}
 
                 <div className="flex flex-col lg:flex-row gap-6">
                     {/* Left side - Table or Placeholder */}
@@ -108,8 +118,11 @@ export default function Page() {
                         {showTable && transformedPins.length > 0 ? (
                             <PinTable
                                 pins={transformedPins}
+                                paginationInfo={paginationInfo}
                                 onTogglePasswordVisibility={togglePasswordVisibility}
                                 visiblePasswords={visiblePasswords}
+                                onPageChange={handlePageChange}
+                                onPageSizeChange={handlePageSizeChange}
                             />
                         ) : loadingPins ? (
                             <div className="flex justify-center items-center py-16">

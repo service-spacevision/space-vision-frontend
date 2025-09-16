@@ -29,10 +29,22 @@ export interface GeneratePinResponse {
     data: PinData[]
 }
 
+export interface PaginationData {
+    total: number
+    page: number
+    pageSize: number
+}
+
 export interface GetPinsResponse {
     success: boolean
     message: string
     data: PinData[]
+    pagination: PaginationData
+}
+
+export interface GetPinsParams {
+    page?: number
+    pageSize?: number
 }
 
 // UI Types

@@ -2,16 +2,18 @@
 
 import Card from '@/components/ui/Card'
 import { HiKey, HiServer, HiClock, HiShieldCheck } from 'react-icons/hi'
-import type { StoredPin } from '../types'
+import type { StoredPin, PaginationData } from '../types'
 
 interface PinStatsProps {
-    pins: StoredPin[]
+    pins: StoredPin[] // Current page pins
+    paginationInfo: PaginationData // Total information
+    vesselsCount?: number // Total unique vessels
 }
 
-const PinStats = ({ pins }: PinStatsProps) => {
+const PinStats = ({ pins, paginationInfo, vesselsCount }: PinStatsProps) => {
     const stats = {
-        totalPins: pins.length,
-        uniqueVessels: new Set(pins.map(pin => pin.vesselName)).size,
+        totalPins: paginationInfo.total, // Use total from API instead of current page
+        uniqueVessels: vesselsCount || new Set(pins.map(pin => pin.vesselName)).size,
         recentPins: pins.filter(pin => {
             const hourAgo = new Date(Date.now() - 60 * 60 * 1000)
             return pin.createdAt > hourAgo
@@ -45,18 +47,20 @@ const PinStats = ({ pins }: PinStatsProps) => {
             label: 'Recent (1h)',
             value: stats.recentPins,
             color: 'text-purple-600',
-            bgColor: 'bg-purple-100'
+            bgColor: 'bg-purple-100',
+            subtitle: 'current page'
         },
         {
             icon: HiShieldCheck,
             label: 'Strong PINs',
             value: stats.strongPins,
             color: 'text-orange-600',
-            bgColor: 'bg-orange-100'
+            bgColor: 'bg-orange-100',
+            subtitle: 'current page'
         }
     ]
 
-    if (pins.length === 0) return null
+    if (paginationInfo.total === 0) return null
 
     return (
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
@@ -72,6 +76,11 @@ const PinStats = ({ pins }: PinStatsProps) => {
                             </div>
                             <div className="text-sm text-gray-600">
                                 {item.label}
+                                {item.subtitle && (
+                                    <div className="text-xs text-gray-400">
+                                        ({item.subtitle})
+                                    </div>
+                                )}
                             </div>
                         </div>
                     </div>
