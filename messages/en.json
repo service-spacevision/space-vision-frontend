@@ -22,7 +22,9 @@
                 "hotspot": "Hotspot",
                 "hotspotDesc": "Manage hotspot settings",
                 "adminPanel": "Admin Panel",
-                "adminPanelDesc": "Access admin panel settings"
+                "adminPanelDesc": "Access admin panel settings",
+                "userOverview": "User Overview",
+                "userOverviewDesc": "Access user overview settings"
             }
         },
 

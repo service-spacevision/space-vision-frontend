@@ -1,4 +1,4 @@
-import { PLATFORM_PREFIX_PATH } from '@/constants/route.constant'
+import { DASHBOARDS_PREFIX_PATH, PLATFORM_PREFIX_PATH } from '@/constants/route.constant'
 import {
     NAV_ITEM_TYPE_TITLE,
     NAV_ITEM_TYPE_COLLAPSE,
@@ -28,7 +28,7 @@ const platformNavigationConfig: NavigationTree[] = [
                 path: '',
                 title: 'User Management',
                 translateKey: 'nav.userManagement.userManagement',
-                icon: 'user_management',
+                icon: 'userManagement',
                 type: NAV_ITEM_TYPE_COLLAPSE,
                 authority: [ADMIN, USER],
                 meta: {
@@ -40,10 +40,10 @@ const platformNavigationConfig: NavigationTree[] = [
                 subMenu: [
                     {
                         key: 'platform.userManagement.overview',
-                        path: `${PLATFORM_PREFIX_PATH}/userManagement/user-overview`,
+                        path: `${DASHBOARDS_PREFIX_PATH}/quick-access/user-overview`,
                         title: 'User Overview',
                         translateKey: 'nav.userManagement.userOverview',
-                        icon: 'user_overview',
+                        icon: 'userOverview',
                         type: NAV_ITEM_TYPE_ITEM,
                         authority: [ADMIN, USER],
                         meta: {
@@ -77,7 +77,7 @@ const platformNavigationConfig: NavigationTree[] = [
                 path: '',
                 title: 'Crew Management',
                 translateKey: 'nav.crewManagement.crewManagement',
-                icon: 'crew_management',
+                icon: 'crewManagement',
                 type: NAV_ITEM_TYPE_COLLAPSE,
                 authority: [ADMIN, USER],
                 meta: {
@@ -111,7 +111,7 @@ const platformNavigationConfig: NavigationTree[] = [
                 path: '',
                 title: 'Vessel Management',
                 translateKey: 'nav.vesselManagement.vesselManagement',
-                icon: 'vessel_management',
+                icon: 'vesselManagement',
                 type: NAV_ITEM_TYPE_COLLAPSE,
                 authority: [ADMIN, USER],
                 meta: {
@@ -195,7 +195,7 @@ const platformNavigationConfig: NavigationTree[] = [
                 path: '',
                 title: 'Mikrotik Management',
                 translateKey: 'nav.mikrotikManagement.mikrotikManagement',
-                icon: 'mikrotik_management',
+                icon: 'mikrotikManagement',
                 type: NAV_ITEM_TYPE_COLLAPSE,
                 authority: [ADMIN, USER],
                 meta: {
@@ -237,80 +237,129 @@ const platformNavigationConfig: NavigationTree[] = [
                         },
                         subMenu: [],
                     },
-                ],
-            },
-            {
-                key: 'platform.emailManagement',
-                path: '',
-                title: 'Email Management',
-                translateKey: 'nav.emailManagement.emailManagement',
-                icon: 'email_management',
-                type: NAV_ITEM_TYPE_COLLAPSE,
-                authority: [ADMIN, USER],
-                meta: {
-                    description: {
-                        translateKey: 'nav.emailManagement.emailManagement',
-                        label: 'Email Management',
-                    },
-                },
-                subMenu: [
                     {
-                        key: 'platform.emailManagement.emailSender',
-                        path: `${PLATFORM_PREFIX_PATH}/email-management/email-sender`,
-                        title: 'Email Sender',
-                        translateKey: 'nav.emailManagement.emailSender',
-                        icon: 'emailSender',
+                        key: 'dashboards.quickAccess.hotspot',
+                        path: `${PLATFORM_PREFIX_PATH}/quick-access/hotspot`,
+                        title: 'Hotspot',
+                        translateKey: 'nav.dashboard.dashboardQuickAccess.hotspot',
+                        icon: 'hotspot',
+                        type: NAV_ITEM_TYPE_COLLAPSE,
+                        authority: [ADMIN, USER],
+                        meta: {
+                            description: {
+                                translateKey: 'nav.dashboard.quickAccess.hotspotDesc',
+                                label: 'Manage hotspot settings',
+                            },
+                        },
+                        subMenu: [
+                            {
+                                key: 'dashboards.quickAccess.pinGenerator',
+                                path: `${PLATFORM_PREFIX_PATH}/quick-access/pin-generator`,
+                                title: 'Pin Generator',
+                                translateKey: 'nav.dashboard.dashboardQuickAccess.pinGenerator',
+                                icon: 'pinGenerator',
+                                type: NAV_ITEM_TYPE_ITEM,
+                                authority: [ADMIN, USER],
+                                meta: {
+                                    description: {
+                                        translateKey: 'nav.dashboard.quickAccess.pinGeneratorDesc',
+                                        label: 'Generate pins for your dashboard',
+                                    },
+                                },
+                                subMenu: [],
+                            },
+                        ],
+                    },
+                    {
+                        key: 'dashboards.quickAccess.firewall',
+                        path: `${PLATFORM_PREFIX_PATH}/quick-access/firewall`,
+                        title: 'Firewall',
+                        translateKey: 'nav.dashboard.dashboardQuickAccess.firewall',
+                        icon: 'firewall',
                         type: NAV_ITEM_TYPE_ITEM,
                         authority: [ADMIN, USER],
                         meta: {
                             description: {
-                                translateKey: 'nav.emailManagement.emailSenderDesc',
-                                label: 'Send emails from the platform',
+                                translateKey: 'nav.dashboard.quickAccess.firewallDesc',
+                                label: 'Manage firewall settings',
                             },
                         },
                         subMenu: [],
                     },
                 ],
             },
-            {
-                key: 'platform.pinGenerator',
-                path: '',
-                title: 'Pin Generator',
-                translateKey: 'nav.pinGenerator.pinGenerator',
-                icon: 'pin_generator',
-                type: NAV_ITEM_TYPE_COLLAPSE,
-                authority: [ADMIN, USER],
-                meta: {
-                    description: {
-                        translateKey: 'nav.pinGenerator.pinGeneratorDesc',
-                        label: 'Generate and manage pins',
-                    },
-                },
-                subMenu: [
-                    {
-                        key: 'platform.pinGenerator.generatePin',
-                        path: `${PLATFORM_PREFIX_PATH}/pin-generator/generate-pin`,
-                        title: 'Generate Pin',
-                        translateKey: 'nav.pinGenerator.generatePin',
-                        icon: 'generatePin',
-                        type: NAV_ITEM_TYPE_ITEM,
-                        authority: [ADMIN, USER],
-                        meta: {
-                            description: {
-                                translateKey: 'nav.pinGenerator.generatePinDesc',
-                                label: 'Generate new pins',
-                            },
-                        },
-                        subMenu: [],
-                    },
-                ],
-            },
+            // {
+            //     key: 'platform.emailManagement',
+            //     path: '',
+            //     title: 'Email Management',
+            //     translateKey: 'nav.emailManagement.emailManagement',
+            //     icon: 'email_management',
+            //     type: NAV_ITEM_TYPE_COLLAPSE,
+            //     authority: [ADMIN, USER],
+            //     meta: {
+            //         description: {
+            //             translateKey: 'nav.emailManagement.emailManagement',
+            //             label: 'Email Management',
+            //         },
+            //     },
+            //     subMenu: [
+            //         {
+            //             key: 'platform.emailManagement.emailSender',
+            //             path: `${PLATFORM_PREFIX_PATH}/email-management/email-sender`,
+            //             title: 'Email Sender',
+            //             translateKey: 'nav.emailManagement.emailSender',
+            //             icon: 'emailSender',
+            //             type: NAV_ITEM_TYPE_ITEM,
+            //             authority: [ADMIN, USER],
+            //             meta: {
+            //                 description: {
+            //                     translateKey: 'nav.emailManagement.emailSenderDesc',
+            //                     label: 'Send emails from the platform',
+            //                 },
+            //             },
+            //             subMenu: [],
+            //         },
+            //     ],
+            // },
+            // {
+            //     key: 'platform.pinGenerator',
+            //     path: '',
+            //     title: 'Pin Generator',
+            //     translateKey: 'nav.pinGenerator.pinGenerator',
+            //     icon: 'pinGenerator',
+            //     type: NAV_ITEM_TYPE_COLLAPSE,
+            //     authority: [ADMIN, USER],
+            //     meta: {
+            //         description: {
+            //             translateKey: 'nav.pinGenerator.pinGeneratorDesc',
+            //             label: 'Generate and manage pins',
+            //         },
+            //     },
+            //     subMenu: [
+            //         {
+            //             key: 'platform.pinGenerator.generatePin',
+            //             path: `${PLATFORM_PREFIX_PATH}/pin-generator/generate-pin`,
+            //             title: 'Generate Pin',
+            //             translateKey: 'nav.pinGenerator.generatePin',
+            //             icon: 'generatePin',
+            //             type: NAV_ITEM_TYPE_ITEM,
+            //             authority: [ADMIN, USER],
+            //             meta: {
+            //                 description: {
+            //                     translateKey: 'nav.pinGenerator.generatePinDesc',
+            //                     label: 'Generate new pins',
+            //                 },
+            //             },
+            //             subMenu: [],
+            //         },
+            //     ],
+            // },
             {
                 key: 'platform.accessControl',
                 path: '',
                 title: 'Access Control',
                 translateKey: 'nav.accessControl.accessControl',
-                icon: 'access_control',
+                icon: 'accessControl',
                 type: NAV_ITEM_TYPE_COLLAPSE,
                 authority: [ADMIN, USER],
                 meta: {

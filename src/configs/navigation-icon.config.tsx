@@ -90,6 +90,9 @@ import {
     PiDotsThreeCircleDuotone,
     PiCircleHalfTiltDuotone,
     PiHouseLineDuotone,
+    PiBoatDuotone,
+    PiPhoneDuotone,
+    PiArrowsOutLineVerticalDuotone,
 } from 'react-icons/pi'
 
 import type { JSX } from 'react'
@@ -198,6 +201,16 @@ const navigationIcon: NavigationIcons = {
     sharedComponentDoc: <PiShareNetworkDuotone />,
     utilsDoc: <PiToolboxDuotone />,
     changeLog: <PiCodeDuotone />,
+    // New Added Icons
+    userManagement : <PiUsersDuotone />,
+    crewManagement : <PiUserListDuotone />,
+    vesselManagement : <PiBoatDuotone />,
+    telephony : <PiPhoneDuotone />,
+    mikrotikManagement : <PiArrowsOutLineVerticalDuotone />,
+    pinGenerator : <PiKeyholeDuotone />,
+    accessControl : <PiShieldCheckDuotone />,
+    hotspot : <PiSpeedometerDuotone />,
+    userOverview : <PiUserGearDuotone />,
 }
 
 export default navigationIcon

@@ -7,6 +7,7 @@ import {
     apiUpdateGroupAccess 
 } from '../_services/rolesService'
 import type { UpdateGroupAccessRequest } from '../types'
+import { Notification, toast } from '@/components/ui'
 
 // Query Keys
 export const userRoleKeys = {
@@ -50,9 +51,19 @@ export const useUpdateGroupAccess = () => {
             queryClient.invalidateQueries({ 
                 queryKey: userRoleKeys.groupAccessByRole(variables.roleId) 
             })
+            toast.push(
+                <Notification title="Success" type="success">
+                    Group access updated successfully.
+                </Notification>,
+            )
         },
         onError: (error) => {
             console.error('Error updating group access:', error)
+            toast.push(
+                <Notification title="Error" type="danger">
+                    {error.message || 'Failed to update group access'}
+                </Notification>,
+            )
         },
     })
 }

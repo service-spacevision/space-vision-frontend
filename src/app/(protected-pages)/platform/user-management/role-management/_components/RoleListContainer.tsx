@@ -9,11 +9,11 @@ import { Spinner } from '@/components/ui/Spinner'
 import DataTable from '@/components/shared/DataTable'
 import Input from '@/components/ui/Input'
 import { motion, AnimatePresence } from 'framer-motion'
-import { HiOutlineUserGroup, HiOutlineSearch, HiOutlinePlus, HiOutlineShieldCheck } from 'react-icons/hi'
-import { TbEdit, TbTrash } from 'react-icons/tb'
+import { HiOutlineUserGroup, HiOutlineSearch, HiOutlinePlus, HiOutlineShieldCheck, HiOutlineDotsVertical, HiOutlinePencil, HiOutlineTrash } from 'react-icons/hi'
 import { useRoles, useDeleteRole } from '../_api/useRoles'
 import type { Role } from '../types'
 import type { ColumnDef } from '@/components/shared/DataTable'
+import { Dropdown } from '@/components/ui'
 
 const RoleListContainer = () => {
     const router = useRouter()
@@ -51,6 +51,39 @@ const RoleListContainer = () => {
     const handleSearchChange = (value: string) => {
         setSearchInput(value)
     }
+
+    const ActionDropdown = useCallback(({ role }: { role: Role }) => (
+        <Dropdown
+            trigger="click"
+            placement="bottom-end"
+            title={
+                <Button
+                    variant="plain"
+                    size="xs"
+                    icon={<HiOutlineDotsVertical />}
+
+                />
+            }
+        >
+            <Dropdown.Item onClick={(e) => {
+                e.stopPropagation()
+                handleEditRole(role.id)
+            }}>
+                <HiOutlinePencil className="mr-2" />
+                Edit Role
+            </Dropdown.Item>
+            <Dropdown.Item
+                onClick={(e) => {
+                    e.stopPropagation()
+                    handleDeleteRole(role.id)
+                }}
+                className="text-red-600 hover:text-red-700 hover:bg-red-50"
+            >
+                <HiOutlineTrash className="mr-2" />
+                Delete Role
+            </Dropdown.Item>
+        </Dropdown>
+    ), [handleEditRole, handleDeleteRole])
 
     // Define columns for DataTable
     const columns = useMemo<ColumnDef<Role>[]>(() => [
@@ -143,32 +176,16 @@ const RoleListContainer = () => {
             )
         },
         {
-            header: 'Actions',
+            header: () => <div className="text-right">Actions</div>,
             accessorKey: 'id',
             enableSorting: false,
             cell: ({ row }) => (
-                <div className="flex items-center gap-2">
-                    <Button
-                        size="xs"
-                        variant="plain"
-                        onClick={() => handleEditRole(row.original.id)}
-                        className="text-blue-600 hover:text-blue-700"
-                    >
-                        <TbEdit className="w-4 h-4" />
-                    </Button>
-                    <Button
-                        size="xs"
-                        variant="plain"
-                        onClick={() => handleDeleteRole(row.original.id)}
-                        className="text-red-600 hover:text-red-700"
-                        disabled={deleteRoleMutation.isPending}
-                    >
-                        <TbTrash className="w-4 h-4" />
-                    </Button>
+                <div className="flex justify-end">
+                    <ActionDropdown role={row.original} />
                 </div>
             )
         }
-    ], [handleEditRole, handleDeleteRole, deleteRoleMutation.isPending])
+    ], [ActionDropdown])
 
     if (isLoading) {
         return (
@@ -195,7 +212,7 @@ const RoleListContainer = () => {
 
             {/* Action Card */}
             <Card className="overflow-hidden bg-white dark:bg-gray-900 border-gray-200 dark:border-gray-700 shadow-xl">
-                <div className="bg-gradient-to-r from-blue-base to-blue-medium px-8 py-6">
+                <div className="bg-gradient-to-r from-blue-base to-blue-medium px-8 py-6 rounded-2xl">
                     <div className="flex items-center justify-between">
                         <div className="flex items-center gap-4">
                             <div className="w-14 h-14 bg-white/20 backdrop-blur-sm rounded-xl flex items-center justify-center shadow-lg">

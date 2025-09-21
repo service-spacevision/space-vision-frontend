@@ -6,6 +6,7 @@ import type {
     GetPermissionsParams,
     Permission 
 } from '../_services/PermissionService'
+import { Notification, toast } from '@/components/ui'
 
 // Query Keys
 export const permissionKeys = {
@@ -45,9 +46,20 @@ export function useCreatePermission() {
         onSuccess: () => {
             // Invalidate and refetch permissions list
             queryClient.invalidateQueries({ queryKey: permissionKeys.lists() })
+            toast.push(
+                <Notification title="Success" type="success">
+                    Permission created successfully.
+                </Notification>,
+            )
         },
+
         onError: (error) => {
             console.error('Error creating permission:', error)
+            toast.push(
+                <Notification title="Error" type="danger">
+                    {error.message || 'Failed to create permission'}
+                </Notification>,
+            )
         },
     })
 }
@@ -62,9 +74,19 @@ export function useUpdatePermission() {
             queryClient.invalidateQueries({ queryKey: permissionKeys.lists() })
             // Invalidate the specific permission detail
             queryClient.invalidateQueries({ queryKey: permissionKeys.detail(variables.id) })
+            toast.push(
+                <Notification title="Success" type="success">
+                    Permission updated successfully.
+                </Notification>,
+            )
         },
         onError: (error) => {
             console.error('Error updating permission:', error)
+            toast.push(
+                <Notification title="Error" type="danger">
+                    {error.message || 'Failed to update permission'}
+                </Notification>,
+            )
         },
     })
 }
@@ -79,9 +101,19 @@ export function useDeletePermission() {
             queryClient.invalidateQueries({ queryKey: permissionKeys.lists() })
             // Remove the specific permission from cache
             queryClient.removeQueries({ queryKey: permissionKeys.detail(variables) })
+            toast.push(
+                <Notification title="Success" type="success">
+                    Permission deleted successfully.
+                </Notification>,
+            )
         },
         onError: (error) => {
             console.error('Error deleting permission:', error)
+            toast.push(
+                <Notification title="Error" type="danger">
+                    {error.message || 'Failed to delete permission'}
+                </Notification>,
+            )
         },
     })
 }
@@ -113,6 +145,7 @@ export function useOptimisticPermissionUpdate() {
             permissionKeys.detail(updatedPermission.id),
             { success: true, data: updatedPermission }
         )
+        
     }
     
     return { optimisticallyUpdatePermission }
