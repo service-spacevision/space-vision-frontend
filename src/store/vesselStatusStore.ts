@@ -14,7 +14,7 @@ interface VesselStatusState {
 }
 
 const defaultFilters: FilterOptions = {
-    dateRange: 'today',
+    dateRange: 'this-month',
     vessel: 'all-vessels',
     group: 'All Groups',
     startDate: null,
