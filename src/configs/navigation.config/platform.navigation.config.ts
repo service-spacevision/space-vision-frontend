@@ -56,7 +56,7 @@ const platformNavigationConfig: NavigationTree[] = [
                     },
                     {
                         key: 'platform.userManagement.roleManagement',
-                        path: `${PLATFORM_PREFIX_PATH}/userManagement/role-management`,
+                        path: `${PLATFORM_PREFIX_PATH}/user-management/role-management`,
                         title: 'Role Management',
                         translateKey: 'nav.userManagement.roleManagement',
                         icon: 'role_management',
@@ -332,6 +332,38 @@ const platformNavigationConfig: NavigationTree[] = [
                             description: {
                                 translateKey: 'nav.accessControl.groupPermissionsDesc',
                                 label: 'Manage group permissions',
+                            },
+                        },
+                        subMenu: [],
+                    },
+                    {
+                        key: 'platform.accessControl.manageOrganizations',
+                        path: `${PLATFORM_PREFIX_PATH}/access-control/manage-organizations`,
+                        title: 'Manage Organizations',
+                        translateKey: 'nav.accessControl.manageOrganizations',
+                        icon: 'manageOrganizations',
+                        type: NAV_ITEM_TYPE_ITEM,
+                        authority: [ADMIN, USER],
+                        meta: {
+                            description: {
+                                translateKey: 'nav.accessControl.manageOrganizationsDesc',
+                                label: 'Manage organizations and their permissions',
+                            },
+                        },
+                        subMenu: [],
+                    },
+                    {
+                        key: 'platform.accessControl.permissionManagement',
+                        path: `${PLATFORM_PREFIX_PATH}/access-control/permission-management`,
+                        title: 'Permission Management',
+                        translateKey: 'nav.accessControl.permissionManagement',
+                        icon: 'permissionManagement',
+                        type: NAV_ITEM_TYPE_ITEM,
+                        authority: [ADMIN, USER],
+                        meta: {
+                            description: {
+                                translateKey: 'nav.accessControl.permissionManagementDesc',
+                                label: 'Manage permissions for your application',
                             },
                         },
                         subMenu: [],

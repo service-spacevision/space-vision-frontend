@@ -1,9 +1,8 @@
 'use client'
 
+import { useState } from 'react'
 import { Input, Select, Button } from '@/components/ui'
-import { useAdminPanelStore } from '../_store'
 import { HiSearch, HiX } from 'react-icons/hi'
-import type { UserRole } from '../types'
 
 type SelectOption = {
     value: string
@@ -11,8 +10,12 @@ type SelectOption = {
 }
 
 const UserFilters = () => {
-    const { filters, setFilters, clearFilters } = useAdminPanelStore()
+    const [searchValue, setSearchValue] = useState('')
+    const [selectedRole, setSelectedRole] = useState<SelectOption | null>(null)
+    const [selectedOrganization, setSelectedOrganization] = useState<SelectOption | null>(null)
+    const [selectedStatus, setSelectedStatus] = useState<SelectOption | null>(null)
 
+    // Mock options for UI demonstration
     const roleOptions: SelectOption[] = [
         { value: '', label: 'All Roles' },
         { value: 'admin', label: 'Administrator' },
@@ -20,32 +23,30 @@ const UserFilters = () => {
         { value: 'dmt', label: 'DMT' },
     ]
 
-    const statusOptions: SelectOption[] = [
-        { value: '', label: 'All Status' },
-        { value: 'true', label: 'Active Users' },
-        { value: 'false', label: 'Inactive Users' },
+    const organizationOptions: SelectOption[] = [
+        { value: '', label: 'All Organizations' },
+        { value: 'space-vision', label: 'Space Vision' },
+        { value: 'subsidiary', label: 'Subsidiary' },
     ]
 
-    const handleRoleChange = (option: SelectOption | null) => {
-        const value = option?.value || ''
-        setFilters({ role: value as UserRole || undefined })
-    }
-
-    const handleStatusChange = (option: SelectOption | null) => {
-        const value = option?.value || ''
-        const isActive = value === '' ? undefined : value === 'true'
-        setFilters({ isActive })
-    }
+    const statusOptions: SelectOption[] = [
+        { value: '', label: 'All Status' },
+        { value: 'active', label: 'Active Users' },
+        { value: 'inactive', label: 'Inactive Users' },
+    ]
 
     const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-        setFilters({ search: e.target.value })
+        setSearchValue(e.target.value)
     }
 
     const handleClearFilters = () => {
-        clearFilters()
+        setSearchValue('')
+        setSelectedRole(null)
+        setSelectedOrganization(null)
+        setSelectedStatus(null)
     }
 
-    const hasActiveFilters = !!(filters.search || filters.role || filters.isActive !== undefined)
+    const hasActiveFilters = !!(searchValue || selectedRole?.value || selectedOrganization?.value || selectedStatus?.value)
 
     return (
         <div className="space-y-4">
@@ -59,8 +60,8 @@ const UserFilters = () => {
                     <div className="relative">
                         <HiSearch className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-5 w-5" />
                         <Input
-                            placeholder="Search by email address..."
-                            value={filters.search || ''}
+                            placeholder="Search by email, name, or username..."
+                            value={searchValue}
                             onChange={handleSearchChange}
                             className="pl-10 pr-4 py-3"
                         />
@@ -75,9 +76,28 @@ const UserFilters = () => {
                     <Select
                         instanceId="role-filter"
                         placeholder="All roles"
-                        value={roleOptions.find(opt => opt.value === (filters.role || '')) || null}
-                        onChange={handleRoleChange}
+                        value={selectedRole}
+                        onChange={setSelectedRole}
                         options={roleOptions}
+                        menuPortalTarget={typeof document !== 'undefined' ? document.body : null}
+                        styles={{
+                            menuPortal: (base) => ({ ...base, zIndex: 9999 }),
+                            menu: (base) => ({ ...base, zIndex: 9999 })
+                        }}
+                    />
+                </div>
+
+                {/* Organization Filter */}
+                <div className="w-full lg:w-64">
+                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                        Filter by Organization
+                    </label>
+                    <Select
+                        instanceId="organization-filter"
+                        placeholder="All organizations"
+                        value={selectedOrganization}
+                        onChange={setSelectedOrganization}
+                        options={organizationOptions}
                         menuPortalTarget={typeof document !== 'undefined' ? document.body : null}
                         styles={{
                             menuPortal: (base) => ({ ...base, zIndex: 9999 }),
@@ -94,8 +114,8 @@ const UserFilters = () => {
                     <Select
                         instanceId="status-filter"
                         placeholder="All status"
-                        value={statusOptions.find(opt => opt.value === (filters.isActive === undefined ? '' : filters.isActive.toString())) || null}
-                        onChange={handleStatusChange}
+                        value={selectedStatus}
+                        onChange={setSelectedStatus}
                         options={statusOptions}
                         menuPortalTarget={typeof document !== 'undefined' ? document.body : null}
                         styles={{
@@ -124,33 +144,44 @@ const UserFilters = () => {
             {hasActiveFilters && (
                 <div className="flex flex-wrap gap-2 pt-2 border-t border-gray-200 dark:border-gray-600">
                     <span className="text-sm text-gray-600 dark:text-gray-400 font-medium">Active filters:</span>
-                    {filters.search && (
+                    {searchValue && (
                         <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-300">
-                            Search: &ldquo;{filters.search}&rdquo;
+                            Search: &ldquo;{searchValue}&rdquo;
                             <button
-                                onClick={() => setFilters({ search: '' })}
+                                onClick={() => setSearchValue('')}
                                 className="ml-2 text-blue-600 hover:text-blue-800"
                             >
                                 <HiX className="h-3 w-3" />
                             </button>
                         </span>
                     )}
-                    {filters.role && (
+                    {selectedRole?.value && (
                         <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300">
-                            Role: {roleOptions.find(opt => opt.value === filters.role)?.label}
+                            Role: {selectedRole.label}
                             <button
-                                onClick={() => setFilters({ role: undefined })}
+                                onClick={() => setSelectedRole(null)}
                                 className="ml-2 text-green-600 hover:text-green-800"
                             >
                                 <HiX className="h-3 w-3" />
                             </button>
                         </span>
                     )}
-                    {filters.isActive !== undefined && (
-                        <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300">
-                            Status: {filters.isActive ? 'Active' : 'Inactive'}
+                    {selectedOrganization?.value && (
+                        <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-300">
+                            Organization: {selectedOrganization.label}
                             <button
-                                onClick={() => setFilters({ isActive: undefined })}
+                                onClick={() => setSelectedOrganization(null)}
+                                className="ml-2 text-purple-600 hover:text-purple-800"
+                            >
+                                <HiX className="h-3 w-3" />
+                            </button>
+                        </span>
+                    )}
+                    {selectedStatus?.value && (
+                        <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300">
+                            Status: {selectedStatus.label}
+                            <button
+                                onClick={() => setSelectedStatus(null)}
                                 className="ml-2 text-yellow-600 hover:text-yellow-800"
                             >
                                 <HiX className="h-3 w-3" />

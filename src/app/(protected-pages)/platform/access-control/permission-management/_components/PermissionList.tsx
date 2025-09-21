@@ -1,0 +1,319 @@
+'use client'
+
+import { useMemo, useCallback } from 'react'
+import { motion } from 'framer-motion'
+import { HiOutlinePlus, HiOutlineSearch, HiOutlinePencil, HiOutlineTrash, HiOutlineShieldCheck, HiOutlineDotsVertical } from 'react-icons/hi'
+import { Button } from '@/components/ui/Button'
+import Input from '@/components/ui/Input'
+import { Card } from '@/components/ui/Card'
+import { Badge } from '@/components/ui/Badge'
+import { Dropdown } from '@/components/ui/Dropdown'
+import DataTable from '@/components/shared/DataTable'
+import { usePermissions } from '../_api/usePermission'
+import type { Permission } from '../types'
+import type { ColumnDef } from '@/components/shared/DataTable'
+
+interface PermissionListProps {
+    onCreateNew: () => void
+    onEdit: (permission: Permission) => void
+    searchQuery: string
+    onSearchChange: (value: string) => void
+    currentPage: number
+    pageSize: number
+    onPageChange: (page: number) => void
+    onPageSizeChange: (size: number) => void
+}
+
+export default function PermissionList({
+    onCreateNew,
+    onEdit,
+    searchQuery,
+    onSearchChange,
+    currentPage,
+    pageSize,
+    onPageChange,
+    onPageSizeChange
+}: PermissionListProps) {
+    // Fetch permissions with current filters
+    const {
+        data: permissionsData,
+        isLoading,
+        error
+    } = usePermissions({
+        
+        currentPage,
+        pageSize
+    })
+
+    const handleSearchChange = (value: string) => {
+        onSearchChange(value)
+    }
+
+    const handleDelete = (permission: Permission) => {
+        if (confirm(`Are you sure you want to delete the permission "${permission.name}"?`)) {
+            console.log('Delete permission:', permission.id)
+            // TODO: Implement delete functionality
+        }
+    }
+
+    const ActionDropdown = useCallback(({ permission }: { permission: Permission }) => (
+        <Dropdown
+            trigger="click"
+            placement="bottom-end"
+            title={
+                <Button
+                    variant="plain"
+                    size="xs"
+                    icon={<HiOutlineDotsVertical />}
+                />
+            }
+        >
+            <Dropdown.Item onClick={() => onEdit(permission)}>
+                <HiOutlinePencil className="mr-2" />
+                Edit Permission
+            </Dropdown.Item>
+            <Dropdown.Item
+                onClick={() => handleDelete(permission)}
+                className="text-red-600 hover:text-red-700 hover:bg-red-50"
+            >
+                <HiOutlineTrash className="mr-2" />
+                Delete Permission
+            </Dropdown.Item>
+        </Dropdown>
+    ), [onEdit])
+
+    const formatScope = (scope: string) => {
+        switch (scope) {
+            case 'own': return 'Own'
+            case 'organization': return 'Organization'
+            case 'global': return 'Global'
+            default: return scope
+        }
+    }
+
+    const formatCategory = (category: string) => {
+        return category.charAt(0).toUpperCase() + category.slice(1)
+    }
+
+    const formatSection = (section: string) => {
+        return section.charAt(0).toUpperCase() + section.slice(1)
+    }
+
+    const getScopeBadgeColor = (scope: string) => {
+        switch (scope) {
+            case 'own': return 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200'
+            case 'organization': return 'bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200'
+            case 'global': return 'bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200'
+            default: return 'bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-200'
+        }
+    }
+
+    const getCategoryBadgeColor = (category: string) => {
+        switch (category) {
+            case 'navigation': return 'bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-200'
+            case 'api': return 'bg-orange-100 text-orange-800 dark:bg-orange-900 dark:text-orange-200'
+            case 'data': return 'bg-indigo-100 text-indigo-800 dark:bg-indigo-900 dark:text-indigo-200'
+            case 'system': return 'bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-200'
+            default: return 'bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-200'
+        }
+    }
+
+    const permissions = useMemo(() => permissionsData?.data || [], [permissionsData?.data])
+    const totalCount = useMemo(() => permissionsData?.pagination.total || 0, [permissionsData?.pagination.total])
+
+    const columns = useMemo<ColumnDef<Permission>[]>(() => [
+        {
+            header: 'Permission',
+            accessorKey: 'name',
+            enableSorting: true,
+            cell: ({ row }) => {
+                const permission = row.original
+                return (
+                    <div className="flex items-center space-x-3">
+                        <div className="w-10 h-10 bg-primary/10 rounded-lg flex items-center justify-center">
+                            <HiOutlineShieldCheck className="w-5 h-5 text-primary" />
+                        </div>
+                        <div>
+                            <div className="text-sm font-medium text-gray-900 dark:text-gray-100">
+                                {permission.name}
+                            </div>
+                            <div className="text-xs text-gray-500 dark:text-gray-400">
+                                ID: {permission.id}
+                            </div>
+                        </div>
+                    </div>
+                )
+            }
+        },
+        {
+            header: 'Resource & Action',
+            accessorKey: 'resource',
+            maxSize: 300,
+            enableSorting: true,
+            cell: ({ row }) => {
+                const permission = row.original
+                return (
+                    <div className='w-40'>
+                        <div className="text-sm font-medium text-gray-900 dark:text-gray-100">
+                            {permission.resource}
+                        </div>
+                        <div className="text-xs text-gray-500 dark:text-gray-400">
+                            {permission.action}
+                        </div>
+                    </div>
+                )
+            }
+        },
+        {
+            header: 'Scope',
+            accessorKey: 'scope',
+            enableSorting: true,
+            cell: ({ row }) => (
+                <Badge className={getScopeBadgeColor(row.original.scope)}>
+                    {formatScope(row.original.scope)}
+                </Badge>
+            )
+        },
+        {
+            header: 'Category',
+            accessorKey: 'category',
+            enableSorting: true,
+            cell: ({ row }) => (
+                <Badge className={getCategoryBadgeColor(row.original.category)}>
+                    {formatCategory(row.original.category)}
+                </Badge>
+            )
+        },
+        {
+            header: 'Section',
+            accessorKey: 'section',
+            enableSorting: true,
+            cell: ({ row }) => (
+                <div className="text-sm text-gray-900 dark:text-gray-100">
+                    {formatSection(row.original.section)}
+                </div>
+            )
+        },
+        {
+            header: 'Description',
+            accessorKey: 'description',
+            enableSorting: false,
+            cell: ({ row }) => (
+                <div className="text-sm text-gray-900 dark:text-gray-100 max-w-xs truncate">
+                    {row.original.description}
+                </div>
+            )
+        },
+        {
+            header: () => <div className="text-right">Actions</div>,
+            id: 'actions',
+            enableSorting: false,
+            maxSize: 100,
+            cell: ({ row }) => (
+                <div className="flex justify-end">
+                    <ActionDropdown permission={row.original} />
+                </div>
+            )
+        },
+    ], [ActionDropdown])
+
+    if (error) {
+        return (
+            <div className="text-center py-12">
+                <p className="text-red-500">Error loading permissions. Please try again.</p>
+            </div>
+        )
+    }
+
+    return (
+        <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.3 }}
+            className="space-y-6"
+        >
+            <Card className="p-6">
+                <div className="space-y-6">
+                    {/* Header with actions */}
+                    <div className="flex items-center justify-between">
+                        <div className="flex items-center gap-3">
+                            <div className="w-10 h-10 bg-primary/10 rounded-lg flex items-center justify-center">
+                                <HiOutlineShieldCheck className="w-5 h-5 text-primary" />
+                            </div>
+                            <div>
+                                <h2 className="text-lg font-semibold text-gray-900 dark:text-gray-100 mb-1">
+                                    Permissions ({totalCount})
+                                </h2>
+                                <p className="text-sm text-gray-600 dark:text-gray-400">
+                                    Manage access permissions for your application
+                                </p>
+                            </div>
+                        </div>
+                        <div className="flex items-center gap-4">
+                            {/* Search Input */}
+                            <div className="relative">
+                                <Input
+                                    type="text"
+                                    placeholder="Search permissions..."
+                                    value={searchQuery}
+                                    onChange={(e) => handleSearchChange(e.target.value)}
+                                    className="pl-10 w-64"
+                                />
+                                <HiOutlineSearch className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
+                            </div>
+                            
+                            {/* Create New Button */}
+                            <Button
+                                variant="solid"
+                                onClick={onCreateNew}
+                                icon={<HiOutlinePlus />}
+                                className="bg-primary hover:bg-primary/90"
+                            >
+                                Add Permission
+                            </Button>
+                        </div>
+                    </div>
+
+                    {/* DataTable */}
+                    <DataTable
+                        columns={columns}
+                        data={permissions}
+                        loading={isLoading}
+                        noData={permissions.length === 0 && !isLoading}
+                        pagingData={{
+                            total: totalCount,
+                            pageIndex: currentPage,
+                            pageSize: pageSize,
+                        }}
+                        onPaginationChange={onPageChange}
+                        onSelectChange={onPageSizeChange}
+                        customNoDataIcon={
+                            <div className="text-center py-12">
+                                <HiOutlineShieldCheck className="mx-auto h-12 w-12 text-gray-400 dark:text-gray-500" />
+                                <h3 className="mt-2 text-sm font-medium text-gray-900 dark:text-gray-100">
+                                    {searchQuery ? 'No permissions found' : 'No permissions yet'}
+                                </h3>
+                                <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
+                                    {searchQuery
+                                        ? 'Try adjusting your search criteria.'
+                                        : 'Get started by creating your first permission.'
+                                    }
+                                </p>
+                                {!searchQuery && (
+                                    <Button
+                                        variant="solid"
+                                        className="mt-4 bg-primary"
+                                        onClick={onCreateNew}
+                                        icon={<HiOutlinePlus />}
+                                    >
+                                        Add Permission
+                                    </Button>
+                                )}
+                            </div>
+                        }
+                    />
+                </div>
+            </Card>
+        </motion.div>
+    )
+}

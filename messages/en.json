@@ -76,7 +76,11 @@
             "accessControl" : "Access Control",
             "accessControlDesc" : "Manage access control settings",
             "groupPermissions": "Group Permissions",
-            "groupPermissionsDesc": "Manage permissions for groups"
+            "groupPermissionsDesc": "Manage permissions for groups",
+            "manageOrganizations": "Manage Organization",
+            "manageOrganizationDesc": "Organization management settings",
+            "permissionManagement": "Permission Management",
+            "permissionManagementDesc": "Manage user permissions"
         },
 
         "concepts": "Concepts",

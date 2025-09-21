@@ -2,92 +2,92 @@
 
 import { useState, useEffect } from 'react'
 import { Card } from '@/components/ui'
+import toast from '@/components/ui/toast'
+import Notification from '@/components/ui/Notification'
 import RoleSelector from './RoleSelector'
 import GroupGrid from './GroupGrid'
 import ActionBar from './ActionBar'
-import type { Group, Role } from '../types'
+import { 
+    useUserRoles, 
+    useGroupAccessByRole, 
+    useUpdateGroupAccess 
+} from '../_api/useRoles'
+import type { Group, Role, GroupAccess } from '../types'
 
 interface GroupPermissionManagerProps {
     initialRoles?: Role[]
     initialGroups?: Group[]
 }
 
-const GroupPermissionManager = ({ 
-    initialRoles = [], 
-    initialGroups = [] 
-}: GroupPermissionManagerProps) => {
+const GroupPermissionManager = ({}: GroupPermissionManagerProps) => {
     const [selectedRole, setSelectedRole] = useState<string>('')
     const [selectedGroups, setSelectedGroups] = useState<string[]>([])
-    const [groups, setGroups] = useState<Group[]>(initialGroups)
-    const [roles, setRoles] = useState<Role[]>(initialRoles)
+    const [groups, setGroups] = useState<Group[]>([])
+    const [roles, setRoles] = useState<Role[]>([])
     const [loading, setLoading] = useState(false)
     const [saving, setSaving] = useState(false)
 
-    // Mock data for demo purposes
-    useEffect(() => {
-        if (roles.length === 0) {
-            setRoles([
-                { id: 'admin', name: 'Admin', description: 'Full system access' },
-                { id: 'manager', name: 'Manager', description: 'Management access' },
-                { id: 'operator', name: 'Operator', description: 'Operational access' },
-                { id: 'viewer', name: 'Viewer', description: 'Read-only access' },
-            ])
-        }
+    // Fetch roles and group access data
+    const { data: rolesData, isLoading: rolesLoading } = useUserRoles()
+    const { 
+        data: groupAccessData, 
+        isLoading: groupAccessLoading 
+    } = useGroupAccessByRole(
+        parseInt(selectedRole), 
+        !!selectedRole
+    )
+    
+    // Mutations
+    const updateGroupAccessMutation = useUpdateGroupAccess()
 
-        if (groups.length === 0) {
-            setGroups([
-                { id: 'al-mabrouk', name: 'Al Mabrouk', description: 'Al Mabrouk group', enabled: true },
-                { id: 'bt-atlantic', name: 'BT Atlantic', description: 'BT Atlantic operations', enabled: true },
-                { id: 'bt-alliance', name: 'BT Alliance', description: 'BT Alliance partnership', enabled: true },
-                { id: 'bt-aries', name: 'BT Aries', description: 'BT Aries division', enabled: false },
-                { id: 'bt-helix', name: 'BT Helix', description: 'BT Helix operations', enabled: true },
-                { id: 'bt-jackson', name: 'BT Jackson', description: 'BT Jackson facility', enabled: true },
-                { id: 'bt-laborde', name: 'BT Laborde', description: 'BT Laborde operations', enabled: true },
-                { id: 'bt-nfe', name: 'BT NFE', description: 'BT NFE division', enabled: true },
-                { id: 'bt-third-coast', name: 'BT Third Coast', description: 'Third Coast operations', enabled: true },
-                { id: 'blue-tide', name: 'BlueTide', description: 'BlueTide marine services', enabled: true },
-                { id: 'crew-terminals', name: 'Crew Terminals', description: 'Crew terminal services', enabled: true },
-                { id: 'dmt1', name: 'DMT1', description: 'DMT1 operations', enabled: true },
-                { id: 'dmt2', name: 'DMT2', description: 'DMT2 operations', enabled: true },
-                { id: 'dilip', name: 'Dilip', description: 'Dilip operations', enabled: true },
-                { id: 'jumbo', name: 'Jumbo', description: 'Jumbo marine operations', enabled: true },
-                { id: 'kiran', name: 'Kiran', description: 'Kiran services', enabled: true },
-                { id: 'marine-solutions-ab', name: 'Marine Solutions AB', description: 'Marine Solutions AB', enabled: true },
-                { id: 'opus', name: 'OPUS', description: 'OPUS systems', enabled: false },
-                { id: 'oceanic', name: 'Oceanic', description: 'Oceanic operations', enabled: true },
-                { id: 'qinghai', name: 'Qinghai', description: 'Qinghai operations', enabled: true },
-                { id: 'shanghai-viii', name: 'Shanghai VIII', description: 'Shanghai VIII vessel', enabled: true },
-                { id: 'space-vision', name: 'Space Vision', description: 'Space Vision technologies', enabled: true },
-                { id: 'yns', name: 'YNS', description: 'YNS services', enabled: true },
-                { id: 'unassigned', name: 'unassigned', description: 'Unassigned groups', enabled: true },
-            ])
-        }
-    }, [roles.length, groups.length])
+    // Transform GroupAccess to Group interface
+    const transformGroupAccessToGroups = (groupAccess: GroupAccess[]): Group[] => {
+        return groupAccess.map(ga => ({
+            id: ga.id.toString(),
+            name: ga.groupName,
+            description: `Group ID: ${ga.id}`,
+            enabled: true // All groups from API are considered enabled
+        }))
+    }
 
-    // Load selected groups based on role
+    // Set roles from API
     useEffect(() => {
-        if (selectedRole) {
+        if (rolesData?.success && rolesData.data) {
+            setRoles(rolesData.data)
+            
+            // Auto-select admin role by default
+            const adminRole = rolesData.data.find(role => 
+                role.name.toLowerCase() === 'admin' || 
+                role.displayName.toLowerCase().includes('admin')
+            )
+            if (adminRole && !selectedRole) {
+                setSelectedRole(adminRole.id.toString())
+            }
+        }
+    }, [rolesData, selectedRole])
+
+    // Set groups and selected groups from group access data
+    useEffect(() => {
+        if (groupAccessData?.success && groupAccessData.data) {
             setLoading(true)
-            // Simulate API call
-            setTimeout(() => {
-                // Mock selected groups for admin role
-                if (selectedRole === 'admin') {
-                    setSelectedGroups([
-                        'al-mabrouk', 'bt-atlantic', 'bt-alliance', 'bt-aries', 'bt-helix',
-                        'bt-jackson', 'bt-laborde', 'bt-nfe', 'bt-third-coast', 'blue-tide',
-                        'crew-terminals', 'dmt1', 'dmt2', 'dilip', 'jumbo', 'kiran',
-                        'marine-solutions-ab', 'oceanic', 'qinghai', 'shanghai-viii',
-                        'space-vision', 'yns', 'unassigned'
-                    ])
-                } else {
-                    setSelectedGroups(['space-vision', 'unassigned'])
-                }
-                setLoading(false)
-            }, 500)
-        } else {
+            
+            // Transform and set all groups
+            const transformedGroups = transformGroupAccessToGroups(groupAccessData.data)
+            setGroups(transformedGroups)
+            
+            // Get the allowed group IDs from the API response
+            const allowedGroupIds = groupAccessData.data
+                .filter(ga => ga.isAllowed === 1)
+                .map(ga => ga.id.toString())
+            
+            setSelectedGroups(allowedGroupIds)
+            setLoading(false)
+        } else if (selectedRole && !groupAccessLoading) {
+            // If no data and not loading, assume no groups are selected
             setSelectedGroups([])
+            setGroups([])
         }
-    }, [selectedRole])
+    }, [groupAccessData, selectedRole, groupAccessLoading])
 
     const handleRoleChange = (roleId: string) => {
         setSelectedRole(roleId)
@@ -115,24 +115,43 @@ const GroupPermissionManager = ({
 
         setSaving(true)
         try {
-            // Simulate API call
-            await new Promise(resolve => setTimeout(resolve, 1000))
+            // Convert selected group IDs from strings to numbers
+            const groupIds = selectedGroups.map(id => parseInt(id))
             
-            // Here you would make the actual API call
-            console.log('Saving permissions:', {
-                role: selectedRole,
-                groups: selectedGroups
+            await updateGroupAccessMutation.mutateAsync({
+                roleId: parseInt(selectedRole),
+                data: { groupIds }
             })
             
-            // Show success notification
-            // You can add a toast notification here
+            // Success toast notification
+            toast.push(
+                <Notification
+                    title="Success"
+                    type="success"
+                >
+                    Group access permissions have been updated successfully.
+                </Notification>
+            )
+            
+            console.log('Group access updated successfully')
         } catch (error) {
-            console.error('Error saving permissions:', error)
-            // Show error notification
+            console.error('Error saving group access:', error)
+            
+            // Error toast notification
+            toast.push(
+                <Notification
+                    title="Error"
+                    type="danger"
+                >
+                    Failed to update group access permissions. Please try again.
+                </Notification>
+            )
         } finally {
             setSaving(false)
         }
     }
+
+    const isDataLoading = rolesLoading || groupAccessLoading || loading
 
     return (
         <div className="space-y-6">
@@ -157,7 +176,7 @@ const GroupPermissionManager = ({
                                 roles={roles}
                                 selectedRole={selectedRole}
                                 onRoleChange={handleRoleChange}
-                                loading={loading}
+                                loading={isDataLoading}
                             />
                         </div>
                     )
@@ -179,7 +198,7 @@ const GroupPermissionManager = ({
                             groups={groups}
                             selectedGroups={selectedGroups}
                             onGroupToggle={handleGroupToggle}
-                            loading={loading}
+                            loading={isDataLoading}
                         />
                     </div>
                 ) : (
@@ -190,10 +209,13 @@ const GroupPermissionManager = ({
                             </svg>
                         </div>
                         <h3 className="text-lg font-medium text-gray-900 dark:text-gray-100 mb-2">
-                            Select a Role
+                            {isDataLoading ? 'Loading...' : 'Select a Role'}
                         </h3>
                         <p className="text-gray-500 dark:text-gray-400 max-w-sm">
-                            Choose a role from the dropdown above to configure group access permissions
+                            {isDataLoading 
+                                ? 'Loading roles and groups data...'
+                                : 'Choose a role from the dropdown above to configure group access permissions'
+                            }
                         </p>
                     </div>
                 )}
