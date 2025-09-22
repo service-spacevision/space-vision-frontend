@@ -47,7 +47,7 @@ export async function apiUpdateVessel(
     data: Partial<UpdateVesselFormData>
 ): Promise<{ success: boolean; message: string; data: unknown }> {
     return ApiService.fetchDataWithAxios<{ success: boolean; message: string; data: unknown }, Partial<UpdateVesselFormData>>({
-        url: `/api/vessels/${id}`,
+        url: `/api/vessels?id=${id}`,
         method: 'put',
         data,
     })

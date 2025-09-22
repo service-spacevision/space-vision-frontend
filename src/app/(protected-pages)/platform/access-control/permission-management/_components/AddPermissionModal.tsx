@@ -16,39 +16,36 @@ interface AddPermissionModalProps {
 }
 
 type ScopeOption = {
-    value: 'own' | 'organization' | 'global'
+    value: 'own' | 'organization' | 'all'
     label: string
 }
 
 type CategoryOption = {
-    value: 'navigation' | 'api' | 'data' | 'system'
+    value: 'navigation' | 'api' | 'component'
     label: string
 }
 
 type SectionOption = {
-    value: 'admin' | 'user' | 'organization' | 'vessel' | 'dashboard'
+    value: 'admin'  | 'organization' 
     label: string
 }
 
 const scopeOptions: ScopeOption[] = [
     { value: 'own', label: 'Own - User can only access their own data' },
     { value: 'organization', label: 'Organization - User can access organization data' },
-    { value: 'global', label: 'Global - User can access all data' },
+    { value: 'all', label: 'All - User can access all data' },
 ]
 
 const categoryOptions: CategoryOption[] = [
     { value: 'navigation', label: 'Navigation - Menu and page access' },
+    { value: 'component', label: 'Component - UI component access' },
     { value: 'api', label: 'API - Backend service access' },
-    { value: 'data', label: 'Data - Database operations' },
-    { value: 'system', label: 'System - Administrative functions' },
 ]
 
 const sectionOptions: SectionOption[] = [
     { value: 'admin', label: 'Admin - Administrative section' },
-    { value: 'user', label: 'User - User management section' },
     { value: 'organization', label: 'Organization - Organization management' },
-    { value: 'vessel', label: 'Vessel - Vessel management' },
-    { value: 'dashboard', label: 'Dashboard - Dashboard section' },
+
 ]
 
 export default function AddPermissionModal({
