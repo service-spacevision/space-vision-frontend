@@ -15,6 +15,7 @@ import type {
     AddVesselFormData,
     UpdateVesselFormData
 } from '../types'
+import { Notification, toast } from '@/components/ui'
 
 // Query Keys
 export const vesselKeys = {
@@ -76,9 +77,19 @@ export const useCreateVessel = () => {
         onSuccess: () => {
             // Invalidate and refetch vessels
             queryClient.invalidateQueries({ queryKey: vesselKeys.lists() })
+            toast.push(
+                <Notification title="Success" type="success">
+                    Vessel created successfully.
+                </Notification>,
+            )
         },
         onError: (error) => {
             console.error('Error creating vessel:', error)
+            toast.push(
+                <Notification title="Error" type = "danger" >
+                { error.message || 'Failed to create vessel' }
+                </Notification>
+            )
         },
     })
 }
@@ -95,6 +106,11 @@ export const useUpdateVessel = () => {
             queryClient.invalidateQueries({ queryKey: vesselKeys.lists() })
             // Invalidate specific vessel detail if we have it cached
             queryClient.invalidateQueries({ queryKey: vesselKeys.detail(variables.id) })
+            toast.push(
+                <Notification title="Success" type="success">
+                    Vessel updated successfully.
+                </Notification>,
+            )
         },
         onError: (error) => {
             console.error('Error updating vessel:', error)
@@ -113,9 +129,19 @@ export const useDeleteVessel = () => {
             queryClient.invalidateQueries({ queryKey: vesselKeys.lists() })
             // Remove the specific vessel from cache
             queryClient.removeQueries({ queryKey: vesselKeys.detail(variables) })
+            toast.push(
+                <Notification title="Success" type="success">
+                    Vessel deleted successfully.
+                </Notification>,
+            )
         },
         onError: (error) => {
             console.error('Error deleting vessel:', error)
+            toast.push(
+                <Notification title="Error" type = "danger" >
+                { error.message || 'Failed to delete vessel' }
+                </Notification>
+            )
         },
     })
 }

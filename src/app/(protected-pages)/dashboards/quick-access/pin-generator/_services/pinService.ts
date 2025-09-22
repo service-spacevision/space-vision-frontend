@@ -12,7 +12,7 @@ export async function apiGeneratePins(
     data: GeneratePinRequest
 ): Promise<GeneratePinResponse> {
     return ApiService.fetchDataWithAxios<GeneratePinResponse, GeneratePinRequest>({
-        url: '/api/pin-management/generate',
+        url: '/api/pin-management/generat',
         method: 'post',
         data,
     })

@@ -12,6 +12,7 @@ import type {
     CreateVesselGroupRequest,
     GetVesselGroupsParams
 } from '../types'
+import { Notification, toast } from '@/components/ui'
 
 // Query Keys
 export const vesselGroupKeys = {
@@ -54,9 +55,19 @@ export const useCreateVesselGroup = () => {
         onSuccess: () => {
             // Invalidate and refetch vessel groups
             queryClient.invalidateQueries({ queryKey: vesselGroupKeys.lists() })
+            toast.push(
+                <Notification title="Success" type="success">
+                    Vessel group created successfully.
+                </Notification>,
+            )
         },
         onError: (error) => {
             console.error('Error creating vessel group:', error)
+            toast.push(
+                <Notification title="Error" type="danger">
+                    {error.message || 'Failed to create vessel group'}
+                </Notification>,
+            )
         },
     })
 }
@@ -73,9 +84,19 @@ export const useUpdateVesselGroup = () => {
             queryClient.invalidateQueries({ queryKey: vesselGroupKeys.lists() })
             // Invalidate specific group detail if we have it cached
             queryClient.invalidateQueries({ queryKey: vesselGroupKeys.detail(variables.id) })
+            toast.push(
+                <Notification title="Success" type="success">
+                    Vessel group updated successfully.
+                </Notification>,
+            )
         },
         onError: (error) => {
             console.error('Error updating vessel group:', error)
+            toast.push(
+                <Notification title="Error" type="danger">
+                    {error.message || 'Failed to update vessel group'}
+                </Notification>,
+            )
         },
     })
 }
@@ -91,9 +112,19 @@ export const useDeleteVesselGroup = () => {
             queryClient.invalidateQueries({ queryKey: vesselGroupKeys.lists() })
             // Remove the specific group from cache
             queryClient.removeQueries({ queryKey: vesselGroupKeys.detail(variables) })
+            toast.push(
+                <Notification title="Success" type="success">
+                    Vessel group deleted successfully.
+                </Notification>,
+            )
         },
         onError: (error) => {
             console.error('Error deleting vessel group:', error)
+            toast.push(
+                <Notification title="Error" type="danger">
+                    {error.message || 'Failed to delete vessel group'}
+                </Notification>,
+            )
         },
     })
 }

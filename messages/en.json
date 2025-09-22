@@ -22,7 +22,9 @@
                 "hotspot": "Hotspot",
                 "hotspotDesc": "Manage hotspot settings",
                 "adminPanel": "Admin Panel",
-                "adminPanelDesc": "Access admin panel settings"
+                "adminPanelDesc": "Access admin panel settings",
+                "userOverview": "User Overview",
+                "userOverviewDesc": "Access user overview settings"
             }
         },
 
@@ -76,7 +78,11 @@
             "accessControl" : "Access Control",
             "accessControlDesc" : "Manage access control settings",
             "groupPermissions": "Group Permissions",
-            "groupPermissionsDesc": "Manage permissions for groups"
+            "groupPermissionsDesc": "Manage permissions for groups",
+            "manageOrganizations": "Manage Organization",
+            "manageOrganizationDesc": "Organization management settings",
+            "permissionManagement": "Permission Management",
+            "permissionManagementDesc": "Manage user permissions"
         },
 
         "concepts": "Concepts",

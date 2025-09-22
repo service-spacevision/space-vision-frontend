@@ -22,8 +22,8 @@ const RoleSelector = ({
     loading = false 
 }: RoleSelectorProps) => {
     const roleOptions: RoleOption[] = roles.map(role => ({
-        value: role.id,
-        label: role.name,
+        value: role.id.toString(),
+        label: role.displayName || role.name,
     }))
 
     const selectedOption = roleOptions.find(option => option.value === selectedRole) || null

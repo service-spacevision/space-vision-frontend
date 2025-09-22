@@ -1,0 +1,310 @@
+'use client'
+
+import { useState, useMemo, useCallback } from 'react'
+import { useRouter } from 'next/navigation'
+import { Card } from '@/components/ui/Card'
+import { Button } from '@/components/ui/Button'
+import { Badge } from '@/components/ui/Badge'
+import { Spinner } from '@/components/ui/Spinner'
+import DataTable from '@/components/shared/DataTable'
+import Input from '@/components/ui/Input'
+import { motion, AnimatePresence } from 'framer-motion'
+import { HiOutlineUserGroup, HiOutlineSearch, HiOutlinePlus, HiOutlineShieldCheck, HiOutlineDotsVertical, HiOutlinePencil, HiOutlineTrash } from 'react-icons/hi'
+import { useRoles, useDeleteRole } from '../_api/useRoles'
+import type { Role } from '../types'
+import type { ColumnDef } from '@/components/shared/DataTable'
+import { Dropdown } from '@/components/ui'
+
+const RoleListContainer = () => {
+    const router = useRouter()
+    const [searchInput, setSearchInput] = useState('')
+    
+    const { data: roles = [], isLoading, error } = useRoles()
+    const deleteRoleMutation = useDeleteRole()
+
+    // Filter roles based on search
+    const filteredRoles = useMemo(() => {
+        if (!searchInput.trim()) return roles
+        
+        const search = searchInput.toLowerCase()
+        return roles.filter((role) =>
+            role.name.toLowerCase().includes(search) ||
+            role.displayName.toLowerCase().includes(search) ||
+            role.description.toLowerCase().includes(search)
+        )
+    }, [roles, searchInput])
+
+    const handleCreateRole = useCallback(() => {
+        router.push('/platform/user-management/role-management/create')
+    }, [router])
+
+    const handleEditRole = useCallback((roleId: number) => {
+        router.push(`/platform/user-management/role-management/edit/${roleId}`)
+    }, [router])
+
+    const handleDeleteRole = useCallback((roleId: number) => {
+        if (window.confirm('Are you sure you want to delete this role?')) {
+            deleteRoleMutation.mutate(roleId)
+        }
+    }, [deleteRoleMutation])
+
+    const handleSearchChange = (value: string) => {
+        setSearchInput(value)
+    }
+
+    const ActionDropdown = useCallback(({ role }: { role: Role }) => (
+        <Dropdown
+            trigger="click"
+            placement="bottom-end"
+            title={
+                <Button
+                    variant="plain"
+                    size="xs"
+                    icon={<HiOutlineDotsVertical />}
+
+                />
+            }
+        >
+            <Dropdown.Item onClick={(e) => {
+                e.stopPropagation()
+                handleEditRole(role.id)
+            }}>
+                <HiOutlinePencil className="mr-2" />
+                Edit Role
+            </Dropdown.Item>
+            <Dropdown.Item
+                onClick={(e) => {
+                    e.stopPropagation()
+                    handleDeleteRole(role.id)
+                }}
+                className="text-red-600 hover:text-red-700 hover:bg-red-50"
+            >
+                <HiOutlineTrash className="mr-2" />
+                Delete Role
+            </Dropdown.Item>
+        </Dropdown>
+    ), [handleEditRole, handleDeleteRole])
+
+    // Define columns for DataTable
+    const columns = useMemo<ColumnDef<Role>[]>(() => [
+        {
+            header: 'Role Details',
+            accessorKey: 'name',
+            enableSorting: true,
+            cell: ({ row }) => {
+                const role = row.original
+                return (
+                    <div className="flex items-center space-x-3">
+                        <div className="w-10 h-10 bg-blue-lightest dark:bg-blue-deepest rounded-lg flex items-center justify-center">
+                            <HiOutlineShieldCheck className="w-5 h-5 text-blue-deepest dark:text-blue-lightest" />
+                        </div>
+                        <div>
+                            <div className="text-sm font-medium text-gray-900 dark:text-gray-100">
+                                {role.displayName}
+                            </div>
+                            <div className="text-xs text-gray-500 dark:text-gray-400 font-mono">
+                                {role.name}
+                            </div>
+                        </div>
+                    </div>
+                )
+            }
+        },
+        {
+            header: 'Description',
+            accessorKey: 'description',
+            enableSorting: true,
+            cell: ({ row }) => (
+                <div className="max-w-xs">
+                    <span className="text-sm text-gray-600 dark:text-gray-400 line-clamp-2">
+                        {row.original.description || 'No description'}
+                    </span>
+                </div>
+            )
+        },
+        {
+            header: 'Permissions',
+            accessorKey: 'permissions',
+            enableSorting: false,
+            cell: ({ row }) => {
+                const permissions = row.original.permissions
+                let permissionCount = 0
+                
+                if (permissions) {
+                    try {
+                        const apiPerms = JSON.parse(permissions.api_permissions || '[]')
+                        const componentPerms = JSON.parse(permissions.component_permissions || '[]')
+                        const navPerms = JSON.parse(permissions.navigation_permissions || '[]')
+                        permissionCount = apiPerms.length + componentPerms.length + navPerms.length
+                    } catch {
+                        permissionCount = 0
+                    }
+                }
+                
+                return (
+                    <div className="text-center">
+                        <Badge className="bg-blue-100 text-blue-800 dark:bg-blue-900/20 dark:text-blue-300">
+                            {permissionCount} permissions
+                        </Badge>
+                    </div>
+                )
+            }
+        },
+        {
+            header: 'Vessel Groups',
+            accessorKey: 'permittedVesselGroups',
+            enableSorting: false,
+            cell: ({ row }) => {
+                const vesselGroupCount = row.original.permittedVesselGroups?.length || 0
+                return (
+                    <div className="text-center">
+                        <Badge className="bg-green-100 text-green-800 dark:bg-green-900/20 dark:text-green-300">
+                            {vesselGroupCount} groups
+                        </Badge>
+                    </div>
+                )
+            }
+        },
+        {
+            header: 'Created',
+            accessorKey: 'createdAt',
+            enableSorting: true,
+            cell: ({ row }) => (
+                <div className="text-sm text-gray-600 dark:text-gray-400">
+                    {new Date(row.original.createdAt).toLocaleDateString()}
+                </div>
+            )
+        },
+        {
+            header: () => <div className="text-right">Actions</div>,
+            accessorKey: 'id',
+            enableSorting: false,
+            cell: ({ row }) => (
+                <div className="flex justify-end">
+                    <ActionDropdown role={row.original} />
+                </div>
+            )
+        }
+    ], [ActionDropdown])
+
+    if (isLoading) {
+        return (
+            <div className="flex items-center justify-center min-h-[400px]">
+                <Spinner size="lg" />
+            </div>
+        )
+    }
+
+    return (
+        <div className="space-y-6">
+            {/* Header */}
+            <div className="text-center mb-8">
+                <div className="inline-flex items-center justify-center w-16 h-16 bg-gradient-to-r from-blue-base to-blue-medium rounded-2xl mb-4">
+                    <HiOutlineUserGroup className="w-8 h-8 text-white" />
+                </div>
+                <h1 className="text-3xl font-bold bg-gradient-to-r from-blue-base to-blue-medium bg-clip-text text-transparent mb-2">
+                    Role Management
+                </h1>
+                <p className="text-gray-600 dark:text-gray-400">
+                    Manage user roles and their permissions across your organization
+                </p>
+            </div>
+
+            {/* Action Card */}
+            <Card className="overflow-hidden bg-white dark:bg-gray-900 border-gray-200 dark:border-gray-700 shadow-xl">
+                <div className="bg-gradient-to-r from-blue-base to-blue-medium px-8 py-6 rounded-2xl">
+                    <div className="flex items-center justify-between">
+                        <div className="flex items-center gap-4">
+                            <div className="w-14 h-14 bg-white/20 backdrop-blur-sm rounded-xl flex items-center justify-center shadow-lg">
+                                <HiOutlineUserGroup className="w-7 h-7 text-white" />
+                            </div>
+                            <div>
+                                <h2 className="text-xl font-bold text-white mb-1">
+                                    Role Configuration
+                                </h2>
+                                <p className="text-white/90 text-sm">
+                                    Create and manage roles for your organization
+                                </p>
+                            </div>
+                        </div>
+                        <Button
+                            variant="solid"
+                            size="lg"
+                            onClick={handleCreateRole}
+                            className="px-8 py-4 bg-white hover:bg-gray-50 text-blue-base font-semibold shadow-xl hover:shadow-2xl transform hover:scale-[1.02] transition-all duration-200"
+                            icon={<HiOutlinePlus />}
+                        >
+                            Create Role
+                        </Button>
+                    </div>
+                </div>
+            </Card>
+
+            {/* Error Message */}
+            <AnimatePresence>
+                {error && (
+                    <motion.div
+                        initial={{ opacity: 0, y: -10 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0, y: -10 }}
+                    >
+                        <Card className="p-4 bg-red-50 dark:bg-red-950/20 border-red-200 dark:border-red-800">
+                            <p className="text-red-700 dark:text-red-400 text-center">
+                                {error.message || 'Failed to load roles'}
+                            </p>
+                        </Card>
+                    </motion.div>
+                )}
+            </AnimatePresence>
+
+            {/* Roles Table */}
+            <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.3, ease: "easeOut" }}
+            >
+                <Card className="p-6">
+                    <div className="space-y-6">
+                        {/* Table Header */}
+                        <div className="flex items-center justify-between">
+                            <div className="flex items-center gap-3">
+                                <div className="w-10 h-10 bg-blue-lightest dark:bg-blue-deepest rounded-lg flex items-center justify-center">
+                                    <HiOutlineShieldCheck className="w-5 h-5 text-blue-deepest dark:text-blue-lightest" />
+                                </div>
+                                <div>
+                                    <h2 className="text-lg font-semibold text-gray-900 dark:text-gray-100 mb-1">
+                                        All Roles ({filteredRoles.length})
+                                    </h2>
+                                    <p className="text-sm text-gray-600 dark:text-gray-400">
+                                        Manage role permissions and access controls
+                                    </p>
+                                </div>
+                            </div>
+                            <div className="flex items-center gap-4">
+                                <div className="relative">
+                                    <Input
+                                        type="text"
+                                        placeholder="Search roles..."
+                                        value={searchInput}
+                                        onChange={(e) => handleSearchChange(e.target.value)}
+                                        className="pl-10 pr-4 py-2 w-64"
+                                    />
+                                    <HiOutlineSearch className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
+                                </div>
+                            </div>
+                        </div>
+
+                        {/* DataTable */}
+                        <DataTable
+                            columns={columns}
+                            data={filteredRoles}
+                            className="border-0"
+                        />
+                    </div>
+                </Card>
+            </motion.div>
+        </div>
+    )
+}
+
+export default RoleListContainer

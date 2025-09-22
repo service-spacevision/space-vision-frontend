@@ -72,25 +72,26 @@ export default function AddVesselModal({
         return options
     }, [groupsData])
 
-    const [errors, setErrors] = useState<Partial<AddVesselFormData>>({})
+    const [errors, setErrors] = useState<Record<string, string>>({})
 
     const handleInputChange = (field: keyof AddVesselFormData, value: string) => {
         setFormData(prev => ({
             ...prev,
-            [field]: value
+            [field]: field === 'groupId' ? (value === 'choose-group' ? 0 : parseInt(value) || 0) : value
         }))
         
         // Clear error when user starts typing
         if (errors[field]) {
-            setErrors(prev => ({
-                ...prev,
-                [field]: undefined
-            }))
+            setErrors(prev => {
+                const newErrors = { ...prev }
+                delete newErrors[field]
+                return newErrors
+            })
         }
     }
 
     const validateForm = (): boolean => {
-        const newErrors: Partial<AddVesselFormData> = {}
+        const newErrors: Record<string, string> = {}
 
         if (!formData.name.trim()) {
             newErrors.name = 'Vessel name is required'
@@ -106,8 +107,8 @@ export default function AddVesselModal({
             newErrors.subscriptionPlan = 'Subscription plan is required'
         }
 
-        if (!formData.groupId) {
-            newErrors.groupId = undefined // indicate error for groupId
+        if (!formData.groupId || formData.groupId === 0) {
+            newErrors.groupId = 'Group is required'
         }
 
         setErrors(newErrors)
@@ -124,7 +125,8 @@ export default function AddVesselModal({
                 name: '',
                 vesselsKitNumber: '',
                 subscriptionPlan: '',
-                groupId: 0
+                groupId: 0,
+                deviceId: ''
             })
             setErrors({})
         }
@@ -136,7 +138,8 @@ export default function AddVesselModal({
             name: '',
             vesselsKitNumber: '',
             subscriptionPlan: '',
-            groupId: 0
+            groupId: 0,
+            deviceId: ''
         })
         setErrors({})
         onClose()
@@ -243,9 +246,9 @@ export default function AddVesselModal({
                             onChange={handleGroupChange}
                             isDisabled={loading || loadingGroups}
                         />
-                        {errors.groupId === undefined && (
+                        {errors.groupId && (
                             <p className="text-red-500 text-xs mt-1">
-                                Group is required
+                                {errors.groupId}
                             </p>
                         )}
                     </div>
