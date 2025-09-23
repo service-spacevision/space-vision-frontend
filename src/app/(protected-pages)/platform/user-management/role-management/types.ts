@@ -57,7 +57,7 @@ export interface RoleState {
     roles: Role[]
     permissions: Permission[]
     vesselGroups: VesselGroup[]
-    selectedPermissions: string[]
+    selectedPermissions: number[]
     selectedVesselGroups: number[]
     loading: boolean
     error: string | null

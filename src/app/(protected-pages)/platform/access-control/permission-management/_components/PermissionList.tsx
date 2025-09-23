@@ -9,7 +9,7 @@ import { Card } from '@/components/ui/Card'
 import { Badge } from '@/components/ui/Badge'
 import { Dropdown } from '@/components/ui/Dropdown'
 import DataTable from '@/components/shared/DataTable'
-import { usePermissions } from '../_api/usePermission'
+import { useDeletePermission, usePermissions } from '../_api/usePermission'
 import type { Permission } from '../types'
 import type { ColumnDef } from '@/components/shared/DataTable'
 
@@ -45,16 +45,18 @@ export default function PermissionList({
         pageSize
     })
 
+    const deletePermissionMutation = useDeletePermission()
+
     const handleSearchChange = (value: string) => {
         onSearchChange(value)
     }
 
-    const handleDelete = (permission: Permission) => {
-        if (confirm(`Are you sure you want to delete the permission "${permission.name}"?`)) {
-            console.log('Delete permission:', permission.id)
-            // TODO: Implement delete functionality
+    const handleDelete = useCallback((permission: Permission) => {
+        if (confirm(`Are you sure you want to delete the permission "${permission.name}"? This action cannot be undone.`)) {
+            deletePermissionMutation.mutate(permission.id)
         }
-    }
+        
+    }, [deletePermissionMutation])
 
     const ActionDropdown = useCallback(({ permission }: { permission: Permission }) => (
         <Dropdown
@@ -80,7 +82,7 @@ export default function PermissionList({
                 Delete Permission
             </Dropdown.Item>
         </Dropdown>
-    ), [onEdit])
+    ), [onEdit, handleDelete])
 
     const formatScope = (scope: string) => {
         switch (scope) {
@@ -129,13 +131,13 @@ export default function PermissionList({
             cell: ({ row }) => {
                 const permission = row.original
                 return (
-                    <div className="flex items-center space-x-3">
+                    <div className="flex items-center space-x-3 w-84">
                         <div className="w-10 h-10 bg-primary/10 rounded-lg flex items-center justify-center">
                             <HiOutlineShieldCheck className="w-5 h-5 text-primary" />
                         </div>
                         <div>
-                            <div className="text-sm font-medium text-gray-900 dark:text-gray-100">
-                                {permission.name}
+                            <div className="text-sm font-medium text-gray-900 dark:text-gray-100" title={permission.name}>
+                                {permission.name.length > 30 ? `${permission.name.slice(0, 30)}...` : permission.name}
                             </div>
                             <div className="text-xs text-gray-500 dark:text-gray-400">
                                 ID: {permission.id}

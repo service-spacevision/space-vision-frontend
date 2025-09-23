@@ -85,7 +85,7 @@ const CreateRoleForm = () => {
             displayName: formData.displayName.trim(),
             description: formData.description.trim(),
             organizationId: formData.organizationId.trim(),
-            permissions: selectedPermissions,
+            permissions: selectedPermissions.map(id => id.toString()),
             permittedVesselGroups: selectedVesselGroups,
         }
 
@@ -116,8 +116,10 @@ const CreateRoleForm = () => {
         }
     }
 
-    const handlePermissionsChange = (permissions: string[]) => {
+    const handlePermissionsChange = (permissions: number[]) => {
         setSelectedPermissions(permissions)
+        console.log({permissions});
+        
         // Clear validation error when permissions are selected
         if (hasSubmitted && formErrors.permissions) {
             setFormErrors(prev => ({ ...prev, permissions: '' }))

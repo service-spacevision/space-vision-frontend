@@ -9,7 +9,7 @@ import type { NavigationTree } from '@/@types/navigation'
 
 const dashboardsNavigationConfig: NavigationTree[] = [
     {
-        key: 'dashboard',
+        key: 'nav_dashboard',
         path: '',
         title: 'Dashboard',
         translateKey: 'nav.dashboard.dashboard',
@@ -53,7 +53,7 @@ const dashboardsNavigationConfig: NavigationTree[] = [
             //     subMenu: [],
             // },
             {
-                key: 'dashboard.analytic',
+                key: 'nav_dashboard_analytic',
                 path: `${DASHBOARDS_PREFIX_PATH}/analytic`,
                 title: 'Analytic',
                 translateKey: 'nav.dashboard.analytic',
@@ -63,7 +63,7 @@ const dashboardsNavigationConfig: NavigationTree[] = [
                 subMenu: [],
             },
             {
-                key: 'dashboard.quickAccess',
+                key: 'nav_dashboard_quick_access',
                 path: '',
                 title: 'Quick Access',
                 translateKey: 'nav.dashboard.quickAccess',
@@ -78,7 +78,7 @@ const dashboardsNavigationConfig: NavigationTree[] = [
                 },
                 subMenu: [
                     {
-                        key: 'dashboards.quickAccess.vesselStatus',
+                        key: 'nav_vessel_status',
                         path: `${DASHBOARDS_PREFIX_PATH}/quick-access/vessel-status`,
                         title: 'Vessel Status',
                         translateKey: 'nav.dashboard.dashboardQuickAccess.vesselStatus',
@@ -174,7 +174,7 @@ const dashboardsNavigationConfig: NavigationTree[] = [
                     //     subMenu: [],
                     // },
                     {
-                        key: 'dashboards.quickAccess.userOverview',
+                        key: 'nav_user_overview',
                         path: `${DASHBOARDS_PREFIX_PATH}/quick-access/user-overview`,
                         title: 'User Overview',
                         translateKey: 'nav.dashboard.dashboardQuickAccess.userOverview',

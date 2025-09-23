@@ -4,7 +4,7 @@ import { RoleFormData } from '../types'
 interface RoleManagementState {
     // Form data
     formData: RoleFormData
-    selectedPermissions: string[]
+    selectedPermissions: number[]
     selectedVesselGroups: number[]
     
     // UI state
@@ -15,10 +15,10 @@ interface RoleManagementState {
     
     // Actions
     setFormData: (data: Partial<RoleFormData>) => void
-    setSelectedPermissions: (permissions: string[]) => void
+    setSelectedPermissions: (permissions: number[]) => void
     setSelectedVesselGroups: (vesselGroups: number[]) => void
-    addPermission: (permissionId: string) => void
-    removePermission: (permissionId: string) => void
+    addPermission: (permissionId: number) => void
+    removePermission: (permissionId: number) => void
     addVesselGroup: (vesselGroupId: number) => void
     removeVesselGroup: (vesselGroupId: number) => void
     setLoading: (loading: boolean) => void

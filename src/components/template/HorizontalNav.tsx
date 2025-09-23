@@ -2,7 +2,7 @@
 
 import HorizontalMenuContent from './HorizontalMenuContent'
 import useCurrentSession from '@/utils/hooks/useCurrentSession'
-import useNavigation from '@/utils/hooks/useNavigation'
+import { useNavigation } from '@/components/template/Navigation/NavigationContext'
 import queryRoute from '@/utils/queryRoute'
 import appConfig from '@/configs/app.config'
 import { usePathname } from 'next/navigation'
@@ -20,11 +20,11 @@ const HorizontalNav = ({
 
     const { session } = useCurrentSession()
 
-    const { navigationTree } = useNavigation()
+    const { filteredNavigationTree } = useNavigation()
 
     return (
         <HorizontalMenuContent
-            navigationTree={navigationTree}
+            navigationTree={filteredNavigationTree}
             routeKey={currentRouteKey}
             userAuthority={session?.user?.authority || []}
             translationSetup={translationSetup}

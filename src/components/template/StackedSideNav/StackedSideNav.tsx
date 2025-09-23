@@ -10,7 +10,7 @@ import StackedSideNavSecondary from './StackedSideNavSecondary'
 import useTheme from '@/utils/hooks/useTheme'
 import useCurrentSession from '@/utils/hooks/useCurrentSession'
 import appConfig from '@/configs/app.config'
-import useNavigation from '@/utils/hooks/useNavigation'
+import { useNavigation } from '@/components/template/Navigation/NavigationContext'
 import queryRoute from '@/utils/queryRoute'
 import isEmpty from 'lodash/isEmpty'
 import useTranslation from '@/utils/hooks/useTranslation'
@@ -40,7 +40,7 @@ const StackedSideNav = ({
 
     const { session } = useCurrentSession()
 
-    const { navigationTree } = useNavigation()
+    const { filteredNavigationTree } = useNavigation()
 
     const translationPlaceholder = (key: string, fallback?: string) => {
         return fallback || key
@@ -93,7 +93,7 @@ const StackedSideNav = ({
                 activeKeys={activeKeys}
                 mode={mode}
                 direction={direction}
-                navigationTree={navigationTree}
+                navigationTree={filteredNavigationTree}
                 userAuthority={session?.user?.authority || []}
                 selectedMenu={selectedMenu}
                 t={t as TranslationFn}

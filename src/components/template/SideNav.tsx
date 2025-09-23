@@ -6,7 +6,7 @@ import Logo from '@/components/template/Logo'
 import VerticalMenuContent from '@/components/template/VerticalMenuContent'
 import useTheme from '@/utils/hooks/useTheme'
 import useCurrentSession from '@/utils/hooks/useCurrentSession'
-import useNavigation from '@/utils/hooks/useNavigation'
+import { useNavigation } from '@/components/template/Navigation/NavigationContext'
 import queryRoute from '@/utils/queryRoute'
 import appConfig from '@/configs/app.config'
 import { usePathname } from 'next/navigation'
@@ -51,7 +51,7 @@ const SideNav = ({
 
     const route = queryRoute(pathname)
 
-    const { navigationTree } = useNavigation()
+    const { filteredNavigationTree } = useNavigation()
 
     const defaultMode = useTheme((state) => state.mode)
     const direction = useTheme((state) => state.direction)
@@ -91,7 +91,7 @@ const SideNav = ({
                 <ScrollBar style={{ height: '100%' }} direction={direction}>
                     <VerticalMenuContent
                         collapsed={sideNavCollapse}
-                        navigationTree={navigationTree}
+                        navigationTree={filteredNavigationTree}
                         routeKey={currentRouteKey}
                         direction={direction}
                         translationSetup={translationSetup}

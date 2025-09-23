@@ -43,8 +43,10 @@ const RoleListContainer = () => {
     }, [router])
 
     const handleDeleteRole = useCallback((roleId: number) => {
-        if (window.confirm('Are you sure you want to delete this role?')) {
+        try {
             deleteRoleMutation.mutate(roleId)
+        } catch (error) {
+            console.error('Error deleting role:', error)
         }
     }, [deleteRoleMutation])
 

@@ -9,7 +9,7 @@ import type { NavigationTree } from '@/@types/navigation'
 
 const platformNavigationConfig: NavigationTree[] = [
     {
-        key: 'platform',
+        key: 'nav_platform',
         path: '',
         title: 'Platform',
         translateKey: 'nav.platformManagement',
@@ -24,7 +24,7 @@ const platformNavigationConfig: NavigationTree[] = [
         },
         subMenu: [
             {
-                key: 'platform.userManagement',
+                key: 'nav_platform_user_management',
                 path: '',
                 title: 'User Management',
                 translateKey: 'nav.userManagement.userManagement',
@@ -39,7 +39,7 @@ const platformNavigationConfig: NavigationTree[] = [
                 },
                 subMenu: [
                     {
-                        key: 'platform.userManagement.overview',
+                        key: 'nav_platform_user_management_overview',
                         path: `${DASHBOARDS_PREFIX_PATH}/quick-access/user-overview`,
                         title: 'User Overview',
                         translateKey: 'nav.userManagement.userOverview',
@@ -55,7 +55,7 @@ const platformNavigationConfig: NavigationTree[] = [
                         subMenu: [],
                     },
                     {
-                        key: 'platform.userManagement.roleManagement',
+                        key: 'nav_platform_user_management_role_management',
                         path: `${PLATFORM_PREFIX_PATH}/user-management/role-management`,
                         title: 'Role Management',
                         translateKey: 'nav.userManagement.roleManagement',
@@ -73,7 +73,7 @@ const platformNavigationConfig: NavigationTree[] = [
                 ],
             },
             {
-                key: 'platform.crewManagement',
+                key: 'nav_platform_crew_management',
                 path: '',
                 title: 'Crew Management',
                 translateKey: 'nav.crewManagement.crewManagement',
@@ -88,7 +88,7 @@ const platformNavigationConfig: NavigationTree[] = [
                 },
                 subMenu: [
                     {
-                        key: 'platform.crewManagement.crewLogin',
+                        key: 'nav_platform_crew_management_crew_login',
                         path: `${PLATFORM_PREFIX_PATH}/crew-management/crew-login`,
                         title: 'Crew Login',
                         translateKey: 'nav.crewManagement.crewLogin',
@@ -107,7 +107,7 @@ const platformNavigationConfig: NavigationTree[] = [
                 ],
             },
             {
-                key: 'platform.vesselManagement',
+                key: 'nav_platform_vessel_management',
                 path: '',
                 title: 'Vessel Management',
                 translateKey: 'nav.vesselManagement.vesselManagement',
@@ -122,7 +122,7 @@ const platformNavigationConfig: NavigationTree[] = [
                 },
                 subMenu: [
                     {
-                        key: 'platform.vesselManagement.vesselOverview',
+                        key: 'nav_platform_vessel_management_vessel_overview',
                         path: `${PLATFORM_PREFIX_PATH}/vessel-management/vessel-overview`,
                         title: 'Vessel Overview',
                         translateKey: 'nav.vesselManagement.vesselOverview',
@@ -139,7 +139,7 @@ const platformNavigationConfig: NavigationTree[] = [
                         subMenu: [],
                     },
                     {
-                        key: 'platform.vesselManagement.groupOverview',
+                        key: 'nav_platform_vessel_management_group_overview',
                         path: `${PLATFORM_PREFIX_PATH}/vessel-management/group-overview`,
                         title: 'Group Management',
                         translateKey: 'nav.vesselManagement.groupOverview',
@@ -175,7 +175,7 @@ const platformNavigationConfig: NavigationTree[] = [
                 ],
             },
             {
-                key: 'platform.telephony',
+                key: 'nav_platform_telephony',
                 path: '',
                 title: 'Telephony',
                 translateKey: 'nav.telephony.telephony',
@@ -191,7 +191,7 @@ const platformNavigationConfig: NavigationTree[] = [
                 subMenu: [],
             },
             {
-                key: 'platform.mikrotikManagement',
+                key: 'nav_platform_mikrotik_management',
                 path: '',
                 title: 'Mikrotik Management',
                 translateKey: 'nav.mikrotikManagement.mikrotikManagement',
@@ -206,7 +206,7 @@ const platformNavigationConfig: NavigationTree[] = [
                 },
                 subMenu: [
                     {
-                        key: 'platform.mikrotikManagement.mikrotikStatus',
+                        key: 'nav_platform_mikrotik_management_mikrotik_status',
                         path: `${PLATFORM_PREFIX_PATH}/mikrotik-management/mikrotik-status`,
                         title: 'Mikrotik Status',
                         translateKey: 'nav.mikrotikManagement.mikrotikStatus',
@@ -222,7 +222,7 @@ const platformNavigationConfig: NavigationTree[] = [
                         subMenu: [],
                     },
                     {
-                        key: 'platform.mikrotikManagement.addMikrotikVessel',
+                        key: 'nav_platform_mikrotik_management_add_mikrotik_vessel',
                         path: `${PLATFORM_PREFIX_PATH}/mikrotik-management/add-mikrotik-vessel`,
                         title: 'Add Mikrotik Vessel',
                         translateKey: 'nav.mikrotikManagement.addmikrotikVessel',
@@ -238,7 +238,7 @@ const platformNavigationConfig: NavigationTree[] = [
                         subMenu: [],
                     },
                     {
-                        key: 'dashboards.quickAccess.hotspot',
+                        key: 'nav_platform_mikrotik_management_hotspot',
                         path: `${PLATFORM_PREFIX_PATH}/quick-access/hotspot`,
                         title: 'Hotspot',
                         translateKey: 'nav.dashboard.dashboardQuickAccess.hotspot',
@@ -253,7 +253,7 @@ const platformNavigationConfig: NavigationTree[] = [
                         },
                         subMenu: [
                             {
-                                key: 'dashboards.quickAccess.pinGenerator',
+                                key: 'nav_platform_mikrotik_management_hotspot_pin_generator',
                                 path: `${PLATFORM_PREFIX_PATH}/quick-access/pin-generator`,
                                 title: 'Pin Generator',
                                 translateKey: 'nav.dashboard.dashboardQuickAccess.pinGenerator',
@@ -271,7 +271,7 @@ const platformNavigationConfig: NavigationTree[] = [
                         ],
                     },
                     {
-                        key: 'dashboards.quickAccess.firewall',
+                        key: 'nav_platform_mikrotik_management_firewall',
                         path: `${PLATFORM_PREFIX_PATH}/quick-access/firewall`,
                         title: 'Firewall',
                         translateKey: 'nav.dashboard.dashboardQuickAccess.firewall',
@@ -355,7 +355,7 @@ const platformNavigationConfig: NavigationTree[] = [
             //     ],
             // },
             {
-                key: 'platform.accessControl',
+                key: 'nav_platform_access_control',
                 path: '',
                 title: 'Access Control',
                 translateKey: 'nav.accessControl.accessControl',
@@ -370,7 +370,7 @@ const platformNavigationConfig: NavigationTree[] = [
                 },
                 subMenu: [
                     {
-                        key: 'platform.accessControl.groupPermissions',
+                        key: 'nav_platform_access_control_group_permissions',
                         path: `${PLATFORM_PREFIX_PATH}/access-control/group-permissions`,
                         title: 'Group Permissions',
                         translateKey: 'nav.accessControl.groupPermissions',
@@ -386,7 +386,7 @@ const platformNavigationConfig: NavigationTree[] = [
                         subMenu: [],
                     },
                     {
-                        key: 'platform.accessControl.manageOrganizations',
+                        key: 'nav_platform_access_control_manage_organizations',
                         path: `${PLATFORM_PREFIX_PATH}/access-control/manage-organizations`,
                         title: 'Manage Organizations',
                         translateKey: 'nav.accessControl.manageOrganizations',
@@ -402,7 +402,7 @@ const platformNavigationConfig: NavigationTree[] = [
                         subMenu: [],
                     },
                     {
-                        key: 'platform.accessControl.permissionManagement',
+                        key: 'nav_platform_access_control_permission_management',
                         path: `${PLATFORM_PREFIX_PATH}/access-control/permission-management`,
                         title: 'Permission Management',
                         translateKey: 'nav.accessControl.permissionManagement',
