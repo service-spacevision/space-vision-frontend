@@ -2,7 +2,7 @@
 
 import { useMemo } from 'react'
 import { NavigationTree } from '@/@types/navigation'
-import { useNavigationPermissions } from '@/hooks/api/usePermissions'
+import { usePermissions } from '@/hooks/usePermissions'
 import { filterNavigationByPermissions } from '@/utils/navigationPermissions'
 import navigationConfig from '@/configs/navigation.config'
 
@@ -10,30 +10,27 @@ interface UseFilteredNavigationReturn {
     filteredNavigation: NavigationTree[]
     loading: boolean
     error: string | null
-    refetch: () => Promise<void>
 }
 
 /**
  * Hook that provides filtered navigation based on user permissions
- * @param userId - Optional user ID to fetch permissions for
  * @returns Filtered navigation items based on user permissions
  */
-export function useFilteredNavigation(userId?: string): UseFilteredNavigationReturn {
-    const { navigationPermissions, loading, error, refetch } = useNavigationPermissions(userId)
+export function useFilteredNavigation(): UseFilteredNavigationReturn {
+    const { navigationPermissions, isPermissionsLoading } = usePermissions()
 
     const filteredNavigation = useMemo(() => {
-        if (loading || error) {
+        if (isPermissionsLoading) {
             return []
         }
 
         return filterNavigationByPermissions(navigationConfig, navigationPermissions)
-    }, [navigationPermissions, loading, error])
+    }, [navigationPermissions, isPermissionsLoading])
 
     return {
         filteredNavigation,
-        loading,
-        error,
-        refetch
+        loading: isPermissionsLoading,
+        error: null, // We handle errors in the usePermissions hook
     }
 }
 

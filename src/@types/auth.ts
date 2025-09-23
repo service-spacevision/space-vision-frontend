@@ -4,11 +4,11 @@ export type SignInCredential = {
 }
 
 export type BackendUser = {
-    id: string
+    id: number
     email: string
     fullName: string
     username: string
-    roleId: string
+    roleId: number
     isActive: boolean
     isEmailVerified: boolean
     mfaEnabled: boolean
@@ -19,10 +19,26 @@ export type BackendUser = {
     createdAt: string
     updatedAt: string
     role: {
-        id: string
+        id: number
         name: string
         displayName: string
-        permissions: string[]
+        description: string
+        isActive: boolean
+        isSystem: boolean
+        createdAt: string
+        updatedAt: string
+        createdBy: number | null
+        organizationName: string | null
+        permittedVesselGroups: number[]
+        organizationId: number | null
+    }
+    permissions: {
+        id: number
+        roleId: number
+        api_permissions: string[] | null
+        component_permissions: string[]
+        navigation_permissions: string[]
+        updatedAt: string
     }
 }
 
@@ -36,6 +52,12 @@ export type BackendSignInResponse = {
     }
 }
 
+export type BackendProfileResponse = {
+    success: boolean
+    message: string
+    data: BackendUser
+}
+
 export type SignInResponse = {
     token: string
     user: {
@@ -44,6 +66,11 @@ export type SignInResponse = {
         authority: string[]
         avatar: string | null
         email: string
+        permissions?: {
+            component_permissions: string[]
+            navigation_permissions: string[]
+            api_permissions: string[] | null
+        }
     }
 }
 
@@ -81,6 +108,11 @@ export type User = {
     userName?: string | null
     email?: string | null
     authority?: string[]
+    permissions?: {
+        component_permissions: string[]
+        navigation_permissions: string[]
+        api_permissions: string[] | null
+    }
 }
 
 export type Token = {

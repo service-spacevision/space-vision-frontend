@@ -549,7 +549,8 @@ const PermissionsMultiSelect = ({ selectedPermissions, onPermissionsChange }: Pe
                     size="sm"
                     onClick={handleDialogOpen}
                     icon={<HiOutlineShieldCheck />}
-                    className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 shadow-md hover:shadow-lg transition-all duration-200"
+                    className='bg-green-600 hover:bg-green-700 text-white px-4 py-2 shadow-md hover:shadow-lg transition-all duration-200'
+                    
                 >
                     Manage Access
                 </Button>
@@ -597,14 +598,14 @@ const PermissionsMultiSelect = ({ selectedPermissions, onPermissionsChange }: Pe
                         <p className="text-sm text-gray-500 dark:text-gray-400 mb-4">
                             This role currently has no access permissions. Click the button below to configure access rights.
                         </p>
-                        <Button
-                            size="sm"
-                            onClick={handleDialogOpen}
-                            className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2"
-                        >
-                            <HiOutlineShieldCheck className="w-4 h-4 mr-2" />
-                            Configure Permissions
-                        </Button>
+                            <Button
+                                size="sm"
+                                onClick={handleDialogOpen}
+                                icon={<HiOutlineShieldCheck />}
+                                className="bg-green-600 hover:bg-green-700 text-white px-4 py-2 shadow-md hover:shadow-lg transition-all duration-200"
+                            >
+                                Manage Access
+                            </Button>
                     </div>
                 </Card>
             )}

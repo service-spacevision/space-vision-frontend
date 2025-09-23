@@ -14,7 +14,7 @@ import PermissionsMultiSelect from './PermissionsMultiSelect'
 import VesselGroupsMultiSelect from './VesselGroupsMultiSelect'
 import type { CreateRoleRequest } from '../types'
 
-const CreateRoleForm = () => {
+const RoleForm = () => {
     const router = useRouter()
     const createRoleMutation = useCreateRole()
     
@@ -317,4 +317,4 @@ const CreateRoleForm = () => {
     )
 }
 
-export default CreateRoleForm
+export default RoleForm

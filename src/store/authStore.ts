@@ -7,6 +7,7 @@ interface AuthState {
     token: Token | null
     isAuthenticated: boolean
     isLoading: boolean
+    permissionsLoading: boolean
     
     // Actions
     setUser: (user: User | null) => void
@@ -14,6 +15,8 @@ interface AuthState {
     setAuth: (user: User, token: Token) => void
     clearAuth: () => void
     setLoading: (loading: boolean) => void
+    setPermissionsLoading: (loading: boolean) => void
+    updateUserPermissions: (permissions: User['permissions']) => void
 }
 
 // Helper function to manage auth cookies
@@ -36,6 +39,7 @@ export const useAuthStore = create<AuthState>()(
             token: null,
             isAuthenticated: false,
             isLoading: false,
+            permissionsLoading: false,
 
             setUser: (user) => set({ 
                 user,
@@ -66,12 +70,19 @@ export const useAuthStore = create<AuthState>()(
                 set({ 
                     user: null, 
                     token: null, 
-                    isAuthenticated: false 
+                    isAuthenticated: false,
+                    permissionsLoading: false 
                 })
                 removeAuthCookie()
             },
 
             setLoading: (isLoading) => set({ isLoading }),
+
+            setPermissionsLoading: (permissionsLoading) => set({ permissionsLoading }),
+
+            updateUserPermissions: (permissions) => set((state) => ({
+                user: state.user ? { ...state.user, permissions } : null
+            })),
         }),
         {
             name: 'auth-storage',

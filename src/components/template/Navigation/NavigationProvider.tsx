@@ -2,7 +2,7 @@
 
 import { useMemo } from 'react'
 import NavigationContext from './NavigationContext'
-import { useNavigationPermissions } from '@/hooks/api/usePermissions'
+import { usePermissions } from '@/hooks/usePermissions'
 import { filterNavigationByPermissions } from '@/utils/navigationPermissions'
 
 import type { NavigationTree } from '@/@types/navigation'
@@ -16,21 +16,21 @@ const NavigationProvider = ({
     navigationTree,
     children,
 }: NavigationProviderProps) => {
-    const { navigationPermissions, loading, error } = useNavigationPermissions()
+    const { navigationPermissions, isPermissionsLoading } = usePermissions()
 
     const filteredNavigationTree = useMemo(() => {
-        if (loading || error) {
-            return navigationTree // Return original navigation while loading or on error
+        if (isPermissionsLoading) {
+            return navigationTree // Return original navigation while loading
         }
 
         return filterNavigationByPermissions(navigationTree, navigationPermissions)
-    }, [navigationTree, navigationPermissions, loading, error])
+    }, [navigationTree, navigationPermissions, isPermissionsLoading])
 
     const contextValue = {
         navigationTree,
         filteredNavigationTree,
-        loading,
-        error
+        loading: isPermissionsLoading,
+        error: null // We handle errors in the usePermissions hook
     }
 
     return (

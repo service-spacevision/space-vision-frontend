@@ -40,7 +40,7 @@ export default function PermissionList({
         isLoading,
         error
     } = usePermissions({
-        
+        name: searchQuery || undefined, // Search by name
         currentPage,
         pageSize
     })

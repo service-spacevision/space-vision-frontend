@@ -90,7 +90,7 @@ class PermissionService {
     async updatePermission(data: UpdatePermissionRequest): Promise<{ success: boolean; data: Permission }> {
         const { id, ...updateData } = data
         const response = await ApiService.fetchDataWithAxios<{ success: boolean; data: Permission }>({
-            url: `/api/permissions?id=${id}`,
+            url: `/api/permissions/update?id=${id}`,
             method: 'PUT',
             data: updateData as unknown as Record<string, unknown>,
         })

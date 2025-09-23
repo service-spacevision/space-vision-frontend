@@ -6,11 +6,13 @@ import {
     apiGetVesselGroups, 
     apiGetAllVesselGroups,
     apiUpdateVesselGroup, 
-    apiDeleteVesselGroup 
+    apiDeleteVesselGroup,
+    apiGetGroupedVessels
 } from '../_services/groupService'
 import type { 
     CreateVesselGroupRequest,
-    GetVesselGroupsParams
+    GetVesselGroupsParams,
+    GetGroupedVesselsParams
 } from '../types'
 import { Notification, toast } from '@/components/ui'
 
@@ -22,6 +24,8 @@ export const vesselGroupKeys = {
     allGroups: () => [...vesselGroupKeys.all, 'all-groups'] as const,
     details: () => [...vesselGroupKeys.all, 'detail'] as const,
     detail: (id: number) => [...vesselGroupKeys.details(), id] as const,
+    groupedVessels: () => [...vesselGroupKeys.all, 'grouped-vessels'] as const,
+    groupedVesselsList: (params: GetGroupedVesselsParams) => [...vesselGroupKeys.groupedVessels(), params] as const,
 }
 
 // Get Vessel Groups Query
@@ -53,8 +57,9 @@ export const useCreateVesselGroup = () => {
     return useMutation({
         mutationFn: (data: CreateVesselGroupRequest) => apiCreateVesselGroup(data),
         onSuccess: () => {
-            // Invalidate and refetch vessel groups
+            // Invalidate and refetch vessel groups and grouped vessels
             queryClient.invalidateQueries({ queryKey: vesselGroupKeys.lists() })
+            queryClient.invalidateQueries({ queryKey: vesselGroupKeys.groupedVessels() })
             toast.push(
                 <Notification title="Success" type="success">
                     Vessel group created successfully.
@@ -80,8 +85,9 @@ export const useUpdateVesselGroup = () => {
         mutationFn: ({ id, data }: { id: number; data: Partial<CreateVesselGroupRequest> }) => 
             apiUpdateVesselGroup(id, data),
         onSuccess: (data, variables) => {
-            // Invalidate and refetch vessel groups
+            // Invalidate and refetch vessel groups and grouped vessels
             queryClient.invalidateQueries({ queryKey: vesselGroupKeys.lists() })
+            queryClient.invalidateQueries({ queryKey: vesselGroupKeys.groupedVessels() })
             // Invalidate specific group detail if we have it cached
             queryClient.invalidateQueries({ queryKey: vesselGroupKeys.detail(variables.id) })
             toast.push(
@@ -108,8 +114,9 @@ export const useDeleteVesselGroup = () => {
     return useMutation({
         mutationFn: (id: number) => apiDeleteVesselGroup(id),
         onSuccess: (data, variables) => {
-            // Invalidate and refetch vessel groups
+            // Invalidate and refetch vessel groups and grouped vessels
             queryClient.invalidateQueries({ queryKey: vesselGroupKeys.lists() })
+            queryClient.invalidateQueries({ queryKey: vesselGroupKeys.groupedVessels() })
             // Remove the specific group from cache
             queryClient.removeQueries({ queryKey: vesselGroupKeys.detail(variables) })
             toast.push(
@@ -126,5 +133,16 @@ export const useDeleteVesselGroup = () => {
                 </Notification>,
             )
         },
+    })
+}
+
+// Get Grouped Vessels Query
+export const useGroupedVessels = (params: GetGroupedVesselsParams = {}, enabled = true) => {
+    return useQuery({
+        queryKey: vesselGroupKeys.groupedVesselsList(params),
+        queryFn: () => apiGetGroupedVessels(params),
+        enabled,
+        staleTime: 1000 * 60 * 3, // 3 minutes (vessels might change more frequently)
+        gcTime: 1000 * 60 * 10, // 10 minutes
     })
 }

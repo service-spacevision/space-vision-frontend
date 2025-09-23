@@ -4,6 +4,7 @@ import { AxiosError } from 'axios'
 import type {
     SignInCredential,
     BackendSignInResponse,
+    BackendProfileResponse,
     SignInResponse,
     SignUpCredential,
     ForgotPassword,
@@ -25,11 +26,16 @@ export async function apiSignIn(data: SignInCredential): Promise<SignInResponse>
         return {
             token,
             user: {
-                userId: user.id,
+                userId: user.id.toString(),
                 userName: user.fullName,
                 authority: [user.role.name], // Convert role to authority array
                 avatar: user.profilePicture,
                 email: user.email,
+                permissions: {
+                    component_permissions: user.permissions.component_permissions,
+                    navigation_permissions: user.permissions.navigation_permissions,
+                    api_permissions: user.permissions.api_permissions,
+                }
             }
         }
     } catch (error) {
@@ -67,6 +73,23 @@ export async function apiForgotPassword<T = unknown>(data: ForgotPassword) {
 export async function apiResetPassword<T = unknown>(data: ResetPassword) {
     try {
         const response = await AxiosBase.post<T>('/api/auth/reset-password', data)
+        return response.data
+    } catch (error) {
+        if (error instanceof AxiosError && error.response?.data?.message) {
+            throw new Error(error.response.data.message)
+        }
+        throw new Error('Network error or server unavailable')
+    }
+}
+
+export async function apiGetProfile(): Promise<BackendProfileResponse> {
+    try {
+        const response = await AxiosBase.get<BackendProfileResponse>('/api/users/profile')
+        
+        if (!response.data.success || !response.data.data) {
+            throw new Error(response.data.message || 'Failed to fetch profile')
+        }
+
         return response.data
     } catch (error) {
         if (error instanceof AxiosError && error.response?.data?.message) {
