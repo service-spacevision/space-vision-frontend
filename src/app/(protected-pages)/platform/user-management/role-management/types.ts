@@ -42,8 +42,16 @@ export interface CreateRoleRequest {
     name: string
     displayName: string
     description: string
-    permissions: string[]
-    organizationId: string
+    permissions: number[]
+    organizationId?: string
+    permittedVesselGroups: number[]
+}
+
+export interface UpdateRoleRequest {
+    displayName: string
+    description: string
+    isActive: boolean
+    permissions: number[]
     permittedVesselGroups: number[]
 }
 

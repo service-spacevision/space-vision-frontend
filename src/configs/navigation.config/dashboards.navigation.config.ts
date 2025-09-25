@@ -4,7 +4,7 @@ import {
     NAV_ITEM_TYPE_ITEM,
     NAV_ITEM_TYPE_COLLAPSE,
 } from '@/constants/navigation.constant'
-import { ADMIN, USER } from '@/constants/roles.constant'
+// import { ADMIN, USER } from '@/constants/roles.constant'
 import type { NavigationTree } from '@/@types/navigation'
 
 const dashboardsNavigationConfig: NavigationTree[] = [
@@ -15,7 +15,7 @@ const dashboardsNavigationConfig: NavigationTree[] = [
         translateKey: 'nav.dashboard.dashboard',
         icon: 'dashboard',
         type: NAV_ITEM_TYPE_TITLE,
-        authority: [ADMIN, USER],
+        authority: [],
         meta: {
             horizontalMenu: {
                 layout: 'default',
@@ -59,7 +59,7 @@ const dashboardsNavigationConfig: NavigationTree[] = [
                 translateKey: 'nav.dashboard.analytic',
                 icon: 'dashboardAnalytic',
                 type: NAV_ITEM_TYPE_ITEM,
-                authority: [ADMIN, USER],
+                authority: [],
                 subMenu: [],
             },
             {
@@ -69,7 +69,7 @@ const dashboardsNavigationConfig: NavigationTree[] = [
                 translateKey: 'nav.dashboard.quickAccess',
                 icon: 'dashboardQuickAccess',
                 type: NAV_ITEM_TYPE_COLLAPSE,
-                authority: [ADMIN, USER],
+                authority: [],
                 meta: {
                     description: {
                         translateKey: 'nav.dashboard.quickAccessDesc',
@@ -84,7 +84,7 @@ const dashboardsNavigationConfig: NavigationTree[] = [
                         translateKey: 'nav.dashboard.dashboardQuickAccess.vesselStatus',
                         icon: 'vesselStatus',
                         type: NAV_ITEM_TYPE_ITEM,
-                        authority: [ADMIN, USER],
+                        authority: [],
                         meta: {
                             description: {
                                 translateKey: 'nav.dashboard.quickAccess.vesselStatusDesc',
@@ -180,7 +180,7 @@ const dashboardsNavigationConfig: NavigationTree[] = [
                         translateKey: 'nav.dashboard.dashboardQuickAccess.userOverview',
                         icon: 'userOverview',
                         type: NAV_ITEM_TYPE_ITEM,
-                        authority: [ADMIN, USER],
+                        authority: [],
                         meta: {
                             description: {
                                 translateKey: 'nav.dashboard.quickAccess.userOverviewDesc',

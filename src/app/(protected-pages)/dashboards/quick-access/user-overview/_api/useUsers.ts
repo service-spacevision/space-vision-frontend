@@ -9,20 +9,22 @@ import {
   apiChangePassword,
   type CreateUserRequest,
   type UpdateUserRequest,
-  type ChangePasswordRequest
+  type ChangePasswordRequest,
+  type GetUsersParams
 } from '../_services/usersService'
 
 // Query Keys
 export const userKeys = {
   all: ['admin-users'] as const,
   lists: () => [...userKeys.all, 'list'] as const,
+  list: (params: GetUsersParams) => [...userKeys.lists(), params] as const,
 }
 
-// Get Users Query
-export const useUsers = (enabled = true) => {
+// Get Users Query with pagination and filters
+export const useUsers = (params: GetUsersParams = {}, enabled = true) => {
   return useQuery({
-    queryKey: userKeys.lists(),
-    queryFn: () => apiGetUsers(),
+    queryKey: userKeys.list(params),
+    queryFn: () => apiGetUsers(params),
     enabled,
     staleTime: 1000 * 60 * 5, // 5 minutes
     gcTime: 1000 * 60 * 10, // 10 minutes
@@ -38,7 +40,7 @@ export const useCreateUser = () => {
     onSuccess: () => {
       // Invalidate and refetch users list
       queryClient.invalidateQueries({ 
-        queryKey: userKeys.lists() 
+        queryKey: userKeys.all 
       })
     },
     onError: (error) => {
@@ -52,12 +54,12 @@ export const useUpdateUser = () => {
   const queryClient = useQueryClient()
   
   return useMutation({
-    mutationFn: ({ userId, data }: { userId: number; data: Omit<UpdateUserRequest, 'id'> }) => 
+    mutationFn: ({ userId, data }: { userId: number; data: UpdateUserRequest }) => 
       apiUpdateUser(userId, data),
     onSuccess: () => {
       // Invalidate and refetch users list
       queryClient.invalidateQueries({ 
-        queryKey: userKeys.lists() 
+        queryKey: userKeys.all 
       })
     },
     onError: (error) => {
@@ -75,7 +77,7 @@ export const useDeleteUser = () => {
     onSuccess: () => {
       // Invalidate and refetch users list
       queryClient.invalidateQueries({ 
-        queryKey: userKeys.lists() 
+        queryKey: userKeys.all 
       })
     },
     onError: (error) => {

@@ -576,6 +576,7 @@ const PermissionsMultiSelect = ({ selectedPermissions, onPermissionsChange }: Pe
                         <Button
                             size="sm"
                             variant="plain"
+                            type='button'
                             onClick={handleDialogOpen}
                             className="text-blue-700 hover:text-blue-900 dark:text-blue-300 dark:hover:text-blue-100"
                         >

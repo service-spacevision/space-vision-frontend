@@ -9,8 +9,8 @@ import type { MikroTikVesselFormData, FormErrors, MikroTikVesselFormProps } from
 
 const defaultFormData: MikroTikVesselFormData = {
     vesselName: '',
-    routerPublicIp: '',
-    apiPort: '8728' // Default MikroTik API port
+    routerIp: '',
+    apiPort: 8728 // Default MikroTik API port
 }
 
 export function AddMikroTikVesselForm({ 
@@ -26,10 +26,10 @@ export function AddMikroTikVesselForm({
     const [errors, setErrors] = useState<FormErrors>({})
     const [submitted, setSubmitted] = useState(false)
 
-    const handleInputChange = (field: keyof MikroTikVesselFormData, value: string) => {
+    const handleInputChange = (field: keyof MikroTikVesselFormData, value: string | number) => {
         setFormData(prev => ({
             ...prev,
-            [field]: value
+            [field]: field === 'apiPort' ? Number(value) : value
         }))
         
         // Clear error when user starts typing
@@ -46,9 +46,8 @@ export function AddMikroTikVesselForm({
         return ipRegex.test(ip)
     }
 
-    const validatePort = (port: string): boolean => {
-        const portNumber = parseInt(port, 10)
-        return !isNaN(portNumber) && portNumber >= 1 && portNumber <= 65535
+    const validatePort = (port: number): boolean => {
+        return !isNaN(port) && port >= 1 && port <= 65535
     }
 
     const validateForm = (): boolean => {
@@ -61,17 +60,17 @@ export function AddMikroTikVesselForm({
             newErrors.vesselName = 'Vessel name must be at least 2 characters'
         }
 
-        // Router Public IP validation
-        if (!formData.routerPublicIp.trim()) {
-            newErrors.routerPublicIp = 'Router public IP is required'
-        } else if (!validateIpAddress(formData.routerPublicIp.trim())) {
-            newErrors.routerPublicIp = 'Please enter a valid IP address'
+        // Router IP validation
+        if (!formData.routerIp.trim()) {
+            newErrors.routerIp = 'Router IP is required'
+        } else if (!validateIpAddress(formData.routerIp.trim())) {
+            newErrors.routerIp = 'Please enter a valid IP address'
         }
 
         // API Port validation
-        if (!formData.apiPort.trim()) {
+        if (!formData.apiPort || formData.apiPort === 0) {
             newErrors.apiPort = 'API port is required'
-        } else if (!validatePort(formData.apiPort.trim())) {
+        } else if (!validatePort(formData.apiPort)) {
             newErrors.apiPort = 'Port must be between 1 and 65535'
         }
 
@@ -177,22 +176,22 @@ export function AddMikroTikVesselForm({
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                             <div>
                                 <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                                    Router Public IP *
+                                    Router IP *
                                 </label>
                                 <Input
                                     type="text"
                                     placeholder="192.168.1.1"
-                                    value={formData.routerPublicIp}
-                                    onChange={(e) => handleInputChange('routerPublicIp', e.target.value)}
-                                    invalid={!!errors.routerPublicIp}
+                                    value={formData.routerIp}
+                                    onChange={(e) => handleInputChange('routerIp', e.target.value)}
+                                    invalid={!!errors.routerIp}
                                     disabled={loading}
                                     className="w-full"
                                 />
-                                {errors.routerPublicIp && (
-                                    <p className="text-red-500 text-xs mt-1">{errors.routerPublicIp}</p>
+                                {errors.routerIp && (
+                                    <p className="text-red-500 text-xs mt-1">{errors.routerIp}</p>
                                 )}
                                 <p className="text-xs text-gray-500 mt-1">
-                                    The public IP address of the MikroTik router
+                                    The IP address of the MikroTik router
                                 </p>
                             </div>
 
@@ -203,7 +202,7 @@ export function AddMikroTikVesselForm({
                                 <Input
                                     type="number"
                                     placeholder="8728"
-                                    value={formData.apiPort}
+                                    value={formData.apiPort.toString()}
                                     onChange={(e) => handleInputChange('apiPort', e.target.value)}
                                     invalid={!!errors.apiPort}
                                     disabled={loading}

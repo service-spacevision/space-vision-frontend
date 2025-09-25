@@ -8,7 +8,6 @@ import useCurrentSession from '@/utils/hooks/useCurrentSession'
 import {
     PiUserDuotone,
     PiGearDuotone,
-    PiPulseDuotone,
     PiSignOutDuotone,
 } from 'react-icons/pi'
 
@@ -31,11 +30,11 @@ const dropdownItemList: DropdownList[] = [
         path: '/concepts/account/settings',
         icon: <PiGearDuotone />,
     },
-    {
-        label: 'Activity Log',
-        path: '/concepts/account/activity-log',
-        icon: <PiPulseDuotone />,
-    },
+    // {
+    //     label: 'Activity Log',
+    //     path: '/concepts/account/activity-log',
+    //     icon: <PiPulseDuotone />,
+    // },
 ]
 
 const _UserDropdown = () => {

@@ -4,6 +4,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useRouter } from 'next/navigation'
 import { apiSignIn, apiSignUp, apiForgotPassword, apiResetPassword } from '@/services/AuthService'
 import { useAuthStore } from '@/store/authStore'
+import { usePreLoginCleanup } from '@/hooks/usePreLoginCleanup'
 import type { SignInCredential, SignUpCredential, ForgotPassword, ResetPassword } from '@/@types/auth'
 
 interface SignInParams {
@@ -16,11 +17,15 @@ export const useSignIn = () => {
     const router = useRouter()
     const queryClient = useQueryClient()
     const { setAuth, setLoading } = useAuthStore()
+    const { clearBeforeLogin } = usePreLoginCleanup()
 
     return useMutation({
         mutationFn: async ({ credentials }: SignInParams) => {
             setLoading(true)
             try {
+                // Clear all persisted stores before login for clean state
+                clearBeforeLogin()
+                
                 const response = await apiSignIn(credentials)
                 return response
             } finally {
@@ -48,7 +53,7 @@ export const useSignIn = () => {
 export const useSignOut = () => {
     const router = useRouter()
     const queryClient = useQueryClient()
-    const { clearAuth } = useAuthStore()
+    const { clearAllStores } = useAuthStore()
 
     return useMutation({
         mutationFn: async () => {
@@ -56,7 +61,8 @@ export const useSignOut = () => {
             // await apiSignOut()
         },
         onSuccess: () => {
-            clearAuth()
+            // Clear all stores and cookies on logout
+            clearAllStores()
             queryClient.clear()
             router.push('/sign-in')
         },

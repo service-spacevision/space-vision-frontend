@@ -61,7 +61,9 @@
             "addmikrotikVessel" : "Add Mikrotik Vessel",
             "mikrotikManagementDesc" : "Mikrotik management",
             "mikrotikStatusDesc" : "Monitor Mikrotik status",
-            "addmikrotikVesselDesc" : "Add a new Mikrotik vessel"
+            "addmikrotikVesselDesc" : "Add a new Mikrotik vessel",
+            "mikrotikVessels" : "Mikrotik Vessels",
+            "mikrotikVesselsDesc" : "List of all Mikrotik vessels"
         },
         "emailManagement" : {
             "emailManagement" : "Email Management",

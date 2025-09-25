@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useMemo } from 'react'
+import { useState, useMemo, useEffect, useRef } from 'react'
 import { Card } from '@/components/ui/Card'
 import { Select } from '@/components/ui/Select'
 import { Button } from '@/components/ui/Button'
@@ -13,12 +13,14 @@ import { HiOutlineEye, HiOutlineWifi, HiOutlineUsers, HiOutlineSearch } from 're
 import { motion, AnimatePresence } from 'framer-motion'
 import type { MikroTikStatusState, MikroTikUsageData } from '../types'
 import type { ColumnDef } from '@/components/shared/DataTable'
-import { useAllVessels } from '@/app/(protected-pages)/platform/vessel-management/vessel-overview/_api/useVessels'
+
 import { 
-    generateMockUsageData, 
     formatUptime,
-    getUsageBadgeColor
+    getUsageBadgeColor,
+    convertModeToApi,
+    formatPercentage
 } from '../utils'
+import { useMikrotikStatus, useMikrotikVessels } from '../_api/useMikrotik'
 
 export default function MikroTikStatusContainer() {
     const [state, setState] = useState<MikroTikStatusState>({
@@ -31,12 +33,56 @@ export default function MikroTikStatusContainer() {
     })
 
     const [searchInput, setSearchInput] = useState('')
-    const [filteredData, setFilteredData] = useState<MikroTikUsageData[]>([])
+    const [debouncedSearch, setDebouncedSearch] = useState('')
+    const [currentPage, setCurrentPage] = useState(1)
+    const [pageSize] = useState(10)
+    const searchInputRef = useRef<HTMLInputElement>(null)
+    const [wasFocused, setWasFocused] = useState(false)
 
     const {
         data: vesselsData,
         isLoading: loadingVessels
-    } = useAllVessels()
+    } = useMikrotikVessels({ all: true })
+
+    // Debounce search input
+    useEffect(() => {
+        const timer = setTimeout(() => {
+            setDebouncedSearch(searchInput)
+        }, 500) // 500ms delay
+
+        return () => clearTimeout(timer)
+    }, [searchInput])
+
+    // Reset pagination when search changes
+    useEffect(() => {
+        if (debouncedSearch !== searchInput) {
+            setCurrentPage(1)
+        }
+    }, [debouncedSearch, searchInput])
+
+    // Preserve focus after re-renders
+    useEffect(() => {
+        if (wasFocused && searchInputRef.current && document.activeElement !== searchInputRef.current) {
+            searchInputRef.current.focus()
+        }
+    })
+
+    // MikroTik status query
+    const {
+        data: mikrotikData,
+        isLoading: loadingMikrotik,
+        error: mikrotikError,
+        refetch: refetchMikrotik
+    } = useMikrotikStatus(
+        {
+            vesselId: state.selectedVessel ? parseInt(state.selectedVessel) : undefined,
+            mode: convertModeToApi(state.mode),
+            currentPage,
+            pageSize,
+            username: debouncedSearch || undefined
+        },
+        state.showStatus // Only enabled when showStatus is true
+    )
 
     // Memoized vessel options
     const vesselOptions = useMemo(() => {
@@ -46,7 +92,7 @@ export default function MikroTikStatusContainer() {
 
         return vesselsData.data.map(vessel => ({
             value: vessel.id.toString(),
-            label: `${vessel.name}`
+            label: vessel.vesselName || `Vessel ${vessel.id}`
         }))
     }, [vesselsData])
 
@@ -67,38 +113,49 @@ export default function MikroTikStatusContainer() {
 
     const handleSearchChange = (value: string) => {
         setSearchInput(value)
-        if (state.usageData.length > 0) {
-            const filtered = state.usageData.filter(user =>
-                user.username.toLowerCase().includes(value.toLowerCase())
-            )
-            setFilteredData(filtered)
-        }
     }
 
-    const handleViewStatus = async () => {
-        if (!state.selectedVessel) return
+    // Handle focus events
+    const handleSearchFocus = () => {
+        setWasFocused(true)
+    }
 
-        setState(prev => ({ ...prev, loading: true, error: null }))
-        
-        try {
-            // Simulate API call
-            await new Promise(resolve => setTimeout(resolve, 1500))
-            
-            const data = generateMockUsageData()
+    const handleSearchBlur = () => {
+        setWasFocused(false)
+    }
+
+    // Update state when mikrotik data changes
+    useEffect(() => {
+        if (mikrotikData?.success && mikrotikData.data) {
             setState(prev => ({
                 ...prev,
                 loading: false,
                 showStatus: true,
-                usageData: data
+                usageData: mikrotikData.data,
+                error: null
             }))
-            setFilteredData(data)
-        } catch {
+        } else if (mikrotikError) {
             setState(prev => ({
                 ...prev,
                 loading: false,
-                error: 'Failed to fetch usage data. Please try again.'
+                error: 'Failed to fetch usage data. Please try again.',
+                showStatus: false
             }))
         }
+    }, [mikrotikData, mikrotikError])
+
+    // Update loading state
+    useEffect(() => {
+        setState(prev => ({
+            ...prev,
+            loading: loadingMikrotik
+        }))
+    }, [loadingMikrotik])
+
+    const handleViewStatus = () => {
+        if (!state.selectedVessel) return
+        setState(prev => ({ ...prev, showStatus: true }))
+        refetchMikrotik()
     }
 
     // Define columns for DataTable
@@ -121,7 +178,7 @@ export default function MikroTikStatusContainer() {
                                 {user.username}
                             </div>
                             <div className="text-xs text-gray-500 dark:text-gray-400">
-                                Session active
+                                {user.ip} • {user.mac}
                             </div>
                         </div>
                     </div>
@@ -140,24 +197,24 @@ export default function MikroTikStatusContainer() {
         },
         {
             header: 'Upload (MB)',
-            accessorKey: 'upload',
+            accessorKey: 'txMb',
             enableSorting: true,
             cell: ({ row }) => (
                 <div className="text-center">
                     <span className="text-sm font-medium text-gray-900 dark:text-gray-100">
-                        {row.original.upload.toLocaleString()}
+                        {row.original.txMb.toLocaleString()}
                     </span>
                 </div>
             )
         },
         {
             header: 'Download (MB)',
-            accessorKey: 'download',
+            accessorKey: 'rxMb',
             enableSorting: true,
             cell: ({ row }) => (
                 <div className="text-center">
                     <span className="text-sm font-medium text-gray-900 dark:text-gray-100">
-                        {row.original.download.toLocaleString()}
+                        {row.original.rxMb.toLocaleString()}
                     </span>
                 </div>
             )
@@ -169,19 +226,19 @@ export default function MikroTikStatusContainer() {
             cell: ({ row }) => (
                 <div className="text-center">
                     <span className="text-sm font-semibold text-gray-900 dark:text-gray-100">
-                        {row.original.totalUsed.toLocaleString()}
+                        {(row.original.rxMb + row.original.txMb).toLocaleString()}
                     </span>
                 </div>
             )
         },
         {
             header: 'Total Allowed (MB)',
-            accessorKey: 'totalAllowed',
+            accessorKey: 'totalAllowedMb',
             enableSorting: true,
             cell: ({ row }) => (
                 <div className="text-center">
                     <span className="text-sm text-gray-600 dark:text-gray-400">
-                        {row.original.totalAllowed.toLocaleString()}
+                        {row.original.totalAllowedMb.toLocaleString()}
                     </span>
                 </div>
             )
@@ -193,7 +250,7 @@ export default function MikroTikStatusContainer() {
             cell: ({ row }) => (
                 <div className="text-center">
                     <Badge className={getUsageBadgeColor(row.original.percentageUsed)}>
-                        {row.original.percentageUsed.toFixed(1)}%
+                        {formatPercentage(row.original.percentageUsed)}%
                     </Badge>
                 </div>
             )
@@ -461,7 +518,7 @@ export default function MikroTikStatusContainer() {
                                         </div>
                                         <div>
                                             <h2 className="text-lg font-semibold text-gray-900 dark:text-gray-100 mb-1">
-                                                Current Session Usage ({filteredData.length})
+                                                Current Session Usage ({mikrotikData?.data?.length || 0})
                                             </h2>
                                             <p className="text-sm text-gray-600 dark:text-gray-400">
                                                 {selectedVesselLabel} • {state.mode}
@@ -471,10 +528,13 @@ export default function MikroTikStatusContainer() {
                                     <div className="flex items-center gap-4">
                                         <div className="relative">
                                             <Input
+                                                ref={searchInputRef}
                                                 type="text"
                                                 placeholder="Search users..."
                                                 value={searchInput}
                                                 onChange={(e) => handleSearchChange(e.target.value)}
+                                                onFocus={handleSearchFocus}
+                                                onBlur={handleSearchBlur}
                                                 className="pl-10 w-64"
                                                 disabled={state.loading}
                                             />
@@ -486,13 +546,20 @@ export default function MikroTikStatusContainer() {
                                 {/* DataTable */}
                                 <DataTable
                                     columns={columns}
-                                    data={filteredData}
+                                    data={mikrotikData?.data || []}
                                     loading={state.loading}
-                                    noData={filteredData.length === 0 && !state.loading}
-                                    pagingData={{
-                                        total: filteredData.length,
-                                        pageIndex: 1,
-                                        pageSize: 10,
+                                    noData={(mikrotikData?.data?.length || 0) === 0 && !state.loading}
+                                    pagingData={mikrotikData?.pagination ? {
+                                        total: mikrotikData.pagination.total,
+                                        pageIndex: mikrotikData.pagination.currentPage,
+                                        pageSize: mikrotikData.pagination.pageSize,
+                                    } : {
+                                        total: mikrotikData?.data?.length || 0,
+                                        pageIndex: currentPage,
+                                        pageSize: pageSize,
+                                    }}
+                                    onPaginationChange={(pageIndex) => {
+                                        setCurrentPage(pageIndex)
                                     }}
                                     customNoDataIcon={
                                         <div className="text-center py-12">
@@ -513,7 +580,8 @@ export default function MikroTikStatusContainer() {
                                 {/* Footer */}
                                 <div className="flex items-center justify-between pt-4 border-t border-gray-200 dark:border-gray-700 text-sm text-gray-600 dark:text-gray-400">
                                     <span>
-                                        Showing {filteredData.length} active sessions
+                                        Showing {mikrotikData?.data?.length || 0} active sessions
+                                        {searchInput && ` matching "${searchInput}"`}
                                     </span>
                                     <span>
                                         Last updated: {new Date().toLocaleTimeString()}

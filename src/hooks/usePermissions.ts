@@ -24,16 +24,28 @@ export function usePermissions(): UsePermissionsReturn {
     // Fetch user permissions after login
     useEffect(() => {
         const fetchPermissions = async () => {
-            if (isAuthenticated && user && !user.permissions && !permissionsLoading) {
+            // Check if we need to fetch permissions
+            // We need permissions if:
+            // 1. User is authenticated
+            // 2. User exists
+            // 3. User doesn't have permissions OR has empty navigation permissions
+            // 4. Not currently loading permissions
+            const hasEmptyPermissions = !user?.permissions || 
+                                      !user?.permissions?.navigation_permissions || 
+                                      user?.permissions?.navigation_permissions?.length === 0
+            
+            const needsPermissions = isAuthenticated && user && hasEmptyPermissions && !permissionsLoading
+            
+            if (needsPermissions) {
                 setPermissionsLoading(true)
                 try {
                     const profileResponse = await apiGetProfile()
                     const { permissions } = profileResponse.data
                     
                     updateUserPermissions({
-                        component_permissions: permissions.component_permissions,
-                        navigation_permissions: permissions.navigation_permissions,
-                        api_permissions: permissions.api_permissions,
+                        component_permissions: permissions.component_permissions || [],
+                        navigation_permissions: permissions.navigation_permissions || [],
+                        api_permissions: permissions.api_permissions || null,
                     })
                 } catch (error) {
                     console.error('Failed to fetch user permissions:', error)

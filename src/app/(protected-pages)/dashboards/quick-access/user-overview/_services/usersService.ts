@@ -6,7 +6,7 @@ export interface CreateUserRequest {
   fullName: string
   username: string
   roleId: number
-  organizationId: number
+  organizationId?: number
 }
 
 export interface CreateUserResponse {
@@ -17,7 +17,7 @@ export interface CreateUserResponse {
     fullName: string
     username: string
     roleId: number
-    organizationId: number
+    organizationId: number | null
     isActive: boolean
     createdAt: string
     updatedAt: string
@@ -34,32 +34,61 @@ export const apiCreateUser = async (userData: CreateUserRequest): Promise<Create
   return response
 }
 
-// Get all users - assuming there's an endpoint for this
+// Get all users with pagination
 export interface User {
   id: number
   email: string
+  password: string
   fullName: string
   username: string
   roleId: number
-  organizationId: number
   isActive: boolean
+  isEmailVerified: boolean
+  emailVerificationToken: string | null
+  passwordResetToken: string | null
+  passwordResetExpires: string | null
+  mfaEnabled: boolean
+  mfaSecret: string | null
+  lastLoginAt: string | null
+  profilePicture: string | null
+  bio: string | null
+  preferences: Record<string, unknown> | null
+  organizationId: number | null
+  createdBy: number | null
+  updatedBy: number | null
   createdAt: string
   updatedAt: string
 }
 
 export interface GetUsersResponse {
   success: boolean
+  message: string
   data: User[]
-  pagination?: {
+  pagination: {
     total: number
     page: number
     pageSize: number
   }
 }
 
-export const apiGetUsers = async (): Promise<GetUsersResponse> => {
+export interface GetUsersParams {
+  page?: number
+  pageSize?: number
+  search?: string
+}
+
+export const apiGetUsers = async (params: GetUsersParams = {}): Promise<GetUsersResponse> => {
+  const searchParams = new URLSearchParams()
+  
+  if (params.page) searchParams.append('page', params.page.toString())
+  if (params.pageSize) searchParams.append('pageSize', params.pageSize.toString())
+  if (params.search) searchParams.append('search', params.search)
+
+  const queryString = searchParams.toString()
+  const url = `/api/users/all${queryString ? `?${queryString}` : ''}`
+
   const response = await ApiService.fetchDataWithAxios<GetUsersResponse>({
-    url: '/api/users',
+    url,
     method: 'GET',
   })
   return response
@@ -67,17 +96,26 @@ export const apiGetUsers = async (): Promise<GetUsersResponse> => {
 
 // Update user - for role changes, status changes, etc.
 export interface UpdateUserRequest {
-  id: number
-  roleId?: number
-  isActive?: boolean
   fullName?: string
   username?: string
+  profilePicture?: string
+  bio?: string
+  preferences?: Record<string, unknown>
+  isActive?: boolean
+  roleId?: number
+  password?: string
 }
 
-export const apiUpdateUser = async (userId: number, userData: Omit<UpdateUserRequest, 'id'>): Promise<CreateUserResponse> => {
-  const response = await ApiService.fetchDataWithAxios<CreateUserResponse, Omit<UpdateUserRequest, 'id'>>({
-    url: `/api/users/${userId}`,
-    method: 'PUT',
+export interface UpdateUserResponse {
+  success: boolean
+  message?: string
+  data?: Partial<User>
+}
+
+export const apiUpdateUser = async (userId: number, userData: UpdateUserRequest): Promise<UpdateUserResponse> => {
+  const response = await ApiService.fetchDataWithAxios<UpdateUserResponse, UpdateUserRequest>({
+    url: `/api/users/update-by-id?id=${userId}`,
+    method: 'PATCH',
     data: userData,
   })
   return response
@@ -86,7 +124,7 @@ export const apiUpdateUser = async (userId: number, userData: Omit<UpdateUserReq
 // Delete user
 export const apiDeleteUser = async (userId: number): Promise<{ success: boolean; message?: string }> => {
   const response = await ApiService.fetchDataWithAxios<{ success: boolean; message?: string }>({
-    url: `/api/users/${userId}`,
+    url: `/api/users?id=${userId}`,
     method: 'DELETE',
   })
   return response
@@ -99,10 +137,10 @@ export interface ChangePasswordRequest {
 }
 
 export const apiChangePassword = async (data: ChangePasswordRequest): Promise<{ success: boolean; message?: string }> => {
-  const response = await ApiService.fetchDataWithAxios<{ success: boolean; message?: string }, { newPassword: string }>({
-    url: `/api/users/${data.userId}/change-password`,
-    method: 'PUT',
-    data: { newPassword: data.newPassword },
+  const response = await ApiService.fetchDataWithAxios<{ success: boolean; message?: string }, { password: string }>({
+    url: `/api/users/update-by-id?id=${data.userId}`,
+    method: 'PATCH',
+    data: { password: data.newPassword },
   })
   return response
 }

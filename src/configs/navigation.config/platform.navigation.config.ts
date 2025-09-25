@@ -4,7 +4,7 @@ import {
     NAV_ITEM_TYPE_COLLAPSE,
     NAV_ITEM_TYPE_ITEM,
 } from '@/constants/navigation.constant'
-import { ADMIN, USER } from '@/constants/roles.constant'
+// import { ADMIN, USER } from '@/constants/roles.constant'
 import type { NavigationTree } from '@/@types/navigation'
 
 const platformNavigationConfig: NavigationTree[] = [
@@ -15,7 +15,7 @@ const platformNavigationConfig: NavigationTree[] = [
         translateKey: 'nav.platformManagement',
         icon: 'platformManagement',
         type: NAV_ITEM_TYPE_TITLE,
-        authority: [ADMIN, USER],
+        authority: [],
         meta: {
             horizontalMenu: {
                 layout: 'columns',
@@ -30,7 +30,7 @@ const platformNavigationConfig: NavigationTree[] = [
                 translateKey: 'nav.userManagement.userManagement',
                 icon: 'userManagement',
                 type: NAV_ITEM_TYPE_COLLAPSE,
-                authority: [ADMIN, USER],
+                authority: [],
                 meta: {
                     description: {
                         translateKey: 'nav.userManagement.userManagement_desc',
@@ -45,7 +45,7 @@ const platformNavigationConfig: NavigationTree[] = [
                         translateKey: 'nav.userManagement.userOverview',
                         icon: 'userOverview',
                         type: NAV_ITEM_TYPE_ITEM,
-                        authority: [ADMIN, USER],
+                        authority: [],
                         meta: {
                             description: {
                                 translateKey: 'nav.userManagement.userOverview_desc',
@@ -61,7 +61,7 @@ const platformNavigationConfig: NavigationTree[] = [
                         translateKey: 'nav.userManagement.roleManagement',
                         icon: 'role_management',
                         type: NAV_ITEM_TYPE_ITEM,
-                        authority: [ADMIN, USER],
+                        authority: [],
                         meta: {
                             description: {
                                 translateKey: 'nav.userManagement.roleManagement_desc',
@@ -79,7 +79,7 @@ const platformNavigationConfig: NavigationTree[] = [
                 translateKey: 'nav.crewManagement.crewManagement',
                 icon: 'crewManagement',
                 type: NAV_ITEM_TYPE_COLLAPSE,
-                authority: [ADMIN, USER],
+                authority: [],
                 meta: {
                     description: {
                         translateKey: 'nav.crewManagement.crewManagementDesc',
@@ -94,7 +94,7 @@ const platformNavigationConfig: NavigationTree[] = [
                         translateKey: 'nav.crewManagement.crewLogin',
                         icon: 'crewLogin',
                         type: NAV_ITEM_TYPE_ITEM,
-                        authority: [ADMIN, USER],
+                        authority: [],
                         meta: {
                             description: {
                                 translateKey: 'nav.crewManagement.crewLoginDesc',
@@ -113,7 +113,7 @@ const platformNavigationConfig: NavigationTree[] = [
                 translateKey: 'nav.vesselManagement.vesselManagement',
                 icon: 'vesselManagement',
                 type: NAV_ITEM_TYPE_COLLAPSE,
-                authority: [ADMIN, USER],
+                authority: [],
                 meta: {
                     description: {
                         translateKey: 'nav.vesselManagement.vesselManagementDesc',
@@ -128,7 +128,7 @@ const platformNavigationConfig: NavigationTree[] = [
                         translateKey: 'nav.vesselManagement.vesselOverview',
                         icon: 'vesselOverview',
                         type: NAV_ITEM_TYPE_ITEM,
-                        authority: [ADMIN, USER],
+                        authority: [],
                         meta: {
                             description: {
                                 translateKey:
@@ -145,7 +145,7 @@ const platformNavigationConfig: NavigationTree[] = [
                         translateKey: 'nav.vesselManagement.groupOverview',
                         icon: 'groupOverview',
                         type: NAV_ITEM_TYPE_ITEM,
-                        authority: [ADMIN, USER],
+                        authority: [],
                         meta: {
                             description: {
                                 translateKey:
@@ -181,7 +181,7 @@ const platformNavigationConfig: NavigationTree[] = [
                 translateKey: 'nav.telephony.telephony',
                 icon: 'telephony',
                 type: NAV_ITEM_TYPE_COLLAPSE,
-                authority: [ADMIN, USER],
+                authority: [],
                 meta: {
                     description: {
                         translateKey: 'nav.telephony.telephony',
@@ -197,7 +197,7 @@ const platformNavigationConfig: NavigationTree[] = [
                 translateKey: 'nav.mikrotikManagement.mikrotikManagement',
                 icon: 'mikrotikManagement',
                 type: NAV_ITEM_TYPE_COLLAPSE,
-                authority: [ADMIN, USER],
+                authority: [],
                 meta: {
                     description: {
                         translateKey: 'nav.mikrotikManagement.mikrotikManagementDesc',
@@ -212,7 +212,7 @@ const platformNavigationConfig: NavigationTree[] = [
                         translateKey: 'nav.mikrotikManagement.mikrotikStatus',
                         icon: 'mikrotikStatus',
                         type: NAV_ITEM_TYPE_ITEM,
-                        authority: [ADMIN, USER],
+                        authority: [],
                         meta: {
                             description: {
                                 translateKey: 'nav.mikrotikManagement.mikrotikStatusDesc',
@@ -228,11 +228,27 @@ const platformNavigationConfig: NavigationTree[] = [
                         translateKey: 'nav.mikrotikManagement.addmikrotikVessel',
                         icon: 'addMikrotikVessel',
                         type: NAV_ITEM_TYPE_ITEM,
-                        authority: [ADMIN, USER],
+                        authority: [],
                         meta: {
                             description: {
                                 translateKey: 'nav.mikrotikManagement.addmikrotikVesselDesc',
                                 label: 'Add a new Mikrotik vessel',
+                            },
+                        },
+                        subMenu: [],
+                    },
+                    {
+                        key: 'nav_platform_mikrotik_management_mikrotik_vessels',
+                        path: `${PLATFORM_PREFIX_PATH}/mikrotik-management/mikrotik-vessels`,
+                        title: 'Mikrotik Vessels',
+                        translateKey: 'nav.mikrotikManagement.mikrotikVessels',
+                        icon: 'mikrotikVessels',
+                        type: NAV_ITEM_TYPE_ITEM,
+                        authority: [],
+                        meta: {
+                            description: {
+                                translateKey: 'nav.mikrotikManagement.mikrotikVesselsDesc',
+                                label: 'Manage Mikrotik vessels',
                             },
                         },
                         subMenu: [],
@@ -244,7 +260,7 @@ const platformNavigationConfig: NavigationTree[] = [
                         translateKey: 'nav.dashboard.dashboardQuickAccess.hotspot',
                         icon: 'hotspot',
                         type: NAV_ITEM_TYPE_COLLAPSE,
-                        authority: [ADMIN, USER],
+                        authority: [],
                         meta: {
                             description: {
                                 translateKey: 'nav.dashboard.quickAccess.hotspotDesc',
@@ -254,12 +270,12 @@ const platformNavigationConfig: NavigationTree[] = [
                         subMenu: [
                             {
                                 key: 'nav_platform_mikrotik_management_hotspot_pin_generator',
-                                path: `${PLATFORM_PREFIX_PATH}/quick-access/pin-generator`,
+                                path: `${DASHBOARDS_PREFIX_PATH}/quick-access/pin-generator`,
                                 title: 'Pin Generator',
                                 translateKey: 'nav.dashboard.dashboardQuickAccess.pinGenerator',
                                 icon: 'pinGenerator',
                                 type: NAV_ITEM_TYPE_ITEM,
-                                authority: [ADMIN, USER],
+                                authority: [],
                                 meta: {
                                     description: {
                                         translateKey: 'nav.dashboard.quickAccess.pinGeneratorDesc',
@@ -277,7 +293,7 @@ const platformNavigationConfig: NavigationTree[] = [
                         translateKey: 'nav.dashboard.dashboardQuickAccess.firewall',
                         icon: 'firewall',
                         type: NAV_ITEM_TYPE_ITEM,
-                        authority: [ADMIN, USER],
+                        authority: [],
                         meta: {
                             description: {
                                 translateKey: 'nav.dashboard.quickAccess.firewallDesc',
@@ -361,7 +377,7 @@ const platformNavigationConfig: NavigationTree[] = [
                 translateKey: 'nav.accessControl.accessControl',
                 icon: 'accessControl',
                 type: NAV_ITEM_TYPE_COLLAPSE,
-                authority: [ADMIN, USER],
+                authority: [],
                 meta: {
                     description: {
                         translateKey: 'nav.accessControl.accessControlDesc',
@@ -376,7 +392,7 @@ const platformNavigationConfig: NavigationTree[] = [
                         translateKey: 'nav.accessControl.groupPermissions',
                         icon: 'groupPermissions',
                         type: NAV_ITEM_TYPE_ITEM,
-                        authority: [ADMIN, USER],
+                        authority: [],
                         meta: {
                             description: {
                                 translateKey: 'nav.accessControl.groupPermissionsDesc',
@@ -392,7 +408,7 @@ const platformNavigationConfig: NavigationTree[] = [
                         translateKey: 'nav.accessControl.manageOrganizations',
                         icon: 'manageOrganizations',
                         type: NAV_ITEM_TYPE_ITEM,
-                        authority: [ADMIN, USER],
+                        authority: [],
                         meta: {
                             description: {
                                 translateKey: 'nav.accessControl.manageOrganizationsDesc',
@@ -408,7 +424,7 @@ const platformNavigationConfig: NavigationTree[] = [
                         translateKey: 'nav.accessControl.permissionManagement',
                         icon: 'permissionManagement',
                         type: NAV_ITEM_TYPE_ITEM,
-                        authority: [ADMIN, USER],
+                        authority: [],
                         meta: {
                             description: {
                                 translateKey: 'nav.accessControl.permissionManagementDesc',

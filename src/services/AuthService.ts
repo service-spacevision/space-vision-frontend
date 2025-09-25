@@ -27,15 +27,15 @@ export async function apiSignIn(data: SignInCredential): Promise<SignInResponse>
             token,
             user: {
                 userId: user.id.toString(),
-                userName: user.fullName,
+                userName: user.username, // Use username instead of fullName
                 authority: [user.role.name], // Convert role to authority array
                 avatar: user.profilePicture,
                 email: user.email,
-                permissions: {
-                    component_permissions: user.permissions.component_permissions,
-                    navigation_permissions: user.permissions.navigation_permissions,
-                    api_permissions: user.permissions.api_permissions,
-                }
+                permissions: user.permissions ? {
+                    component_permissions: user.permissions.component_permissions || [],
+                    navigation_permissions: user.permissions.navigation_permissions || [],
+                    api_permissions: user.permissions.api_permissions || null,
+                } : undefined // Don't include permissions if not available, will be fetched by usePermissions hook
             }
         }
     } catch (error) {

@@ -1,6 +1,7 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 import type { User, Token } from '@/@types/auth'
+import { clearAllPersistedStores } from '@/utils/storeCleaner'
 
 interface AuthState {
     user: User | null
@@ -14,6 +15,7 @@ interface AuthState {
     setToken: (token: Token | null) => void
     setAuth: (user: User, token: Token) => void
     clearAuth: () => void
+    clearAllStores: () => void
     setLoading: (loading: boolean) => void
     setPermissionsLoading: (loading: boolean) => void
     updateUserPermissions: (permissions: User['permissions']) => void
@@ -73,6 +75,13 @@ export const useAuthStore = create<AuthState>()(
                     isAuthenticated: false,
                     permissionsLoading: false 
                 })
+                removeAuthCookie()
+            },
+
+            clearAllStores: () => {
+                // Clear all persisted stores
+                clearAllPersistedStores()
+                // Also clear cookies
                 removeAuthCookie()
             },
 

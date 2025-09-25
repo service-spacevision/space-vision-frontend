@@ -6,7 +6,8 @@ import type {
     Permission, 
     VesselGroup, 
     Role, 
-    CreateRoleRequest 
+    CreateRoleRequest,
+    UpdateRoleRequest 
 } from '../types'
 
 export async function apiGetPermissions(
@@ -46,12 +47,21 @@ export async function apiCreateRole(
     })
 }
 
+export async function apiGetRole(
+    id: number
+): Promise<ApiResponse<Role>> {
+    return ApiService.fetchDataWithAxios<ApiResponse<Role>>({
+        url: `/api/user-roles/by-id?id=${id}`,
+        method: 'get',
+    })
+}
+
 export async function apiUpdateRole(
     id: number,
-    roleData: Partial<CreateRoleRequest>
+    roleData: UpdateRoleRequest
 ): Promise<ApiResponse<Role>> {
-    return ApiService.fetchDataWithAxios<ApiResponse<Role>, Partial<CreateRoleRequest>>({
-        url: `/api/user-roles/${id}`,
+    return ApiService.fetchDataWithAxios<ApiResponse<Role>, UpdateRoleRequest>({
+        url: `/api/user-roles/update?id=${id}`,
         method: 'put',
         data: roleData,
     })
@@ -61,7 +71,7 @@ export async function apiDeleteRole(
     id: number
 ): Promise<ApiResponse<void>> {
     return ApiService.fetchDataWithAxios<ApiResponse<void>>({
-        url: `/api/user-roles/${id}`,
+        url: `/api/user-roles/delete?id=${id}`,
         method: 'delete',
     })
 }

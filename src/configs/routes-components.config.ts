@@ -390,6 +390,11 @@ const RoutesData: RouteItem[] = [
             ],
           },
           {
+            id: "nav_platform_mikrotik_management_mikrotik_vessels",
+            name: "Mikrotik Vessel",
+            path: "/platform/mikrotik-management/mikrotik-vessel",
+          },
+          {
             id: "nav_platform_mikrotik_management_hotspot",
             name: "Hotspot",
             path: "",

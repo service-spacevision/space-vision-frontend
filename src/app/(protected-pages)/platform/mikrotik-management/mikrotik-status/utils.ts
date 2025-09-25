@@ -18,157 +18,81 @@ export const getUsageColor = (percentage: number): string => {
     return 'text-green-600 dark:text-green-400'
 }
 
-export const getUsageBadgeColor = (percentage: number): string => {
-    if (percentage >= 90) return 'bg-red-100 text-red-800 dark:bg-red-900/20 dark:text-red-300'
-    if (percentage >= 70) return 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/20 dark:text-yellow-300'
-    if (percentage >= 50) return 'bg-blue-100 text-blue-800 dark:bg-blue-900/20 dark:text-blue-300'
+export const getUsageBadgeColor = (percentage: number | string): string => {
+    const numPercentage = typeof percentage === 'string' ? parseFloat(percentage) : percentage
+    if (numPercentage >= 90) return 'bg-red-100 text-red-800 dark:bg-red-900/20 dark:text-red-300'
+    if (numPercentage >= 70) return 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/20 dark:text-yellow-300'
+    if (numPercentage >= 50) return 'bg-blue-100 text-blue-800 dark:bg-blue-900/20 dark:text-blue-300'
     return 'bg-green-100 text-green-800 dark:bg-green-900/20 dark:text-green-300'
+}
+
+// Helper function to convert API response mode to internal mode
+export const convertModeToApi = (mode: 'This Session' | 'All Time'): 'current-session' | 'all-time' => {
+    return mode === 'This Session' ? 'current-session' : 'all-time'
+}
+
+// Helper function to format percentage from string
+export const formatPercentage = (percentage: string): string => {
+    const num = parseFloat(percentage)
+    return num.toFixed(1)
 }
 
 export const generateMockUsageData = (): MikroTikUsageData[] => [
     {
+        id: 1,
+        vesselName: 'Mock Vessel',
+        vesselId: 1,
         username: 'unjc',
+        ip: '10.1.1.101',
+        mac: '4E:29:B7:5F:6F:95',
         uptime: '1h35m58s',
-        upload: 25,
-        download: 492,
-        totalUsed: 517,
-        totalAllowed: 25600,
-        percentageUsed: 2.0
+        rxMb: 492,
+        txMb: 25,
+        totalAllowedMb: 25600,
+        percentageUsed: '2.0',
+        lastUpdated: new Date().toISOString()
     },
     {
+        id: 2,
+        vesselName: 'Mock Vessel',
+        vesselId: 1,
         username: 'mbbm',
+        ip: '10.1.1.102',
+        mac: 'B2:C3:52:99:06:76',
         uptime: '1h35m59s',
-        upload: 26,
-        download: 483,
-        totalUsed: 509,
-        totalAllowed: 30720,
-        percentageUsed: 1.7
+        rxMb: 483,
+        txMb: 26,
+        totalAllowedMb: 30720,
+        percentageUsed: '1.7',
+        lastUpdated: new Date().toISOString()
     },
     {
+        id: 3,
+        vesselName: 'Mock Vessel',
+        vesselId: 1,
         username: 'mwka',
+        ip: '10.1.1.103',
+        mac: '4E:29:B7:5F:6F:96',
         uptime: '1h40m12s',
-        upload: 76,
-        download: 152,
-        totalUsed: 228,
-        totalAllowed: 7680,
-        percentageUsed: 3.0
+        rxMb: 152,
+        txMb: 76,
+        totalAllowedMb: 7680,
+        percentageUsed: '3.0',
+        lastUpdated: new Date().toISOString()
     },
     {
+        id: 4,
+        vesselName: 'Mock Vessel',
+        vesselId: 1,
         username: 'pfcb',
+        ip: '10.1.1.104',
+        mac: 'B2:C3:52:99:06:77',
         uptime: '1h21m22s',
-        upload: 15,
-        download: 203,
-        totalUsed: 218,
-        totalAllowed: 30720,
-        percentageUsed: 0.7
-    },
-    {
-        username: 'grwk',
-        uptime: '28m27s',
-        upload: 25,
-        download: 66,
-        totalUsed: 91,
-        totalAllowed: 7680,
-        percentageUsed: 1.2
-    },
-    {
-        username: 'ztdb',
-        uptime: '54m25s',
-        upload: 4,
-        download: 82,
-        totalUsed: 86,
-        totalAllowed: 7680,
-        percentageUsed: 1.1
-    },
-    {
-        username: 'yqpz',
-        uptime: '38m',
-        upload: 6,
-        download: 77,
-        totalUsed: 83,
-        totalAllowed: 25600,
-        percentageUsed: 0.3
-    },
-    {
-        username: 'rcvy',
-        uptime: '1h35m51s',
-        upload: 28,
-        download: 53,
-        totalUsed: 81,
-        totalAllowed: 7680,
-        percentageUsed: 1.1
-    },
-    {
-        username: 'athk',
-        uptime: '5m30s',
-        upload: 1,
-        download: 17,
-        totalUsed: 18,
-        totalAllowed: 7680,
-        percentageUsed: 0.2
-    },
-    {
-        username: 'hzhm',
-        uptime: '1h4m30s',
-        upload: 6,
-        download: 9,
-        totalUsed: 15,
-        totalAllowed: 7680,
-        percentageUsed: 0.2
-    },
-    {
-        username: 'mfm',
-        uptime: '6m23s',
-        upload: 1,
-        download: 12,
-        totalUsed: 13,
-        totalAllowed: 7680,
-        percentageUsed: 0.2
-    },
-    {
-        username: 'deia',
-        uptime: '3m',
-        upload: 1,
-        download: 6,
-        totalUsed: 7,
-        totalAllowed: 61440,
-        percentageUsed: 0.0
-    },
-    {
-        username: 'kmhm',
-        uptime: '1h3m13s',
-        upload: 2,
-        download: 5,
-        totalUsed: 7,
-        totalAllowed: 61440,
-        percentageUsed: 0.0
-    },
-    {
-        username: 'bttg',
-        uptime: '6m47s',
-        upload: 0,
-        download: 2,
-        totalUsed: 2,
-        totalAllowed: 7680,
-        percentageUsed: 0.0
-    },
-    {
-        username: 'rfsy',
-        uptime: '19m33s',
-        upload: 0,
-        download: 0,
-        totalUsed: 0,
-        totalAllowed: 7680,
-        percentageUsed: 0.0
-    },
-    {
-        username: 'fhdn',
-        uptime: '7m16s',
-        upload: 0,
-        download: 0,
-        totalUsed: 0,
-        totalAllowed: 7680,
-        percentageUsed: 0.0
+        rxMb: 203,
+        txMb: 15,
+        totalAllowedMb: 30720,
+        percentageUsed: '0.7',
+        lastUpdated: new Date().toISOString()
     }
 ]
 

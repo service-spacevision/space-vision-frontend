@@ -22,6 +22,9 @@ const RoleListContainer = () => {
     const { data: roles = [], isLoading, error } = useRoles()
     const deleteRoleMutation = useDeleteRole()
 
+    console.log({roles});
+    
+
     // Filter roles based on search
     const filteredRoles = useMemo(() => {
         if (!searchInput.trim()) return roles
@@ -134,9 +137,9 @@ const RoleListContainer = () => {
                 
                 if (permissions) {
                     try {
-                        const apiPerms = JSON.parse(permissions.api_permissions || '[]')
-                        const componentPerms = JSON.parse(permissions.component_permissions || '[]')
-                        const navPerms = JSON.parse(permissions.navigation_permissions || '[]')
+                        const apiPerms = Array.isArray(permissions.api_permissions) ? permissions.api_permissions : []
+                        const componentPerms = Array.isArray(permissions.component_permissions) ? permissions.component_permissions : []
+                        const navPerms = Array.isArray(permissions.navigation_permissions) ? permissions.navigation_permissions : []
                         permissionCount = apiPerms.length + componentPerms.length + navPerms.length
                     } catch {
                         permissionCount = 0

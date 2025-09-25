@@ -55,9 +55,9 @@ const RoleForm = () => {
             errors.description = 'Description is required'
         }
 
-        if (!formData.organizationId.trim()) {
-            errors.organizationId = 'Organization ID is required'
-        }
+        // if (!formData.organizationId.trim()) {
+        //     errors.organizationId = 'Organization ID is required'
+        // }
 
         if (selectedPermissions.length === 0) {
             errors.permissions = 'At least one permission must be selected'
@@ -84,8 +84,8 @@ const RoleForm = () => {
             name: formData.name.trim(),
             displayName: formData.displayName.trim(),
             description: formData.description.trim(),
-            organizationId: formData.organizationId.trim(),
-            permissions: selectedPermissions.map(id => id.toString()),
+            // organizationId: formData.organizationId.trim(),
+            permissions: selectedPermissions.map(id => id),
             permittedVesselGroups: selectedVesselGroups,
         }
 
@@ -234,7 +234,7 @@ const RoleForm = () => {
                                     />
                                 </FormItem>
 
-                                <FormItem
+                                {/* <FormItem
                                     label="Organization ID"
                                     invalid={!!formErrors.organizationId}
                                     errorMessage={formErrors.organizationId}
@@ -246,7 +246,7 @@ const RoleForm = () => {
                                         onChange={(e) => handleInputChange('organizationId', e.target.value)}
                                         autoComplete="off"
                                     />
-                                </FormItem>
+                                </FormItem> */}
 
                                 {/* Permissions Selection */}
                                 <div className="border-t border-gray-200 dark:border-gray-700 pt-6">

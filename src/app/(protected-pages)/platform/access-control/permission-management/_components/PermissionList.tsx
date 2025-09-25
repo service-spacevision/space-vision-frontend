@@ -41,8 +41,8 @@ export default function PermissionList({
         error
     } = usePermissions({
         name: searchQuery || undefined, // Search by name
-        currentPage,
-        pageSize
+        currentPage: (typeof currentPage === 'number' && !isNaN(currentPage) && currentPage > 0) ? currentPage : 1,
+        pageSize: (typeof pageSize === 'number' && !isNaN(pageSize) && pageSize > 0) ? pageSize : 10
     })
 
     const deletePermissionMutation = useDeletePermission()
@@ -85,6 +85,7 @@ export default function PermissionList({
     ), [onEdit, handleDelete])
 
     const formatScope = (scope: string) => {
+        if (!scope) return 'Unknown'
         switch (scope) {
             case 'own': return 'Own'
             case 'organization': return 'Organization'
@@ -94,14 +95,17 @@ export default function PermissionList({
     }
 
     const formatCategory = (category: string) => {
+        if (!category) return 'Unknown'
         return category.charAt(0).toUpperCase() + category.slice(1)
     }
 
     const formatSection = (section: string) => {
+        if (!section) return 'Unknown'
         return section.charAt(0).toUpperCase() + section.slice(1)
     }
 
     const getScopeBadgeColor = (scope: string) => {
+        if (!scope) return 'bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-200'
         switch (scope) {
             case 'own': return 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200'
             case 'organization': return 'bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200'
@@ -111,6 +115,7 @@ export default function PermissionList({
     }
 
     const getCategoryBadgeColor = (category: string) => {
+        if (!category) return 'bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-200'
         switch (category) {
             case 'navigation': return 'bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-200'
             case 'api': return 'bg-orange-100 text-orange-800 dark:bg-orange-900 dark:text-orange-200'
@@ -121,7 +126,21 @@ export default function PermissionList({
     }
 
     const permissions = useMemo(() => permissionsData?.data || [], [permissionsData?.data])
-    const totalCount = useMemo(() => permissionsData?.pagination.total || 0, [permissionsData?.pagination.total])
+    const totalCount = useMemo(() => {
+        const total = permissionsData?.pagination?.total
+        // Debug logging to help identify NaN source
+        if (process.env.NODE_ENV === 'development') {
+            console.log('PermissionList pagination data:', {
+                total,
+                currentPage,
+                pageSize,
+                hasData: !!permissionsData,
+                hasPagination: !!permissionsData?.pagination
+            })
+        }
+        // Ensure we always return a valid number
+        return (typeof total === 'number' && !isNaN(total) && total >= 0) ? total : 0
+    }, [permissionsData, currentPage, pageSize])
 
     const columns = useMemo<ColumnDef<Permission>[]>(() => [
         {
@@ -136,11 +155,11 @@ export default function PermissionList({
                             <HiOutlineShieldCheck className="w-5 h-5 text-primary" />
                         </div>
                         <div>
-                            <div className="text-sm font-medium text-gray-900 dark:text-gray-100" title={permission.name}>
-                                {permission.name.length > 30 ? `${permission.name.slice(0, 30)}...` : permission.name}
+                            <div className="text-sm font-medium text-gray-900 dark:text-gray-100" title={permission.name || ''}>
+                                {permission.name && permission.name.length > 30 ? `${permission.name.slice(0, 30)}...` : (permission.name || 'N/A')}
                             </div>
                             <div className="text-xs text-gray-500 dark:text-gray-400">
-                                ID: {permission.id}
+                                ID: {permission.id || 'N/A'}
                             </div>
                         </div>
                     </div>
@@ -157,10 +176,10 @@ export default function PermissionList({
                 return (
                     <div className='w-40'>
                         <div className="text-sm font-medium text-gray-900 dark:text-gray-100">
-                            {permission.resource}
+                            {permission.resource || 'N/A'}
                         </div>
                         <div className="text-xs text-gray-500 dark:text-gray-400">
-                            {permission.action}
+                            {permission.action || 'N/A'}
                         </div>
                     </div>
                 )
@@ -171,8 +190,8 @@ export default function PermissionList({
             accessorKey: 'scope',
             enableSorting: true,
             cell: ({ row }) => (
-                <Badge className={getScopeBadgeColor(row.original.scope)}>
-                    {formatScope(row.original.scope)}
+                <Badge className={getScopeBadgeColor(row.original.scope || '')}>
+                    {formatScope(row.original.scope || '')}
                 </Badge>
             )
         },
@@ -181,8 +200,8 @@ export default function PermissionList({
             accessorKey: 'category',
             enableSorting: true,
             cell: ({ row }) => (
-                <Badge className={getCategoryBadgeColor(row.original.category)}>
-                    {formatCategory(row.original.category)}
+                <Badge className={getCategoryBadgeColor(row.original.category || '')}>
+                    {formatCategory(row.original.category || '')}
                 </Badge>
             )
         },
@@ -192,7 +211,7 @@ export default function PermissionList({
             enableSorting: true,
             cell: ({ row }) => (
                 <div className="text-sm text-gray-900 dark:text-gray-100">
-                    {formatSection(row.original.section)}
+                    {formatSection(row.original.section || '')}
                 </div>
             )
         },
@@ -202,7 +221,7 @@ export default function PermissionList({
             enableSorting: false,
             cell: ({ row }) => (
                 <div className="text-sm text-gray-900 dark:text-gray-100 max-w-xs truncate">
-                    {row.original.description}
+                    {row.original.description || 'N/A'}
                 </div>
             )
         },
@@ -244,7 +263,7 @@ export default function PermissionList({
                             </div>
                             <div>
                                 <h2 className="text-lg font-semibold text-gray-900 dark:text-gray-100 mb-1">
-                                    Permissions ({totalCount})
+                                    Permissions ({totalCount.toString()})
                                 </h2>
                                 <p className="text-sm text-gray-600 dark:text-gray-400">
                                     Manage access permissions for your application
@@ -284,8 +303,8 @@ export default function PermissionList({
                         noData={permissions.length === 0 && !isLoading}
                         pagingData={{
                             total: totalCount,
-                            pageIndex: currentPage,
-                            pageSize: pageSize,
+                            pageIndex: (typeof currentPage === 'number' && !isNaN(currentPage) && currentPage > 0) ? currentPage : 1,
+                            pageSize: (typeof pageSize === 'number' && !isNaN(pageSize) && pageSize > 0) ? pageSize : 10,
                         }}
                         onPaginationChange={onPageChange}
                         onSelectChange={onPageSizeChange}

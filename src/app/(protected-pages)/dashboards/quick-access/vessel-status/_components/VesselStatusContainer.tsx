@@ -23,8 +23,8 @@ export default function VesselStatusContainer() {
     const [isFilterModalOpen, setIsFilterModalOpen] = useState(false)
 
     // Always call permission hooks first and in the same order
-    const { hasPermission: canViewTable, isLoading: tablePermissionLoading } = useComponentPermission('com_vessel_status_table_view')
-    const { hasPermission: canViewChart, isLoading: chartPermissionLoading } = useComponentPermission('com_vessel_status_chart_view')
+    const { hasPermission: canViewTable, isLoading: tablePermissionLoading } = useComponentPermission('comp_dashboard_quick_access_vessel_status_table')
+    const { hasPermission: canViewChart, isLoading: chartPermissionLoading } = useComponentPermission('comp_dashboard_quick_access_vessel_status_chart')
 
     // Initialize client state
     useEffect(() => {
