@@ -66,6 +66,7 @@ export type SignInResponse = {
         authority: string[]
         avatar: string | null
         email: string
+        organizationId?: number | null
         permissions?: {
             component_permissions: string[]
             navigation_permissions: string[]
@@ -108,6 +109,7 @@ export type User = {
     userName?: string | null
     email?: string | null
     authority?: string[]
+    organizationId?: number | null
     permissions?: {
         component_permissions: string[]
         navigation_permissions: string[]

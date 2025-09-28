@@ -3,14 +3,21 @@
 import { useState } from 'react'
 import { motion } from 'framer-motion'
 import { HiOutlineOfficeBuilding } from 'react-icons/hi'
-import AddOrganizationModal from './AddOrganizationModal'
+// import AddOrganizationModal from './AddOrganizationModal'
 import OrganizationList from './OrganizationList'
+import OrganizationAddUserModal from './OrganizationAddUserModal'
 import type { Organization } from '../_services/organizationService'
+import { useRouter } from 'next/navigation'
 
 export default function ManageOrganizationsContainer() {
-    const [isFormOpen, setIsFormOpen] = useState(false)
-    const [editingOrganization, setEditingOrganization] = useState<Organization | null>(null)
-    const [formMode, setFormMode] = useState<'create' | 'edit'>('create')
+    const router = useRouter()
+    // const [isFormOpen, setIsFormOpen] = useState(false)
+    // const [editingOrganization, setEditingOrganization] = useState<Organization | null>(null)
+    // const [formMode, setFormMode] = useState<'create' | 'edit'>('create')
+    
+    // Add User Modal state
+    const [isAddUserModalOpen, setIsAddUserModalOpen] = useState(false)
+    const [selectedOrganizationForUser, setSelectedOrganizationForUser] = useState<Organization | null>(null)
     
     // Search and pagination state
     const [searchQuery, setSearchQuery] = useState('')
@@ -18,26 +25,38 @@ export default function ManageOrganizationsContainer() {
     const [pageSize, setPageSize] = useState(10)
 
     const handleCreateNew = () => {
-        setEditingOrganization(null)
-        setFormMode('create')
-        setIsFormOpen(true)
+        // setEditingOrganization(null)
+        // setFormMode('create')
+        // setIsFormOpen(true)
+        router.push('/platform/access-control/manage-organizations/create')
     }
 
     const handleEdit = (organization: Organization) => {
-        setEditingOrganization(organization)
-        setFormMode('edit')
-        setIsFormOpen(true)
+        // setEditingOrganization(organization)
+        // setFormMode('edit')
+        // setIsFormOpen(true)
+        router.push(`/platform/access-control/manage-organizations/edit/${organization.id}`)
     }
 
-    const handleFormClose = () => {
-        setIsFormOpen(false)
-        setEditingOrganization(null)
+    const handleAddUser = (organization: Organization) => {
+        setSelectedOrganizationForUser(organization)
+        setIsAddUserModalOpen(true)
     }
 
-    const handleFormSuccess = () => {
-        // Refresh data will be handled by SWR in OrganizationList
-        // No need to do anything here as the list will auto-refresh
+    // const handleFormClose = () => {
+    //     setIsFormOpen(false)
+    //     setEditingOrganization(null)
+    // }
+
+    const handleAddUserModalClose = () => {
+        setIsAddUserModalOpen(false)
+        setSelectedOrganizationForUser(null)
     }
+
+    // const handleFormSuccess = () => {
+    //     // Refresh data will be handled by SWR in OrganizationList
+    //     // No need to do anything here as the list will auto-refresh
+    // }
 
     const handleSearchChange = (value: string) => {
         setSearchQuery(value)
@@ -78,6 +97,7 @@ export default function ManageOrganizationsContainer() {
             <OrganizationList
                 onCreateNew={handleCreateNew}
                 onEdit={handleEdit}
+                onAddUser={handleAddUser}
                 searchQuery={searchQuery}
                 onSearchChange={handleSearchChange}
                 currentPage={currentPage}
@@ -87,12 +107,19 @@ export default function ManageOrganizationsContainer() {
             />
 
             {/* Organization Form Modal */}
-            <AddOrganizationModal
+            {/* <AddOrganizationModal
                 organization={editingOrganization}
                 isOpen={isFormOpen}
                 onClose={handleFormClose}
                 onSuccess={handleFormSuccess}
                 mode={formMode}
+            /> */}
+
+            {/* Add User to Organization Modal */}
+            <OrganizationAddUserModal
+                isOpen={isAddUserModalOpen}
+                onClose={handleAddUserModalClose}
+                organization={selectedOrganizationForUser}
             />
         </div>
     )

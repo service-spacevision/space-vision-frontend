@@ -1,20 +1,23 @@
 'use client'
 
-import { useMemo } from 'react'
+import { useMemo, useCallback, useState } from 'react'
 import { Card } from '@/components/ui/Card'
 import { Button } from '@/components/ui/Button'
 import { Input } from '@/components/ui/Input'
 import { Badge } from '@/components/ui/Badge'
+import { Dropdown } from '@/components/ui'
 import DataTable from '@/components/shared/DataTable'
-import { HiOutlineOfficeBuilding, HiOutlineSearch, HiOutlinePlus } from 'react-icons/hi'
+import { HiOutlineOfficeBuilding, HiOutlineSearch, HiOutlinePlus, HiOutlineDotsVertical, HiOutlinePencil, HiTrash, HiOutlineUserAdd } from 'react-icons/hi'
 import { motion } from 'framer-motion'
 import type { ColumnDef } from '@/components/shared/DataTable'
-import { useOrganizations } from '../_api/useOrganization'
+import { useOrganizations, useDeleteOrganization } from '../_api/useOrganization'
+import { useSuperUser } from '@/hooks/useSuperUser'
 import type { Organization } from '../_services/organizationService'
 
 interface OrganizationListProps {
     onCreateNew: () => void
     onEdit: (organization: Organization) => void
+    onAddUser: (organization: Organization) => void
     searchQuery: string
     onSearchChange: (value: string) => void
     currentPage: number
@@ -25,7 +28,8 @@ interface OrganizationListProps {
 
 export default function OrganizationList({
     onCreateNew,
-    // onEdit,
+    onEdit,
+    onAddUser,
     searchQuery,
     onSearchChange,
     currentPage,
@@ -33,7 +37,7 @@ export default function OrganizationList({
     onPageChange,
     onPageSizeChange
 }: OrganizationListProps) {
-    // const [deletingId, setDeletingId] = useState<number | null>(null)
+    const [deletingId, setDeletingId] = useState<number | null>(null)
 
     // Fetch organizations with API hooks
     const { data: organizationsData, isLoading } = useOrganizations({
@@ -42,26 +46,71 @@ export default function OrganizationList({
         search: searchQuery || undefined,
     })
 
-    // const deleteOrganizationMutation = useDeleteOrganization()
+    const deleteOrganizationMutation = useDeleteOrganization()
+    
+    // Permission check
+    const isSuperUser = useSuperUser()
 
     // Extract organizations from API response with memoization
     const organizations = useMemo(() => organizationsData?.data || [], [organizationsData?.data])
     const totalCount = useMemo(() => organizationsData?.pagination?.total || 0, [organizationsData?.pagination?.total])
     const totalPages = useMemo(() => Math.ceil(totalCount / pageSize), [totalCount, pageSize])
 
-    // const handleDelete = useCallback(async (id: number) => {
-    //     if (!confirm('Are you sure you want to delete this organization?')) return
+    const handleDelete = useCallback(async (id: number) => {
+        if (!confirm('Are you sure you want to delete this organization? This action cannot be undone.')) return
         
-    //     setDeletingId(id)
-    //     try {
-    //         await deleteOrganizationMutation.mutateAsync(id)
-    //         console.log('Organization deleted successfully!')
-    //     } catch (error) {
-    //         console.error('Error deleting organization:', error)
-    //     } finally {
-    //         setDeletingId(null)
-    //     }
-    // }, [deleteOrganizationMutation])
+        setDeletingId(id)
+        try {
+            await deleteOrganizationMutation.mutateAsync(id)
+        } catch (error) {
+            console.error('Error deleting organization:', error)
+        } finally {
+            setDeletingId(null)
+        }
+    }, [deleteOrganizationMutation])
+
+    const handleEdit = useCallback((organization: Organization) => {
+        onEdit(organization)
+    }, [onEdit])
+
+    const handleAddUser = useCallback((organization: Organization) => {
+        onAddUser(organization)
+    }, [onAddUser])
+
+    const ActionDropdown = useCallback(({ organization }: { organization: Organization }) => (
+        <Dropdown
+            trigger="click"
+            placement="bottom-end"
+            title={
+                <Button
+                    variant="plain"
+                    size="xs"
+                    icon={<HiOutlineDotsVertical />}
+                />
+            }
+        >
+            <Dropdown.Item onClick={() => handleEdit(organization)}>
+                <HiOutlinePencil className="mr-2" />
+                Edit Organization
+            </Dropdown.Item>
+            
+            <Dropdown.Item onClick={() => handleAddUser(organization)}>
+                <HiOutlineUserAdd className="mr-2" />
+                Add User
+            </Dropdown.Item>
+            
+            {isSuperUser && (
+                <Dropdown.Item
+                    onClick={() => handleDelete(organization.id)}
+                    className="text-red-600 hover:text-red-700 hover:bg-red-50"
+                    disabled={deletingId === organization.id}
+                >
+                    <HiTrash className="mr-2" />
+                    {deletingId === organization.id ? 'Deleting...' : 'Delete Organization'}
+                </Dropdown.Item>
+            )}
+        </Dropdown>
+    ), [handleEdit, handleAddUser, handleDelete, isSuperUser, deletingId])
 
     const columns = useMemo<ColumnDef<Organization>[]>(() => [
         {
@@ -136,8 +185,19 @@ export default function OrganizationList({
                 </div>
             )
         },
+        {
+            header: () => <div className="text-right">Actions</div>,
+            id: 'actions',
+            enableSorting: false,
+            maxSize: 100,
+            cell: ({ row }) => (
+                <div className="flex justify-end">
+                    <ActionDropdown organization={row.original} />
+                </div>
+            )
+        }
         
-    ], [])
+    ], [ActionDropdown])
 
     return (
         <motion.div

@@ -435,6 +435,39 @@ const platformNavigationConfig: NavigationTree[] = [
                     },
                 ],
             },
+            {
+                key: 'nav_platform_organization_management',
+                path: '',
+                title: 'Organization',
+                translateKey: 'nav.organizationManagement.organizationManagement',
+                icon: 'organizationManagement',
+                type: NAV_ITEM_TYPE_COLLAPSE,
+                authority: [],
+                meta: {
+                    description: {
+                        translateKey: 'nav.organizationManagement.organizationManagementDesc',
+                        label: 'Manage organizations',
+                    },
+                },
+                subMenu: [
+                    {
+                        key: 'nav_platform_organization_management_organization_overview',
+                        path: `${PLATFORM_PREFIX_PATH}/access-control/manage-organizations`,
+                        title: 'Organization Overview',
+                        translateKey: 'nav.organizationManagement.organizationOverview',
+                        icon: 'organizationOverview',
+                        type: NAV_ITEM_TYPE_ITEM,
+                        authority: [],
+                        meta: {
+                            description: {
+                                translateKey: 'nav.organizationManagement.organizationOverviewDesc',
+                                label: 'Manage organization overview',
+                            },
+                        },
+                        subMenu: [],
+                    },
+                ],
+            },
         ],
     },
 ]

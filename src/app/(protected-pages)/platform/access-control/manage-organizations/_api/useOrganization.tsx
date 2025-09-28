@@ -5,6 +5,7 @@ import {
     apiCreateOrganization, 
     apiGetOrganizations, 
     apiGetAllOrganizations,
+    apiGetOrganization,
     apiUpdateOrganization, 
     apiDeleteOrganization 
 } from '../_services/organizationService'
@@ -44,6 +45,17 @@ export const useAllOrganizations = (enabled = true) => {
         enabled,
         staleTime: 1000 * 60 * 15, // 15 minutes (organizations change less frequently)
         gcTime: 1000 * 60 * 30, // 30 minutes
+    })
+}
+
+// Get Single Organization Query
+export const useOrganization = (id: number, enabled = true) => {
+    return useQuery({
+        queryKey: organizationKeys.detail(id),
+        queryFn: () => apiGetOrganization(id),
+        enabled: enabled && !!id,
+        staleTime: 1000 * 60 * 5, // 5 minutes
+        gcTime: 1000 * 60 * 10, // 10 minutes
     })
 }
 

@@ -86,6 +86,12 @@
             "permissionManagement": "Permission Management",
             "permissionManagementDesc": "Manage user permissions"
         },
+        "organizationManagement": {
+            "organizationManagement": "Organization Management",
+            "organizationOverview": "Organization Overview",
+            "organizationManagementDesc": "Manage organizations",
+            "organizationOverviewDesc": "Overview of all organizations"
+        },
 
         "concepts": "Concepts",
         "conceptsAi": {

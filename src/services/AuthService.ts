@@ -31,6 +31,7 @@ export async function apiSignIn(data: SignInCredential): Promise<SignInResponse>
                 authority: [user.role.name], // Convert role to authority array
                 avatar: user.profilePicture,
                 email: user.email,
+                organizationId: user.role.organizationId, // Include organizationId from role
                 permissions: user.permissions ? {
                     component_permissions: user.permissions.component_permissions || [],
                     navigation_permissions: user.permissions.navigation_permissions || [],

@@ -505,6 +505,28 @@ const RoutesData: RouteItem[] = [
           },
         ],
       },
+      {
+        id: "nav_platform_organization_management",
+        name: "Organization Management",
+        path: "",
+        children: [
+          {
+            id: "nav_platform_organization_management_organization_overview",
+            name: "Organization Overview",
+            path: "/platform/organization-management/organization-overview",
+            tab: [
+              {
+                id: "comp_platform_organization_management_organization_overview_details",
+                name: "Overview Details",
+              },
+              {
+                id: "comp_platform_organization_management_organization_overview_settings",
+                name: "Overview Settings",
+              },
+            ],
+          },
+        ],
+      },
     ],
   },
 ];

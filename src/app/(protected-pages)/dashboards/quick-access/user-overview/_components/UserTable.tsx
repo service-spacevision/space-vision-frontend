@@ -10,10 +10,12 @@ import {
 } from '@/components/ui'
 import DataTable from '@/components/shared/DataTable'
 import { ColumnDef } from '@tanstack/react-table'
-import { useUsers, useUpdateUser, useDeleteUser } from '../_api/useUsers'
+import { useUsers, useDeleteUser } from '../_api/useUsers'
 import { User } from '../_services/usersService'
-import { HiEye, HiTrash, HiOutlineDotsVertical, HiUser, HiSearch } from 'react-icons/hi'
+import { HiTrash, HiOutlineDotsVertical, HiUser, HiSearch, HiOutlinePencil } from 'react-icons/hi'
 import debounce from 'lodash/debounce'
+import { useSuperUser } from '@/hooks/useSuperUser'
+import EditUserModal from './EditUserModal'
 
 interface UserFilters {
     page: number
@@ -34,10 +36,16 @@ const UserTable = () => {
     const searchInputRef = useRef<HTMLInputElement>(null)
     const [wasFocused, setWasFocused] = useState(false)
 
+    // Edit modal state
+    const [editModalOpen, setEditModalOpen] = useState(false)
+    const [selectedUser, setSelectedUser] = useState<User | null>(null)
+
     // API hooks
     const { data: usersData, isLoading } = useUsers(filters)
-    const updateUserMutation = useUpdateUser()
     const deleteUserMutation = useDeleteUser()
+    
+    // Permission checks
+    const isSuperUser = useSuperUser()
     
     const users = usersData?.data || []
     const totalItems = usersData?.pagination?.total || 0
@@ -123,17 +131,6 @@ const UserTable = () => {
         })
     }
 
-    const handleStatusToggle = useCallback(async (user: User) => {
-        try {
-            await updateUserMutation.mutateAsync({
-                userId: user.id,
-                data: { isActive: !user.isActive }
-            })
-        } catch (error) {
-            console.error('Failed to update user status:', error)
-        }
-    }, [updateUserMutation])
-
     const handleDeleteUser = useCallback(async (userId: number) => {
         if (window.confirm('Are you sure you want to delete this user? This action cannot be undone.')) {
             try {
@@ -143,6 +140,16 @@ const UserTable = () => {
             }
         }
     }, [deleteUserMutation])
+
+    const handleEditUser = useCallback((user: User) => {
+        setSelectedUser(user)
+        setEditModalOpen(true)
+    }, [])
+
+    const handleCloseEditModal = useCallback(() => {
+        setEditModalOpen(false)
+        setSelectedUser(null)
+    }, [])
 
     const ActionDropdown = useCallback(({ user }: { user: User }) => (
         <Dropdown
@@ -156,10 +163,16 @@ const UserTable = () => {
                 />
             }
         >
-            <Dropdown.Item onClick={() => handleStatusToggle(user)}>
-                <HiEye className="mr-2" />
-                {user.isActive ? 'Deactivate User' : 'Activate User'}
-            </Dropdown.Item>
+            {
+                isSuperUser && (
+                    <Dropdown.Item onClick={() => handleEditUser(user)}>
+                        <HiOutlinePencil className="mr-2" />
+                        Edit User
+                    </Dropdown.Item>
+                )
+            }
+            
+            
             <Dropdown.Item
                 onClick={() => handleDeleteUser(user.id)}
                 className="text-red-600 hover:text-red-700 hover:bg-red-50"
@@ -168,7 +181,7 @@ const UserTable = () => {
                 Delete User
             </Dropdown.Item>
         </Dropdown>
-    ), [handleStatusToggle, handleDeleteUser])
+    ), [handleEditUser, handleDeleteUser, isSuperUser])
 
     const columns = useMemo<ColumnDef<User>[]>(() => [
         {
@@ -263,62 +276,75 @@ const UserTable = () => {
     }, [])
 
     return (
-        <Card className="p-6">
-            <div className="space-y-6">
-                {/* Header */}
-                <div className="flex items-center justify-between mb-4">
-                    <div>
-                        <h2 className="text-lg font-semibold text-gray-900 dark:text-gray-100 mb-1">
-                            Users ({totalItems})
-                        </h2>
-                        <p className="text-sm text-gray-600 dark:text-gray-400">
-                            Manage user accounts, roles, and permissions
-                        </p>
-                    </div>
-                    <div className="flex items-center gap-4">
-                        {/* Search Box */}
-                        <div className="relative">
-                            <HiSearch className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
-                            <Input
-                                ref={searchInputRef}
-                                placeholder="Search users..."
-                                value={searchInput}
-                                onChange={(e) => handleSearchInputChange(e.target.value)}
-                                onFocus={handleSearchFocus}
-                                onBlur={handleSearchBlur}
-                                className="pl-9 pr-4 py-2 w-64"
-                            />
-                        </div>
-                    </div>
-                </div>
-
-                {/* DataTable */}
-                <DataTable
-                    columns={columns}
-                    data={users}
-                    loading={isLoading}
-                    noData={users.length === 0 && !isLoading}
-                    pagingData={{
-                        total: totalItems,
-                        pageIndex: filters.page,
-                        pageSize: filters.pageSize,
-                    }}
-                    onPaginationChange={handlePaginationChange}
-                    onSelectChange={handleSelectChange}
-                    customNoDataIcon={
-                        <div className="text-center py-12">
-                            <HiUser className="mx-auto h-12 w-12 text-gray-400 dark:text-gray-500" />
-                            <h3 className="mt-2 text-sm font-medium text-gray-900 dark:text-gray-100">
-                                No users found
-                            </h3>
-                            <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
-                                Try adjusting your filters or add a new user
+        <>
+            <Card className="p-6">
+                <div className="space-y-6">
+                    {/* Header */}
+                    <div className="flex items-center justify-between mb-4">
+                        <div>
+                            <h2 className="text-lg font-semibold text-gray-900 dark:text-gray-100 mb-1">
+                                Users ({totalItems})
+                            </h2>
+                            <p className="text-sm text-gray-600 dark:text-gray-400">
+                                Manage user accounts, roles, and permissions
                             </p>
                         </div>
-                    }
-                />
-            </div>
-        </Card>
+                        <div className="flex items-center gap-4">
+                            {/* Search Box */}
+                            <div className="relative">
+                                <HiSearch className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
+                                <Input
+                                    ref={searchInputRef}
+                                    placeholder="Search users..."
+                                    value={searchInput}
+                                    onChange={(e) => handleSearchInputChange(e.target.value)}
+                                    onFocus={handleSearchFocus}
+                                    onBlur={handleSearchBlur}
+                                    className="pl-9 pr-4 py-2 w-64"
+                                />
+                            </div>
+                        </div>
+                    </div>
+
+                    {/* DataTable */}
+                    <DataTable
+                        columns={columns}
+                        data={users}
+                        loading={isLoading}
+                        noData={users.length === 0 && !isLoading}
+                        pagingData={{
+                            total: totalItems,
+                            pageIndex: filters.page,
+                            pageSize: filters.pageSize,
+                        }}
+                        onPaginationChange={handlePaginationChange}
+                        onSelectChange={handleSelectChange}
+                        customNoDataIcon={
+                            <div className="text-center py-12">
+                                <HiUser className="mx-auto h-12 w-12 text-gray-400 dark:text-gray-500" />
+                                <h3 className="mt-2 text-sm font-medium text-gray-900 dark:text-gray-100">
+                                    No users found
+                                </h3>
+                                <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
+                                    Try adjusting your filters or add a new user
+                                </p>
+                            </div>
+                        }
+                    />
+                </div>
+            </Card>
+
+            {/* Edit User Modal */}
+            <EditUserModal
+                isOpen={editModalOpen}
+                onClose={handleCloseEditModal}
+                user={selectedUser}
+                onSuccess={() => {
+                    // Optionally refresh data or show success message
+                    console.log('User updated successfully')
+                }}
+            />
+        </>
     )
 }
 
