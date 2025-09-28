@@ -6,13 +6,14 @@ import ApiService from '@/services/ApiService'
 export interface Organization {
     id: number
     name: string
-    description: string
-    logo?: string
-    subscription_id: string | null
-    parent_org_name: string | null
     permittedVesselGroups: number[]
     createdAt: string
     updatedAt: string
+    // Optional fields that might exist in other contexts
+    description?: string
+    logo?: string
+    subscription_id?: string | null
+    parent_org_name?: string | null
 }
 
 export interface CreateOrganizationRequest {
@@ -46,8 +47,11 @@ export interface GetOrganizationsResponse {
     }
 }
 
-export interface UpdateOrganizationRequest extends Partial<CreateOrganizationRequest> {
-    id: number
+export interface UpdateOrganizationRequest {
+    name: string // Organization name used for identifying which org to update
+    description?: string
+    logo?: string
+    permittedVesselGroups?: number[]
 }
 
 export interface UpdateOrganizationResponse {
@@ -103,10 +107,10 @@ export async function apiGetAllOrganizations(): Promise<GetOrganizationsResponse
 }
 
 export async function apiGetOrganization(
-    id: number
+    name: string
 ): Promise<{ success: boolean; message: string; data: Organization }> {
     return ApiService.fetchDataWithAxios<{ success: boolean; message: string; data: Organization }>({
-        url: `/api/organizations/${id}`,
+        url: `/api/organizations/by-name?name=${name}`,
         method: 'get',
     })
 }
@@ -114,9 +118,9 @@ export async function apiGetOrganization(
 export async function apiUpdateOrganization(
     data: UpdateOrganizationRequest
 ): Promise<UpdateOrganizationResponse> {
-    const { id, ...updateData } = data
-    return ApiService.fetchDataWithAxios<UpdateOrganizationResponse, Omit<UpdateOrganizationRequest, 'id'>>({
-        url: `/api/organizations/${id}`,
+    const { name, ...updateData } = data
+    return ApiService.fetchDataWithAxios<UpdateOrganizationResponse, Omit<UpdateOrganizationRequest, 'name'>>({
+        url: `/api/organizations/update?name=${name}`,
         method: 'put',
         data: updateData,
     })

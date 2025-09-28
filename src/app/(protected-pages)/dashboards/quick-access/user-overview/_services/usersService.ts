@@ -58,6 +58,12 @@ export interface User {
   updatedBy: number | null
   createdAt: string
   updatedAt: string
+  role: {
+    id: number,
+    name: string,
+    displayName: string
+
+  }
 }
 
 export interface GetUsersResponse {

@@ -10,7 +10,7 @@ import { useUpdateOrganization, useOrganization } from '../../_api/useOrganizati
 import { useAllVesselGroups } from '../../../../vessel-management/group-overview/_api/useGroup'
 import type { VesselGroup } from '../../../../vessel-management/group-overview/types'
 
-// New interface for the updated organization request
+// Interface for the organization edit form
 interface OrganizationFormData {
     name: string
     description: string
@@ -21,7 +21,7 @@ interface OrganizationFormData {
 export default function EditOrganizationPage() {
     const router = useRouter()
     const params = useParams()
-    const organizationId = params.id as string
+    const organizationName = params.id as string
     
     const [formData, setFormData] = useState<OrganizationFormData>({
         name: '',
@@ -38,7 +38,7 @@ export default function EditOrganizationPage() {
     const { 
         data: organizationResponse, 
         isLoading: isLoadingOrganization 
-    } = useOrganization(parseInt(organizationId), false)
+    } = useOrganization(organizationName)
     const { 
         data: vesselGroupsResponse, 
         isLoading: isLoadingVesselGroups 
@@ -47,7 +47,10 @@ export default function EditOrganizationPage() {
     // Extract data
     const organization = organizationResponse?.data
     const vesselGroups: VesselGroup[] = vesselGroupsResponse?.data || []
-    
+
+    console.log('Organization:', organization);
+    console.log('Vessel Groups:', vesselGroups);
+
     // Initialize form data when organization is loaded
     useEffect(() => {
         if (organization) {
@@ -129,14 +132,13 @@ export default function EditOrganizationPage() {
         if (validateForm()) {
             try {
                 const submitData = {
-                    ...formData,
-                    logo: formData.logo?.trim() || undefined
+                    name: organizationName, // Use the original organization name for the API call
+                    description: formData.description,
+                    logo: formData.logo?.trim() || undefined,
+                    permittedVesselGroups: formData.permittedVesselGroups
                 }
 
-                await updateOrganizationMutation.mutateAsync({
-                    id: parseInt(organizationId),
-                    ...submitData
-                })
+                await updateOrganizationMutation.mutateAsync(submitData)
                 console.log('Organization updated successfully!')
                 
                 // Navigate back to organizations list
@@ -158,7 +160,7 @@ export default function EditOrganizationPage() {
         return (
             <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 dark:from-gray-900 dark:to-gray-800 flex items-center justify-center">
                 <div className="text-center">
-                    <div className="animate-spin rounded-full h-12 w-12 border-2 border-orange-600 border-t-transparent mx-auto mb-4"></div>
+                    <div className="animate-spin rounded-full h-12 w-12 border-2 border-blue-base border-t-transparent mx-auto mb-4"></div>
                     <div className="text-lg text-gray-700 dark:text-gray-300 mb-2">Loading organization...</div>
                     <div className="text-sm text-gray-500">Please wait while we fetch the details</div>
                 </div>
@@ -178,7 +180,7 @@ export default function EditOrganizationPage() {
                     <Button
                         variant="solid"
                         onClick={() => router.push('/platform/access-control/manage-organizations')}
-                        className="bg-orange-600 hover:bg-orange-700"
+                        className="bg-blue-base hover:bg-blue-medium"
                     >
                         Back to Organizations
                     </Button>
@@ -214,9 +216,9 @@ export default function EditOrganizationPage() {
                         </div>
                         
                         <div className="hidden md:flex items-center space-x-2">
-                            <div className="flex items-center space-x-2 px-3 py-1.5 bg-orange-50 dark:bg-orange-900/20 rounded-full">
-                                <div className="w-2 h-2 bg-orange-500 rounded-full"></div>
-                                <span className="text-xs font-medium text-orange-700 dark:text-orange-300">Edit Mode</span>
+                            <div className="flex items-center space-x-2 px-3 py-1.5 bg-blue-base/10 dark:bg-blue-base/20 rounded-full">
+                                <div className="w-2 h-2 bg-blue-base rounded-full"></div>
+                                <span className="text-xs font-medium text-blue-base dark:text-blue-lighter">Edit Mode</span>
                             </div>
                         </div>
                     </div>
@@ -226,10 +228,10 @@ export default function EditOrganizationPage() {
             {/* Hero Section */}
             <div className="max-w-6xl mx-auto px-6 py-8">
                 <div className="text-center mb-8">
-                    <div className="inline-flex items-center justify-center w-16 h-16 bg-gradient-to-br from-orange-500 to-orange-600 rounded-2xl shadow-lg mb-4">
+                    <div className="inline-flex items-center justify-center w-16 h-16 bg-gradient-to-r from-blue-base to-blue-medium rounded-2xl mb-4">
                         <HiOutlineOfficeBuilding className="w-8 h-8 text-white" />
                     </div>
-                    <h1 className="text-3xl font-bold text-gray-900 dark:text-gray-100 mb-2">
+                    <h1 className="text-3xl font-bold bg-gradient-to-r from-blue-base to-blue-medium bg-clip-text text-transparent mb-2">
                         Edit Organization
                     </h1>
                     <p className="text-lg text-gray-600 dark:text-gray-400 max-w-2xl mx-auto">
@@ -238,13 +240,13 @@ export default function EditOrganizationPage() {
                 </div>
 
                 {/* Main Form Container */}
-                <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-xl border border-gray-200/50 dark:border-gray-700/50 overflow-hidden">
+                <div className="bg-white dark:bg-gray-900 rounded-2xl border border-gray-200 dark:border-gray-700 overflow-hidden">
                     <form onSubmit={handleSubmit} className="divide-y divide-gray-200 dark:divide-gray-700">
                         {/* Basic Information Section */}
-                        <div className="p-8">
+                        <div className="p-8 bg-gray-50 dark:bg-gray-800">
                             <div className="flex items-center space-x-3 mb-6">
-                                <div className="flex items-center justify-center w-10 h-10 bg-orange-100 dark:bg-orange-900/30 rounded-xl">
-                                    <div className="w-3 h-3 bg-orange-500 rounded-full"></div>
+                                <div className="w-8 h-8 bg-blue-base text-white rounded-lg flex items-center justify-center">
+                                    <HiOutlineOfficeBuilding className="w-4 h-4" />
                                 </div>
                                 <div>
                                     <h2 className="text-xl font-semibold text-gray-900 dark:text-gray-100">
@@ -262,7 +264,8 @@ export default function EditOrganizationPage() {
 
                                     {/* Organization Name */}
                                     <div className="space-y-3">
-                                        <label className="block text-sm font-semibold text-gray-900 dark:text-gray-100">
+                                        <label className="text-sm font-medium text-gray-700 dark:text-gray-300 flex items-center gap-2">
+                                            <span className="w-2 h-2 bg-blue-base rounded-full"></span>
                                             Organization Name *
                                         </label>
                                         <Input
@@ -284,11 +287,12 @@ export default function EditOrganizationPage() {
 
                                     {/* Description */}
                                     <div className="space-y-3">
-                                        <label className="block text-sm font-semibold text-gray-900 dark:text-gray-100">
+                                        <label className="text-sm font-medium text-gray-700 dark:text-gray-300 flex items-center gap-2">
+                                            <span className="w-2 h-2 bg-blue-base rounded-full"></span>
                                             Description *
                                         </label>
                                         <textarea
-                                            className="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-xl focus:ring-2 focus:ring-orange-500 focus:border-transparent dark:bg-gray-700/50 dark:text-gray-100 resize-none transition-all duration-200 text-base"
+                                            className="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-xl focus:ring-2 focus:ring-blue-base focus:border-transparent dark:bg-gray-700/50 dark:text-gray-100 resize-none transition-all duration-200 text-base"
                                             rows={4}
                                             placeholder="Describe the organization's purpose and scope..."
                                             value={formData.description}
@@ -308,7 +312,8 @@ export default function EditOrganizationPage() {
 
                                     {/* Logo URL */}
                                     <div className="space-y-3">
-                                        <label className="block text-sm font-semibold text-gray-900 dark:text-gray-100">
+                                        <label className="text-sm font-medium text-gray-700 dark:text-gray-300 flex items-center gap-2">
+                                            <span className="w-2 h-2 bg-blue-base rounded-full"></span>
                                             Logo URL <span className="text-gray-400 font-normal">(Optional)</span>
                                         </label>
                                         <Input
@@ -364,10 +369,12 @@ export default function EditOrganizationPage() {
                         </div>
 
                         {/* Access Permissions Section */}
-                        <div className="p-8">
+                        <div className="p-8 bg-gray-50 dark:bg-gray-800">
                             <div className="flex items-center space-x-3 mb-6">
-                                <div className="flex items-center justify-center w-10 h-10 bg-green-100 dark:bg-green-900/30 rounded-xl">
-                                    <div className="w-3 h-3 bg-green-500 rounded-full"></div>
+                                <div className="w-8 h-8 bg-blue-medium text-white rounded-lg flex items-center justify-center">
+                                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                                    </svg>
                                 </div>
                                 <div>
                                     <h2 className="text-xl font-semibold text-gray-900 dark:text-gray-100">
@@ -397,7 +404,7 @@ export default function EditOrganizationPage() {
                                             variant="solid"
                                             onClick={handleSelectAll}
                                             disabled={isSubmitting || filteredVesselGroups.length === 0}
-                                            className="text-xs px-3 py-1.5 bg-orange-600 hover:bg-orange-700 rounded-lg"
+                                            className="text-xs px-3 py-1.5 bg-blue-base hover:bg-blue-medium rounded-lg"
                                         >
                                             Select All
                                         </Button>
@@ -427,9 +434,9 @@ export default function EditOrganizationPage() {
                                 </div>
 
                                 {formData.permittedVesselGroups.length > 0 && (
-                                    <div className="bg-gradient-to-r from-orange-50 to-red-50 dark:from-orange-900/20 dark:to-red-900/20 rounded-xl p-4 border border-orange-200 dark:border-orange-800">
+                                    <div className="bg-blue-base/5 dark:bg-blue-base/10 rounded-xl p-4 border border-blue-base/20 dark:border-blue-base/30">
                                         <div className="flex items-center justify-between mb-3">
-                                            <h4 className="text-sm font-semibold text-orange-900 dark:text-orange-100">
+                                            <h4 className="text-sm font-semibold text-blue-base dark:text-blue-lighter">
                                                 Selected Groups ({formData.permittedVesselGroups.length})
                                             </h4>
                                             <Button
@@ -438,7 +445,7 @@ export default function EditOrganizationPage() {
                                                 variant="plain"
                                                 onClick={handleClearAllSelections}
                                                 disabled={isSubmitting}
-                                                className="text-xs text-orange-600 hover:text-orange-800 dark:text-orange-400 dark:hover:text-orange-200"
+                                                className="text-xs text-blue-base hover:text-blue-medium dark:text-blue-lighter dark:hover:text-blue-base"
                                             >
                                                 Remove all
                                             </Button>
@@ -474,9 +481,19 @@ export default function EditOrganizationPage() {
 
                                 <div className="bg-gray-50 dark:bg-gray-800/50 rounded-xl border border-gray-200 dark:border-gray-600 overflow-hidden">
                                     <div className="p-4 border-b border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-800">
-                                        <h4 className="text-sm font-semibold text-gray-900 dark:text-gray-100">
-                                            Available Vessel Groups
-                                        </h4>
+                                        <div className="flex items-center justify-between">
+                                            <div className="flex items-center gap-2">
+                                                <div className="w-2 h-2 bg-blue-base rounded-full"></div>
+                                                <h4 className="text-sm font-semibold text-gray-900 dark:text-gray-100">
+                                                    Available Vessel Groups
+                                                </h4>
+                                            </div>
+                                            {!isLoadingVesselGroups && (
+                                                <span className="text-xs text-gray-500 dark:text-gray-400">
+                                                    {filteredVesselGroups.length} groups
+                                                </span>
+                                            )}
+                                        </div>
                                         <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
                                             Click to select or deselect groups
                                         </p>
@@ -485,7 +502,7 @@ export default function EditOrganizationPage() {
                                     <div className="h-64 overflow-y-auto p-3">
                                         {isLoadingVesselGroups ? (
                                             <div className="flex items-center justify-center h-full">
-                                                <div className="animate-spin rounded-full h-8 w-8 border-2 border-orange-600 border-t-transparent"></div>
+                                                <div className="animate-spin rounded-full h-8 w-8 border-2 border-blue-base border-t-transparent"></div>
                                             </div>
                                         ) : filteredVesselGroups.length === 0 ? (
                                             <div className="flex flex-col items-center justify-center h-full text-center py-8">
@@ -574,26 +591,45 @@ export default function EditOrganizationPage() {
                         </div>
 
                         {/* Action Buttons */}
-                        <div className="p-8 bg-gray-50 dark:bg-gray-800/50">
-                            <div className="flex items-center justify-between">
-                                <Button
-                                    type="button"
-                                    variant="plain"
-                                    onClick={handleCancel}
-                                    disabled={isSubmitting}
-                                    className="px-6 py-3 text-gray-600 hover:text-gray-800 dark:text-gray-400 dark:hover:text-gray-200"
-                                >
-                                    Cancel
-                                </Button>
-                                <Button
-                                    type="submit"
-                                    variant="solid"
-                                    loading={isSubmitting}
-                                    disabled={isSubmitting}
-                                    className="px-8 py-3 bg-gradient-to-r from-orange-600 to-orange-700 hover:from-orange-700 hover:to-orange-800 text-white font-semibold rounded-xl shadow-lg hover:shadow-xl transition-all duration-200"
-                                >
-                                    {isSubmitting ? 'Updating Organization...' : 'Update Organization'}
-                                </Button>
+                        <div className="p-8 bg-white dark:bg-gray-900">
+                            <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
+                                {/* Status Indicators */}
+                                <div className="flex items-center gap-4">
+                                    <div className="flex items-center gap-2">
+                                        <div className={`w-3 h-3 rounded-full ${formData.name && formData.description ? 'bg-green-500 animate-pulse' : 'bg-gray-300'}`}></div>
+                                        <span className="text-sm text-gray-600 dark:text-gray-400">
+                                            Form: {formData.name && formData.description ? 'Complete' : 'Incomplete'}
+                                        </span>
+                                    </div>
+                                    <div className="flex items-center gap-2">
+                                        <div className={`w-3 h-3 rounded-full ${formData.permittedVesselGroups.length > 0 ? 'bg-blue-base' : 'bg-gray-300'}`}></div>
+                                        <span className="text-sm text-gray-600 dark:text-gray-400">
+                                            Groups: {formData.permittedVesselGroups.length} selected
+                                        </span>
+                                    </div>
+                                </div>
+
+                                {/* Action Buttons */}
+                                <div className="flex items-center gap-3">
+                                    <Button
+                                        type="button"
+                                        variant="plain"
+                                        onClick={handleCancel}
+                                        disabled={isSubmitting}
+                                        className="px-6 py-3 text-gray-600 hover:text-gray-800 dark:text-gray-400 dark:hover:text-gray-200"
+                                    >
+                                        Cancel
+                                    </Button>
+                                    <Button
+                                        type="submit"
+                                        variant="solid"
+                                        loading={isSubmitting}
+                                        disabled={isSubmitting}
+                                        className="px-8 py-3 bg-gradient-to-r from-blue-base to-blue-medium hover:from-blue-medium hover:to-blue-lighter text-white font-semibold rounded-xl transition-all duration-200"
+                                    >
+                                        {isSubmitting ? 'Updating Organization...' : 'Update Organization'}
+                                    </Button>
+                                </div>
                             </div>
                         </div>
                     </form>

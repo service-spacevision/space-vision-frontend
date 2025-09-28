@@ -35,7 +35,7 @@ export default function ManageOrganizationsContainer() {
         // setEditingOrganization(organization)
         // setFormMode('edit')
         // setIsFormOpen(true)
-        router.push(`/platform/access-control/manage-organizations/edit/${organization.id}`)
+        router.push(`/platform/access-control/manage-organizations/edit/${encodeURIComponent(organization.name)}`)
     }
 
     const handleAddUser = (organization: Organization) => {

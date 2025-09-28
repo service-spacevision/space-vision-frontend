@@ -23,7 +23,7 @@ export const organizationKeys = {
     list: (params: GetOrganizationsParams) => [...organizationKeys.lists(), params] as const,
     allOrganizations: () => [...organizationKeys.all, 'all-organizations'] as const,
     details: () => [...organizationKeys.all, 'detail'] as const,
-    detail: (id: number) => [...organizationKeys.details(), id] as const,
+    detail: (name: string) => [...organizationKeys.details(), name] as const,
 }
 
 // Get Organizations Query
@@ -49,11 +49,11 @@ export const useAllOrganizations = (enabled = true) => {
 }
 
 // Get Single Organization Query
-export const useOrganization = (id: number, enabled = true) => {
+export const useOrganization = (name: string, enabled = true) => {
     return useQuery({
-        queryKey: organizationKeys.detail(id),
-        queryFn: () => apiGetOrganization(id),
-        enabled: enabled && !!id,
+        queryKey: organizationKeys.detail(name),
+        queryFn: () => apiGetOrganization(name),
+        enabled: enabled && !!name,
         staleTime: 1000 * 60 * 5, // 5 minutes
         gcTime: 1000 * 60 * 10, // 10 minutes
     })
@@ -97,7 +97,7 @@ export const useUpdateOrganization = () => {
             queryClient.invalidateQueries({ queryKey: organizationKeys.lists() })
             queryClient.invalidateQueries({ queryKey: organizationKeys.allOrganizations() })
             // Invalidate specific organization detail if we have it cached
-            queryClient.invalidateQueries({ queryKey: organizationKeys.detail(variables.id) })
+            queryClient.invalidateQueries({ queryKey: organizationKeys.detail(variables.name) })
             toast.push(
                 <Notification title="Success" type="success">
                     Organization updated successfully.
@@ -121,12 +121,12 @@ export const useDeleteOrganization = () => {
     
     return useMutation({
         mutationFn: (id: number) => apiDeleteOrganization(id),
-        onSuccess: (data, variables) => {
+        onSuccess: () => {
             // Invalidate and refetch organizations
             queryClient.invalidateQueries({ queryKey: organizationKeys.lists() })
             queryClient.invalidateQueries({ queryKey: organizationKeys.allOrganizations() })
-            // Remove the specific organization from cache
-            queryClient.removeQueries({ queryKey: organizationKeys.detail(variables) })
+            // Remove all organization details from cache since we don't have the name
+            queryClient.removeQueries({ queryKey: organizationKeys.details() })
             toast.push(
                 <Notification title="Success" type="success">
                     Organization deleted successfully.
