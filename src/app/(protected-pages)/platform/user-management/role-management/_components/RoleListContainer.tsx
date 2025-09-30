@@ -6,11 +6,14 @@ import { Card } from '@/components/ui/Card'
 import { Button } from '@/components/ui/Button'
 import { Badge } from '@/components/ui/Badge'
 import { Spinner } from '@/components/ui/Spinner'
+import Notification from '@/components/ui/Notification'
+import toast from '@/components/ui/toast'
 import DataTable from '@/components/shared/DataTable'
 import Input from '@/components/ui/Input'
 import { motion, AnimatePresence } from 'framer-motion'
 import { HiOutlineUserGroup, HiOutlineSearch, HiOutlinePlus, HiOutlineShieldCheck, HiOutlineDotsVertical, HiOutlinePencil, HiOutlineTrash } from 'react-icons/hi'
 import { useRoles, useDeleteRole } from '../_api/useRoles'
+import DeleteRoleModal from './DeleteRoleModal'
 import type { Role } from '../types'
 import type { ColumnDef } from '@/components/shared/DataTable'
 import { Dropdown } from '@/components/ui'
@@ -18,17 +21,19 @@ import { Dropdown } from '@/components/ui'
 const RoleListContainer = () => {
     const router = useRouter()
     const [searchInput, setSearchInput] = useState('')
-    
+    const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false)
+    const [selectedRole, setSelectedRole] = useState<Role | null>(null)
+
     const { data: roles = [], isLoading, error } = useRoles()
     const deleteRoleMutation = useDeleteRole()
 
-    console.log({roles});
-    
+    console.log({ roles });
+
 
     // Filter roles based on search
     const filteredRoles = useMemo(() => {
         if (!searchInput.trim()) return roles
-        
+
         const search = searchInput.toLowerCase()
         return roles.filter((role) =>
             role.name.toLowerCase().includes(search) ||
@@ -45,13 +50,75 @@ const RoleListContainer = () => {
         router.push(`/platform/user-management/role-management/edit/${roleId}`)
     }, [router])
 
-    const handleDeleteRole = useCallback((roleId: number) => {
+    const handleDeleteRole = useCallback((role: Role) => {
+        setSelectedRole(role)
+        setIsDeleteModalOpen(true)
+    }, [])
+
+    const handleConfirmDelete = useCallback(async () => {
+        if (!selectedRole) return
+
+        const roleName = selectedRole.displayName
+
+        // Show loading toast
+        const loadingToastId = toast.push(
+            <Notification type="info">
+                Deleting role &ldquo;{roleName}&rdquo;...
+            </Notification>,
+            {
+                placement: 'top-center',
+            }
+        )
+
         try {
-            deleteRoleMutation.mutate(roleId)
+            await deleteRoleMutation.mutateAsync(selectedRole.id)
+            setIsDeleteModalOpen(false)
+            setSelectedRole(null)
+
+            // Remove loading toast and show success
+            if (loadingToastId) {
+                const resolvedId = await loadingToastId
+                if (resolvedId) {
+                    toast.remove(resolvedId)
+                }
+            }
+
+            toast.push(
+                <Notification type="success">
+                    Role &ldquo;{roleName}&rdquo; deleted successfully!
+                </Notification>,
+                {
+                    placement: 'top-center',
+                }
+            )
         } catch (error) {
-            console.error('Error deleting role:', error)
+            console.error('Failed to delete role:', error)
+
+            // Remove loading toast and show error
+            if (loadingToastId) {
+                const resolvedId = await loadingToastId
+                if (resolvedId) {
+                    toast.remove(resolvedId)
+                }
+            }
+
+            toast.push(
+                <Notification type="danger">
+                    Failed to delete role. Please try again.
+                </Notification>,
+                {
+                    placement: 'top-center',
+                }
+            )
         }
-    }, [deleteRoleMutation])
+    }, [selectedRole, deleteRoleMutation])
+
+    const handleCloseDeleteModal = useCallback(() => {
+        if (!deleteRoleMutation.isPending) {
+            setIsDeleteModalOpen(false)
+            setSelectedRole(null)
+        }
+    }, [deleteRoleMutation.isPending])
 
     const handleSearchChange = (value: string) => {
         setSearchInput(value)
@@ -80,7 +147,7 @@ const RoleListContainer = () => {
             <Dropdown.Item
                 onClick={(e) => {
                     e.stopPropagation()
-                    handleDeleteRole(role.id)
+                    handleDeleteRole(role)
                 }}
                 className="text-red-600 hover:text-red-700 hover:bg-red-50"
             >
@@ -134,7 +201,7 @@ const RoleListContainer = () => {
             cell: ({ row }) => {
                 const permissions = row.original.permissions
                 let permissionCount = 0
-                
+
                 if (permissions) {
                     try {
                         const apiPerms = Array.isArray(permissions.api_permissions) ? permissions.api_permissions : []
@@ -145,7 +212,7 @@ const RoleListContainer = () => {
                         permissionCount = 0
                     }
                 }
-                
+
                 return (
                     <div className="text-center">
                         <Badge className="bg-blue-100 text-blue-800 dark:bg-blue-900/20 dark:text-blue-300">
@@ -308,6 +375,15 @@ const RoleListContainer = () => {
                     </div>
                 </Card>
             </motion.div>
+
+            {/* Delete Role Modal */}
+            <DeleteRoleModal
+                isOpen={isDeleteModalOpen}
+                onClose={handleCloseDeleteModal}
+                onConfirm={handleConfirmDelete}
+                role={selectedRole}
+                loading={deleteRoleMutation.isPending}
+            />
         </div>
     )
 }

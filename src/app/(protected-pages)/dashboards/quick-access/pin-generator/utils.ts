@@ -6,6 +6,7 @@ import { StoredPin, PinData } from './types'
 export const transformPinDataToStoredPin = (pinData: PinData): StoredPin => {
     return {
         id: pinData.id?.toString() || `${Date.now()}-${Math.random()}`,
+        type: pinData.type,
         vesselName: pinData.vessel_name || 'N/A',
         vesselKITP: pinData.kitp,
         username: pinData.username,

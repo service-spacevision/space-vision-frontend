@@ -1,15 +1,11 @@
 import { z } from 'zod'
 
 export const crewLoginSchema = z.object({
-    hotspotUsername: z
-        .string()
-        .min(1, 'Hotspot Username is required')
-        .min(3, 'Username must be at least 3 characters')
-        .max(50, 'Username cannot exceed 50 characters')
-        .regex(/^[a-zA-Z0-9_-]+$/, 'Username can only contain letters, numbers, hyphens, and underscores')
+    username: z.string().min(1, 'Username is required'),
+    password: z.string().min(1, 'Password is required'),
 })
 
-export const validateCrewLogin = (data: { hotspotUsername: string }) => {
+export const validateCrewLogin = (data: { username: string; password: string }) => {
     try {
         crewLoginSchema.parse(data)
         return { isValid: true, errors: {} }

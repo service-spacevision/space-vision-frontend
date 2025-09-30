@@ -1,13 +1,15 @@
 'use client'
 
 import { useState, useMemo, useCallback, useRef, useEffect } from 'react'
-import { 
-    Button, 
-    Badge, 
+import {
+    Button,
+    Badge,
     Card,
     Input,
     Dropdown
 } from '@/components/ui'
+import Notification from '@/components/ui/Notification'
+import toast from '@/components/ui/toast'
 import DataTable from '@/components/shared/DataTable'
 import { ColumnDef } from '@tanstack/react-table'
 import { useUsers, useDeleteUser } from '../_api/useUsers'
@@ -16,6 +18,7 @@ import { HiTrash, HiOutlineDotsVertical, HiUser, HiSearch, HiOutlinePencil } fro
 import debounce from 'lodash/debounce'
 import { useSuperUser } from '@/hooks/useSuperUser'
 import EditUserModal from './EditUserModal'
+import DeleteUserModal from './DeleteUserModal'
 
 interface UserFilters {
     page: number
@@ -30,7 +33,7 @@ const UserTable = () => {
         pageSize: 10,
         search: ''
     })
-    
+
     // Search input state
     const [searchInput, setSearchInput] = useState('')
     const searchInputRef = useRef<HTMLInputElement>(null)
@@ -40,13 +43,17 @@ const UserTable = () => {
     const [editModalOpen, setEditModalOpen] = useState(false)
     const [selectedUser, setSelectedUser] = useState<User | null>(null)
 
+    // Delete modal state
+    const [deleteModalOpen, setDeleteModalOpen] = useState(false)
+    const [userToDelete, setUserToDelete] = useState<User | null>(null)
+
     // API hooks
     const { data: usersData, isLoading } = useUsers(filters)
     const deleteUserMutation = useDeleteUser()
-    
+
     // Permission checks
     const isSuperUser = useSuperUser()
-    
+
     const users = usersData?.data || []
     const totalItems = usersData?.pagination?.total || 0
 
@@ -118,7 +125,7 @@ const UserTable = () => {
     }, [])
 
     const getStatusBadgeClass = useCallback((isActive: boolean) => {
-        return isActive 
+        return isActive
             ? 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300 border border-green-200 dark:border-green-800'
             : 'bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-300 border border-gray-200 dark:border-gray-800'
     }, [])
@@ -131,15 +138,75 @@ const UserTable = () => {
         })
     }
 
-    const handleDeleteUser = useCallback(async (userId: number) => {
-        if (window.confirm('Are you sure you want to delete this user? This action cannot be undone.')) {
-            try {
-                await deleteUserMutation.mutateAsync(userId)
-            } catch (error) {
-                console.error('Failed to delete user:', error)
+    const handleDeleteUser = useCallback((user: User) => {
+        setUserToDelete(user)
+        setDeleteModalOpen(true)
+    }, [])
+
+    const handleConfirmDelete = useCallback(async () => {
+        if (!userToDelete) return
+
+        const userEmail = userToDelete.email
+
+        // Show loading toast
+        const loadingToastId = toast.push(
+            <Notification type="info">
+                Deleting user &ldquo;{userEmail}&rdquo;...
+            </Notification>,
+            {
+                placement: 'top-center',
             }
+        )
+
+        try {
+            await deleteUserMutation.mutateAsync(userToDelete.id)
+            setDeleteModalOpen(false)
+            setUserToDelete(null)
+
+            // Remove loading toast and show success
+            if (loadingToastId) {
+                const resolvedId = await loadingToastId
+                if (resolvedId) {
+                    toast.remove(resolvedId)
+                }
+            }
+
+            toast.push(
+                <Notification type="success">
+                    User &ldquo;{userEmail}&rdquo; deleted successfully!
+                </Notification>,
+                {
+                    placement: 'top-center',
+                }
+            )
+        } catch (error) {
+            console.error('Failed to delete user:', error)
+
+            // Remove loading toast and show error
+            if (loadingToastId) {
+                const resolvedId = await loadingToastId
+                if (resolvedId) {
+                    toast.remove(resolvedId)
+                }
+            }
+
+            toast.push(
+                <Notification type="danger">
+                    Failed to delete user. Please try again.
+                </Notification>,
+                {
+                    placement: 'top-center',
+                }
+            )
         }
-    }, [deleteUserMutation])
+    }, [userToDelete, deleteUserMutation])
+
+    const handleCloseDeleteModal = useCallback(() => {
+        if (!deleteUserMutation.isPending) {
+            setDeleteModalOpen(false)
+            setUserToDelete(null)
+        }
+    }, [deleteUserMutation.isPending])
 
     const handleEditUser = useCallback((user: User) => {
         setSelectedUser(user)
@@ -171,10 +238,10 @@ const UserTable = () => {
                     </Dropdown.Item>
                 )
             }
-            
-            
+
+
             <Dropdown.Item
-                onClick={() => handleDeleteUser(user.id)}
+                onClick={() => handleDeleteUser(user)}
                 className="text-red-600 hover:text-red-700 hover:bg-red-50"
             >
                 <HiTrash className="mr-2" />
@@ -214,7 +281,7 @@ const UserTable = () => {
             accessorKey: 'roleId',
             enableSorting: true,
             cell: ({ row }) => (
-                <Badge 
+                <Badge
                     className={getRoleBadgeClass(row.original.role.name)}
                 >
                     {/* {getRoleName(row.original.roleId)} */}
@@ -227,7 +294,7 @@ const UserTable = () => {
             accessorKey: 'isActive',
             enableSorting: true,
             cell: ({ row }) => (
-                <Badge 
+                <Badge
                     className={getStatusBadgeClass(row.original.isActive)}
                 >
                     {row.original.isActive ? 'Active' : 'Inactive'}
@@ -343,6 +410,15 @@ const UserTable = () => {
                     // Optionally refresh data or show success message
                     console.log('User updated successfully')
                 }}
+            />
+
+            {/* Delete User Modal */}
+            <DeleteUserModal
+                isOpen={deleteModalOpen}
+                onClose={handleCloseDeleteModal}
+                onConfirm={handleConfirmDelete}
+                user={userToDelete}
+                loading={deleteUserMutation.isPending}
             />
         </>
     )

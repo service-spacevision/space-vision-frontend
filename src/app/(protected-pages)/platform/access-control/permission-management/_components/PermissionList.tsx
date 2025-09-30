@@ -1,6 +1,6 @@
 'use client'
 
-import { useMemo, useCallback } from 'react'
+import { useMemo, useCallback, useState } from 'react'
 import { motion } from 'framer-motion'
 import { HiOutlinePlus, HiOutlineSearch, HiOutlinePencil, HiOutlineTrash, HiOutlineShieldCheck, HiOutlineDotsVertical } from 'react-icons/hi'
 import { Button } from '@/components/ui/Button'
@@ -8,8 +8,11 @@ import Input from '@/components/ui/Input'
 import { Card } from '@/components/ui/Card'
 import { Badge } from '@/components/ui/Badge'
 import { Dropdown } from '@/components/ui/Dropdown'
+import Notification from '@/components/ui/Notification'
+import toast from '@/components/ui/toast'
 import DataTable from '@/components/shared/DataTable'
 import { useDeletePermission, usePermissions } from '../_api/usePermission'
+import DeletePermissionModal from './DeletePermissionModal'
 import type { Permission } from '../types'
 import type { ColumnDef } from '@/components/shared/DataTable'
 
@@ -47,16 +50,83 @@ export default function PermissionList({
 
     const deletePermissionMutation = useDeletePermission()
 
+    // Delete modal state
+    const [deleteModalOpen, setDeleteModalOpen] = useState(false)
+    const [permissionToDelete, setPermissionToDelete] = useState<Permission | null>(null)
+
     const handleSearchChange = (value: string) => {
         onSearchChange(value)
     }
 
     const handleDelete = useCallback((permission: Permission) => {
-        if (confirm(`Are you sure you want to delete the permission "${permission.name}"? This action cannot be undone.`)) {
-            deletePermissionMutation.mutate(permission.id)
+        setPermissionToDelete(permission)
+        setDeleteModalOpen(true)
+    }, [])
+
+    const handleConfirmDelete = useCallback(async () => {
+        if (!permissionToDelete) return
+
+        const permissionName = permissionToDelete.name
+
+        // Show loading toast
+        const loadingToastId = toast.push(
+            <Notification type="info">
+                Deleting permission &ldquo;{permissionName}&rdquo;...
+            </Notification>,
+            {
+                placement: 'top-center',
+            }
+        )
+
+        try {
+            await deletePermissionMutation.mutateAsync(permissionToDelete.id)
+            setDeleteModalOpen(false)
+            setPermissionToDelete(null)
+
+            // Remove loading toast and show success
+            if (loadingToastId) {
+                const resolvedId = await loadingToastId
+                if (resolvedId) {
+                    toast.remove(resolvedId)
+                }
+            }
+
+            toast.push(
+                <Notification type="success">
+                    Permission &ldquo;{permissionName}&rdquo; deleted successfully!
+                </Notification>,
+                {
+                    placement: 'top-center',
+                }
+            )
+        } catch (error) {
+            console.error('Failed to delete permission:', error)
+
+            // Remove loading toast and show error
+            if (loadingToastId) {
+                const resolvedId = await loadingToastId
+                if (resolvedId) {
+                    toast.remove(resolvedId)
+                }
+            }
+
+            toast.push(
+                <Notification type="danger">
+                    Failed to delete permission. Please try again.
+                </Notification>,
+                {
+                    placement: 'top-center',
+                }
+            )
         }
-        
-    }, [deletePermissionMutation])
+    }, [permissionToDelete, deletePermissionMutation])
+
+    const handleCloseDeleteModal = useCallback(() => {
+        if (!deletePermissionMutation.isPending) {
+            setDeleteModalOpen(false)
+            setPermissionToDelete(null)
+        }
+    }, [deletePermissionMutation.isPending])
 
     const ActionDropdown = useCallback(({ permission }: { permission: Permission }) => (
         <Dropdown
@@ -335,6 +405,15 @@ export default function PermissionList({
                     />
                 </div>
             </Card>
+
+            {/* Delete Permission Modal */}
+            <DeletePermissionModal
+                isOpen={deleteModalOpen}
+                onClose={handleCloseDeleteModal}
+                onConfirm={handleConfirmDelete}
+                permission={permissionToDelete}
+                loading={deletePermissionMutation.isPending}
+            />
         </motion.div>
     )
 }

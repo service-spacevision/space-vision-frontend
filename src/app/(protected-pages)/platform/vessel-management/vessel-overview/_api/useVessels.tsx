@@ -78,18 +78,25 @@ export const useCreateVessel = () => {
             // Invalidate and refetch vessels
             queryClient.invalidateQueries({ queryKey: vesselKeys.lists() })
             toast.push(
-                <Notification title="Success" type="success">
+                <Notification type="success" title="Success" duration={5000} closable>
                     Vessel created successfully.
                 </Notification>,
+                {
+                    placement: 'top-center',
+                }
             )
         },
         onError: (error) => {
             console.error('Error creating vessel:', error)
             toast.push(
-                <Notification title="Error" type = "danger" >
-                { error.message || 'Failed to create vessel' }
-                </Notification>
+                <Notification type="danger" title='Error' duration={5000} closable>
+                    { error.message || 'Failed to create vessel' }
+                </Notification>,
+                {
+                    placement: 'top-center',
+                }
             )
+
         },
     })
 }
@@ -107,13 +114,24 @@ export const useUpdateVessel = () => {
             // Invalidate specific vessel detail if we have it cached
             queryClient.invalidateQueries({ queryKey: vesselKeys.detail(variables.id) })
             toast.push(
-                <Notification title="Success" type="success">
+                <Notification title="Success" type="success" duration={5000} closable>
                     Vessel updated successfully.
                 </Notification>,
+                {
+                    placement: 'top-center',
+                }
             )
         },
         onError: (error) => {
             console.error('Error updating vessel:', error)
+            toast.push(
+                <Notification type="danger" title='Error' duration={5000} closable>
+                    { error.message || 'Failed to update vessel' }
+                </Notification>,
+                {
+                    placement: 'top-center',
+                }
+            )
         },
     })
 }
@@ -130,17 +148,23 @@ export const useDeleteVessel = () => {
             // Remove the specific vessel from cache
             queryClient.removeQueries({ queryKey: vesselKeys.detail(variables) })
             toast.push(
-                <Notification title="Success" type="success">
+                <Notification type="success" title='Success' duration={5000} closable>
                     Vessel deleted successfully.
                 </Notification>,
+                {
+                    placement: 'top-center',
+                }
             )
         },
         onError: (error) => {
             console.error('Error deleting vessel:', error)
             toast.push(
-                <Notification title="Error" type = "danger" >
-                { error.message || 'Failed to delete vessel' }
-                </Notification>
+                <Notification type="danger" title='Error' duration={5000} closable>
+                    { error.message || 'Failed to delete vessel' }
+                </Notification>,
+                {
+                    placement: 'top-center',
+                }
             )
         },
     })

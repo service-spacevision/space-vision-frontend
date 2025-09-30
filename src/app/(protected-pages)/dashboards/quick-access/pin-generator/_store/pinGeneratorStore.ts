@@ -1,5 +1,6 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
+import type { GetPinsParams } from '../types'
 
 interface PinGeneratorState {
     // UI State
@@ -11,6 +12,9 @@ interface PinGeneratorState {
     currentPage: number
     pageSize: number
     
+    // Filter State
+    filters: Omit<GetPinsParams, 'page' | 'pageSize'>
+    
     // Success Modal State
     successModal: {
         isVisible: boolean
@@ -20,11 +24,18 @@ interface PinGeneratorState {
     
     // Actions
     setShowTable: (show: boolean) => void
+    toggleShowTable: () => void
     setIsGenerating: (generating: boolean) => void
     setVisiblePasswords: (visiblePasswords: Set<string>) => void
     togglePasswordVisibility: (pinId: string) => void
     setCurrentPage: (page: number) => void
     setPageSize: (size: number) => void
+    setFilters: (filters: Omit<GetPinsParams, 'page' | 'pageSize'>) => void
+    updateFilter: <K extends keyof Omit<GetPinsParams, 'page' | 'pageSize'>>(
+        key: K,
+        value: Omit<GetPinsParams, 'page' | 'pageSize'>[K]
+    ) => void
+    clearFilters: () => void
     showSuccessModal: (pinsGenerated: number, vesselName: string) => void
     hideSuccessModal: () => void
     reset: () => void
@@ -36,6 +47,7 @@ const initialState = {
     visiblePasswords: new Set<string>(),
     currentPage: 1,
     pageSize: 10,
+    filters: {},
     successModal: {
         isVisible: false,
         pinsGenerated: 0,
@@ -49,6 +61,8 @@ export const usePinGeneratorStore = create<PinGeneratorState>()(
             ...initialState,
 
             setShowTable: (showTable) => set({ showTable }),
+            
+            toggleShowTable: () => set((state) => ({ showTable: !state.showTable })),
             
             setIsGenerating: (isGenerating) => set({ isGenerating }),
             
@@ -68,6 +82,21 @@ export const usePinGeneratorStore = create<PinGeneratorState>()(
             setCurrentPage: (currentPage) => set({ currentPage }),
             
             setPageSize: (pageSize) => set({ pageSize }),
+            
+            setFilters: (filters) => set({ filters, currentPage: 1 }), // Reset to page 1 when filters change
+            
+            updateFilter: (key, value) => {
+                const { filters } = get()
+                const newFilters = { ...filters }
+                if (value === undefined || value === null || value === '') {
+                    delete newFilters[key]
+                } else {
+                    newFilters[key] = value
+                }
+                set({ filters: newFilters, currentPage: 1 })
+            },
+            
+            clearFilters: () => set({ filters: {}, currentPage: 1 }),
             
             showSuccessModal: (pinsGenerated, vesselName) => {
                 set({
@@ -96,6 +125,7 @@ export const usePinGeneratorStore = create<PinGeneratorState>()(
                 showTable: state.showTable,
                 currentPage: state.currentPage,
                 pageSize: state.pageSize,
+                filters: state.filters,
                 // Don't persist sensitive data like visible passwords
             }),
             // Custom storage to handle Set serialization

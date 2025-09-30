@@ -14,6 +14,7 @@ interface VesselOverviewState {
     isAddModalOpen: boolean
     isEditModalOpen: boolean
     isFilterModalOpen: boolean
+    isDeleteModalOpen: boolean
     selectedVessel: Vessel | null
     
     // Filters
@@ -39,6 +40,10 @@ interface VesselOverviewState {
     openFilterModal: () => void
     closeFilterModal: () => void
     
+    // Delete modal actions
+    openDeleteModal: (vessel: Vessel) => void
+    closeDeleteModal: () => void
+    
     // Vessel actions
     addVessel: (vessel: AddVesselFormData) => void
     updateVessel: (id: string, updates: Partial<Vessel>) => void
@@ -56,6 +61,7 @@ export const useVesselOverviewStore = create<VesselOverviewState>()(
             isAddModalOpen: false,
             isEditModalOpen: false,
             isFilterModalOpen: false,
+            isDeleteModalOpen: false,
             selectedVessel: null,
             filters: defaultFilters,
 
@@ -106,6 +112,16 @@ export const useVesselOverviewStore = create<VesselOverviewState>()(
             // Filter modal actions
             openFilterModal: () => set({ isFilterModalOpen: true }),
             closeFilterModal: () => set({ isFilterModalOpen: false }),
+
+            // Delete modal actions
+            openDeleteModal: (vessel) => set({ 
+                isDeleteModalOpen: true, 
+                selectedVessel: vessel 
+            }),
+            closeDeleteModal: () => set({ 
+                isDeleteModalOpen: false, 
+                selectedVessel: null 
+            }),
 
             // Vessel actions
             addVessel: (vesselData) => {

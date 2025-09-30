@@ -1,18 +1,21 @@
 'use client'
 
 import { useState, useMemo, useCallback, useRef, useEffect } from 'react'
-import { 
-    Button, 
+import {
+    Button,
     Card,
     Input,
     Dropdown
 } from '@/components/ui'
+import Notification from '@/components/ui/Notification'
+import toast from '@/components/ui/toast'
 import DataTable from '@/components/shared/DataTable'
 import { ColumnDef } from '@tanstack/react-table'
 import { useMikrotikVessels, useDeleteMikrotikVessel } from '../_api/useMikrotikVessels'
 import { useMikrotikVesselsStore } from '../_store'
 import { MikrotikVessel, MikrotikVesselFilters } from '../types'
 import { HiOutlineDotsVertical, HiPencil, HiTrash, HiSearch, HiServer } from 'react-icons/hi'
+import DeleteMikrotikVesselModal from './DeleteMikrotikVesselModal'
 import debounce from 'lodash/debounce'
 
 const MikrotikVesselsTable = () => {
@@ -23,7 +26,7 @@ const MikrotikVesselsTable = () => {
         vesselName: '',
         routerIp: ''
     })
-    
+
     // Search input states
     const [vesselNameInput, setVesselNameInput] = useState('')
     const [routerIpInput, setRouterIpInput] = useState('')
@@ -31,6 +34,10 @@ const MikrotikVesselsTable = () => {
     const routerIpInputRef = useRef<HTMLInputElement>(null)
     const [wasFocusedVesselName, setWasFocusedVesselName] = useState(false)
     const [wasFocusedRouterIp, setWasFocusedRouterIp] = useState(false)
+
+    // Delete modal state
+    const [deleteModalOpen, setDeleteModalOpen] = useState(false)
+    const [vesselToDelete, setVesselToDelete] = useState<MikrotikVessel | null>(null)
 
     // Store
     const { openEditModal } = useMikrotikVesselsStore()
@@ -43,7 +50,7 @@ const MikrotikVesselsTable = () => {
         routerIp: filters.routerIp || undefined,
     })
     const deleteVesselMutation = useDeleteMikrotikVessel()
-    
+
     const vessels = vesselsData?.data || []
     const totalItems = vesselsData?.pagination?.total || 0
 
@@ -117,15 +124,75 @@ const MikrotikVesselsTable = () => {
         openEditModal(vessel)
     }, [openEditModal])
 
-    const handleDeleteVessel = useCallback(async (vesselName: string) => {
-        if (window.confirm('Are you sure you want to delete this Mikrotik vessel? This action cannot be undone.')) {
-            try {
-                await deleteVesselMutation.mutateAsync(vesselName)
-            } catch (error) {
-                console.error('Failed to delete vessel:', error)
+    const handleDeleteVessel = useCallback((vessel: MikrotikVessel) => {
+        setVesselToDelete(vessel)
+        setDeleteModalOpen(true)
+    }, [])
+
+    const handleConfirmDelete = useCallback(async () => {
+        if (!vesselToDelete) return
+
+        const vesselName = vesselToDelete.vesselName
+
+        // Show loading toast
+        const loadingToastId = toast.push(
+            <Notification type="info">
+                Deleting Mikrotik vessel &ldquo;{vesselName}&rdquo;...
+            </Notification>,
+            {
+                placement: 'top-center',
             }
+        )
+
+        try {
+            await deleteVesselMutation.mutateAsync(vesselToDelete.vesselName)
+            setDeleteModalOpen(false)
+            setVesselToDelete(null)
+
+            // Remove loading toast and show success
+            if (loadingToastId) {
+                const resolvedId = await loadingToastId
+                if (resolvedId) {
+                    toast.remove(resolvedId)
+                }
+            }
+
+            toast.push(
+                <Notification type="success">
+                    Mikrotik vessel &ldquo;{vesselName}&rdquo; deleted successfully!
+                </Notification>,
+                {
+                    placement: 'top-center',
+                }
+            )
+        } catch (error) {
+            console.error('Failed to delete vessel:', error)
+
+            // Remove loading toast and show error
+            if (loadingToastId) {
+                const resolvedId = await loadingToastId
+                if (resolvedId) {
+                    toast.remove(resolvedId)
+                }
+            }
+
+            toast.push(
+                <Notification type="danger">
+                    Failed to delete Mikrotik vessel. Please try again.
+                </Notification>,
+                {
+                    placement: 'top-center',
+                }
+            )
         }
-    }, [deleteVesselMutation])
+    }, [vesselToDelete, deleteVesselMutation])
+
+    const handleCloseDeleteModal = useCallback(() => {
+        if (!deleteVesselMutation.isPending) {
+            setDeleteModalOpen(false)
+            setVesselToDelete(null)
+        }
+    }, [deleteVesselMutation.isPending])
 
     const ActionDropdown = useCallback(({ vessel }: { vessel: MikrotikVessel }) => (
         <Dropdown
@@ -144,7 +211,7 @@ const MikrotikVesselsTable = () => {
                 Edit Vessel
             </Dropdown.Item>
             <Dropdown.Item
-                onClick={() => handleDeleteVessel(vessel.vesselName)}
+                onClick={() => handleDeleteVessel(vessel)}
                 className="text-red-600 hover:text-red-700 hover:bg-red-50"
             >
                 <HiTrash className="mr-2" />
@@ -309,6 +376,15 @@ const MikrotikVesselsTable = () => {
                     }
                 />
             </div>
+
+            {/* Delete Mikrotik Vessel Modal */}
+            <DeleteMikrotikVesselModal
+                isOpen={deleteModalOpen}
+                onClose={handleCloseDeleteModal}
+                onConfirm={handleConfirmDelete}
+                vessel={vesselToDelete}
+                loading={deleteVesselMutation.isPending}
+            />
         </Card>
     )
 }
