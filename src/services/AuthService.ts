@@ -32,6 +32,7 @@ export async function apiSignIn(data: SignInCredential): Promise<SignInResponse>
                 avatar: user.profilePicture,
                 email: user.email,
                 organizationId: user.role.organizationId, // Include organizationId from role
+                role: user.role, // Preserve the complete role object
                 permissions: user.permissions ? {
                     component_permissions: user.permissions.component_permissions || [],
                     navigation_permissions: user.permissions.navigation_permissions || [],

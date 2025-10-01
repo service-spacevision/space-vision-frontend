@@ -78,7 +78,7 @@ const CrewDashboard = ({ loginData, onLogout }: CrewDashboardProps) => {
                 >
                     <div className="space-y-2">
                         <h1 className="text-4xl font-bold text-white">
-                            Welcome aboard, {currentSession[0]?.username || 'Crew Member'}!
+                            Welcome aboard, {data.vesselName || 'Crew Member'}!
                         </h1>
                         <div className="flex items-center space-x-4 text-blue-200">
                             <div className="flex items-center space-x-2">

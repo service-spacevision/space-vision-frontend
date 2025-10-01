@@ -16,7 +16,7 @@ import { useUsers, useDeleteUser } from '../_api/useUsers'
 import { User } from '../_services/usersService'
 import { HiTrash, HiOutlineDotsVertical, HiUser, HiSearch, HiOutlinePencil } from 'react-icons/hi'
 import debounce from 'lodash/debounce'
-import { useSuperUser } from '@/hooks/useSuperUser'
+import { useSystemUser } from '@/hooks/useSystemUser'
 import EditUserModal from './EditUserModal'
 import DeleteUserModal from './DeleteUserModal'
 
@@ -52,7 +52,10 @@ const UserTable = () => {
     const deleteUserMutation = useDeleteUser()
 
     // Permission checks
-    const isSuperUser = useSuperUser()
+    const isSystemUser = useSystemUser()
+
+    console.log({isSystemUser});
+    
 
     const users = usersData?.data || []
     const totalItems = usersData?.pagination?.total || 0
@@ -231,7 +234,7 @@ const UserTable = () => {
             }
         >
             {
-                isSuperUser && (
+                isSystemUser && (
                     <Dropdown.Item onClick={() => handleEditUser(user)}>
                         <HiOutlinePencil className="mr-2" />
                         Edit User
@@ -240,99 +243,110 @@ const UserTable = () => {
             }
 
 
-            <Dropdown.Item
-                onClick={() => handleDeleteUser(user)}
-                className="text-red-600 hover:text-red-700 hover:bg-red-50"
-            >
-                <HiTrash className="mr-2" />
-                Delete User
-            </Dropdown.Item>
+            {
+                isSystemUser && (
+                    <Dropdown.Item
+                        onClick={() => handleDeleteUser(user)}
+                        className="text-red-600 hover:text-red-700 hover:bg-red-50"
+                    >
+                        <HiTrash className="mr-2" />
+                        Delete User
+                    </Dropdown.Item>
+                )
+            }
         </Dropdown>
-    ), [handleEditUser, handleDeleteUser, isSuperUser])
+    ), [handleEditUser, handleDeleteUser, isSystemUser])
 
-    const columns = useMemo<ColumnDef<User>[]>(() => [
-        {
-            header: 'User Details',
-            accessorKey: 'email',
-            enableSorting: true,
-            cell: ({ row }) => {
-                const user = row.original
-                return (
-                    <div className="flex items-center space-x-3">
-                        <div className="flex-shrink-0">
-                            <div className="w-10 h-10 bg-blue-100 dark:bg-blue-900/20 rounded-lg flex items-center justify-center">
-                                <HiUser className="w-5 h-5 text-blue-600 dark:text-blue-400" />
+    const columns = useMemo<ColumnDef<User>[]>(() => {
+        const baseColumns: ColumnDef<User>[] = [
+            {
+                header: 'User Details',
+                accessorKey: 'email',
+                enableSorting: true,
+                cell: ({ row }) => {
+                    const user = row.original
+                    return (
+                        <div className="flex items-center space-x-3">
+                            <div className="flex-shrink-0">
+                                <div className="w-10 h-10 bg-blue-100 dark:bg-blue-900/20 rounded-lg flex items-center justify-center">
+                                    <HiUser className="w-5 h-5 text-blue-600 dark:text-blue-400" />
+                                </div>
+                            </div>
+                            <div className="flex-1 min-w-0">
+                                <div className="text-sm font-medium text-gray-900 dark:text-gray-100 truncate">
+                                    {user.email}
+                                </div>
+                                <div className="text-xs text-gray-500 dark:text-gray-400">
+                                    {user.fullName || user.username || 'No name'}
+                                </div>
                             </div>
                         </div>
-                        <div className="flex-1 min-w-0">
-                            <div className="text-sm font-medium text-gray-900 dark:text-gray-100 truncate">
-                                {user.email}
-                            </div>
-                            <div className="text-xs text-gray-500 dark:text-gray-400">
-                                {user.fullName || user.username || 'No name'}
-                            </div>
-                        </div>
+                    )
+                }
+            },
+            {
+                header: 'Role',
+                accessorKey: 'roleId',
+                enableSorting: true,
+                cell: ({ row }) => (
+                    <Badge
+                        className={getRoleBadgeClass(row.original.role.name)}
+                    >
+                        {/* {getRoleName(row.original.roleId)} */}
+                        {row.original.role.name}
+                    </Badge>
+                )
+            },
+            {
+                header: 'Status',
+                accessorKey: 'isActive',
+                enableSorting: true,
+                cell: ({ row }) => (
+                    <Badge
+                        className={getStatusBadgeClass(row.original.isActive)}
+                    >
+                        {row.original.isActive ? 'Active' : 'Inactive'}
+                    </Badge>
+                )
+            },
+            {
+                header: 'Last Login',
+                accessorKey: 'lastLoginAt',
+                enableSorting: true,
+                cell: ({ row }) => (
+                    <div className="text-sm text-gray-700 dark:text-gray-300">
+                        {row.original.lastLoginAt ? formatDate(row.original.lastLoginAt) : 'Never'}
+                    </div>
+                )
+            },
+            {
+                header: 'Created',
+                accessorKey: 'createdAt',
+                enableSorting: true,
+                cell: ({ row }) => (
+                    <div className="text-sm text-gray-700 dark:text-gray-300">
+                        {formatDate(row.original.createdAt)}
                     </div>
                 )
             }
-        },
-        {
-            header: 'Role',
-            accessorKey: 'roleId',
-            enableSorting: true,
-            cell: ({ row }) => (
-                <Badge
-                    className={getRoleBadgeClass(row.original.role.name)}
-                >
-                    {/* {getRoleName(row.original.roleId)} */}
-                    {row.original.role.name}
-                </Badge>
-            )
-        },
-        {
-            header: 'Status',
-            accessorKey: 'isActive',
-            enableSorting: true,
-            cell: ({ row }) => (
-                <Badge
-                    className={getStatusBadgeClass(row.original.isActive)}
-                >
-                    {row.original.isActive ? 'Active' : 'Inactive'}
-                </Badge>
-            )
-        },
-        {
-            header: 'Last Login',
-            accessorKey: 'lastLoginAt',
-            enableSorting: true,
-            cell: ({ row }) => (
-                <div className="text-sm text-gray-700 dark:text-gray-300">
-                    {row.original.lastLoginAt ? formatDate(row.original.lastLoginAt) : 'Never'}
-                </div>
-            )
-        },
-        {
-            header: 'Created',
-            accessorKey: 'createdAt',
-            enableSorting: true,
-            cell: ({ row }) => (
-                <div className="text-sm text-gray-700 dark:text-gray-300">
-                    {formatDate(row.original.createdAt)}
-                </div>
-            )
-        },
-        {
-            header: () => <div className="text-right">Actions</div>,
-            id: 'actions',
-            enableSorting: false,
-            maxSize: 100,
-            cell: ({ row }) => (
-                <div className="flex justify-end">
-                    <ActionDropdown user={row.original} />
-                </div>
-            )
+        ]
+
+        if (isSystemUser) {
+            baseColumns.push({
+                header: () => <div className="text-right">Actions</div>,
+                id: 'actions',
+                enableSorting: false,
+                maxSize: 100,
+                cell: ({ row }) => (
+                    <div className="flex justify-end">
+                        <ActionDropdown user={row.original} />
+                    </div>
+                )
+            })
         }
-    ], [ActionDropdown, getRoleBadgeClass, getStatusBadgeClass])
+
+        return baseColumns
+    }, [ActionDropdown, getRoleBadgeClass, getStatusBadgeClass, isSystemUser])
 
     const handlePaginationChange = useCallback((page: number) => {
         setFilters(prev => ({ ...prev, page }))

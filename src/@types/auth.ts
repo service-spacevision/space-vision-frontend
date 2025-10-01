@@ -67,6 +67,20 @@ export type SignInResponse = {
         avatar: string | null
         email: string
         organizationId?: number | null
+        role?: {
+            id: number
+            name: string
+            displayName: string
+            description: string
+            isActive: boolean
+            isSystem: boolean
+            createdAt: string
+            updatedAt: string
+            createdBy: number | null
+            organizationName: string | null
+            permittedVesselGroups: number[]
+            organizationId: number | null
+        }
         permissions?: {
             component_permissions: string[]
             navigation_permissions: string[]
@@ -110,6 +124,20 @@ export type User = {
     email?: string | null
     authority?: string[]
     organizationId?: number | null
+    role?: {
+        id: number
+        name: string
+        displayName: string
+        description: string
+        isActive: boolean
+        isSystem: boolean
+        createdAt: string
+        updatedAt: string
+        createdBy: number | null
+        organizationName: string | null
+        permittedVesselGroups: number[]
+        organizationId: number | null
+    }
     permissions?: {
         component_permissions: string[]
         navigation_permissions: string[]

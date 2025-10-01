@@ -10,7 +10,8 @@ import { useCreateOrganization, useUpdateOrganization } from '../_api/useOrganiz
 import { useAllVesselGroups } from '../../../vessel-management/group-overview/_api/useGroup'
 import type { VesselGroup } from '../../../vessel-management/group-overview/types'
 import type { 
-    Organization 
+    Organization,
+    UpdateOrganizationRequest
 } from '../_services/organizationService'
 
 // New interface for the updated organization request
@@ -156,10 +157,15 @@ export default function AddOrganizationModal({
                     await createOrganizationMutation.mutateAsync(submitData)
                     console.log('Organization created successfully!')
                 } else {
-                    await updateOrganizationMutation.mutateAsync({
-                        id: organization!.id,
-                        ...submitData
-                    })
+                    // For update, we need to use the original organization name as the identifier
+                    // and the form data contains the new values
+                    const updateData: UpdateOrganizationRequest = {
+                        name: organization!.name, // Use original name as identifier
+                        description: submitData.description,
+                        logo: submitData.logo,
+                        permittedVesselGroups: submitData.permittedVesselGroups
+                    }
+                    await updateOrganizationMutation.mutateAsync(updateData)
                     console.log('Organization updated successfully!')
                 }
                 

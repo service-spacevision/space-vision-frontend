@@ -274,8 +274,9 @@ export default function EditOrganizationPage() {
                                             value={formData.name}
                                             onChange={(e) => handleInputChange('name', e.target.value)}
                                             invalid={!!errors.name}
-                                            disabled={isSubmitting}
+                                            disabled
                                             className="h-12 text-base"
+                                            
                                         />
                                         {errors.name && (
                                             <p className="text-red-500 text-sm flex items-center gap-2">

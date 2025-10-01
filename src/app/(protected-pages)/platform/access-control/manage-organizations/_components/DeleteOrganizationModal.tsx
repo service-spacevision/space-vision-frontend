@@ -3,7 +3,7 @@
 import { Button } from '@/components/ui/Button'
 import { Badge } from '@/components/ui/Badge'
 import Dialog from '@/components/ui/Dialog'
-import { HiOutlineExclamationCircle, HiOutlineOfficeBuilding } from 'react-icons/hi'
+import { HiOutlineExclamationCircle } from 'react-icons/hi'
 import type { Organization } from '../_services/organizationService'
 
 interface DeleteOrganizationModalProps {

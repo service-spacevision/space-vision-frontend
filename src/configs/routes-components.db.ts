@@ -27,6 +27,15 @@ export const data = [
         description: 'Dashboard quick access page in dashboards section',
     },
     {
+        name: 'nav_vessel_status',
+        resource: 'Vessel Status',
+        action: 'view',
+        scope: 'organization',
+        category: 'navigation',
+        section: 'organization',
+        description: 'Vessel status page in dashboards section',
+    },
+    {
         name: 'nav_user_overview',
         resource: 'User Overview',
         action: 'view',
@@ -215,4 +224,15 @@ export const data = [
         section: 'organization',
         description: 'Permission management page under access control navigation',
     },
+
+    // Components
+    {
+        name: "comp_dashboard_analytic_overview",
+        resource: "Dashboard Analytic Overview Component",
+        action: "view",
+        scope: "organization",
+        category: "component",
+        section: "organization",
+        description: "Dashboard analytic overview component in dashboard analytic page",
+    }
 ];
