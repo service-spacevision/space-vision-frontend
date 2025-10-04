@@ -91,9 +91,17 @@ export interface GetGroupedVesselsResponse {
     success: boolean
     message: string
     data: GroupWithVessels[]
+    pagination: {
+        currentPage: number
+        pageSize: number
+        totalItems: number
+        totalPages: number
+    }
 }
 
 export interface GetGroupedVesselsParams {
     search?: string
     groupId?: number
+    currentPage?: number
+    pageSize?: number
 }

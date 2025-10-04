@@ -14,7 +14,7 @@ import type {
     GetOrganizationsParams,
     UpdateOrganizationRequest
 } from '../_services/organizationService'
-import { Notification, toast } from '@/components/ui'
+import { showErrorToast, showSuccessToast } from '@/utils/errorHandler'
 
 // Query Keys
 export const organizationKeys = {
@@ -69,19 +69,11 @@ export const useCreateOrganization = () => {
             // Invalidate and refetch organizations
             queryClient.invalidateQueries({ queryKey: organizationKeys.lists() })
             queryClient.invalidateQueries({ queryKey: organizationKeys.allOrganizations() })
-            toast.push(
-                <Notification title="Success" type="success">
-                    Organization created successfully.
-                </Notification>,
-            )
+            showSuccessToast('The organization has been created successfully.', 'Organization Created')
         },
         onError: (error) => {
             console.error('Error creating organization:', error)
-            toast.push(
-                <Notification title="Error" type="danger">
-                    {error.message || 'Failed to create organization'}
-                </Notification>,
-            )
+            showErrorToast(error, 'There was an error creating the organization.')
         },
     })
 }
@@ -98,19 +90,11 @@ export const useUpdateOrganization = () => {
             queryClient.invalidateQueries({ queryKey: organizationKeys.allOrganizations() })
             // Invalidate specific organization detail if we have it cached
             queryClient.invalidateQueries({ queryKey: organizationKeys.detail(variables.name) })
-            toast.push(
-                <Notification title="Success" type="success">
-                    Organization updated successfully.
-                </Notification>,
-            )
+            showSuccessToast('The organization has been updated successfully.', 'Organization Updated')
         },
         onError: (error) => {
             console.error('Error updating organization:', error)
-            toast.push(
-                <Notification title="Error" type="danger">
-                    {error.message || 'Failed to update organization'}
-                </Notification>,
-            )
+            showErrorToast(error, 'There was an error updating the organization.')
         },
     })
 }
@@ -127,19 +111,11 @@ export const useDeleteOrganization = () => {
             queryClient.invalidateQueries({ queryKey: organizationKeys.allOrganizations() })
             // Remove all organization details from cache since we don't have the name
             queryClient.removeQueries({ queryKey: organizationKeys.details() })
-            toast.push(
-                <Notification title="Success" type="success">
-                    Organization deleted successfully.
-                </Notification>,
-            )
+            showSuccessToast('The organization has been deleted successfully.', 'Organization Deleted')
         },
         onError: (error) => {
             console.error('Error deleting organization:', error)
-            toast.push(
-                <Notification title="Error" type="danger">
-                    {error.message || 'Failed to delete organization'}
-                </Notification>,
-            )
+            showErrorToast(error, 'There was an error deleting the organization.')
         },
     })
 }

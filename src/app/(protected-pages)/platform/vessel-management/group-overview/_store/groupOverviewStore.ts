@@ -40,7 +40,10 @@ export const useGroupOverviewStore = create<GroupOverviewState>()(
             selectedGroup: null,
             currentView: 'table' as ViewMode,
             filters: defaultFilters,
-            treeViewFilters: {},
+            treeViewFilters: {
+                currentPage: 1,
+                pageSize: 10
+            },
 
             // Filter actions
             updateFilter: (key, value) => set((state) => ({
@@ -55,7 +58,9 @@ export const useGroupOverviewStore = create<GroupOverviewState>()(
             updateTreeViewFilter: (key, value) => set((state) => ({
                 treeViewFilters: {
                     ...state.treeViewFilters,
-                    [key]: value
+                    [key]: value,
+                    // Reset page when changing search (except page itself)
+                    ...(key !== 'currentPage' && key !== 'pageSize' ? { currentPage: 1 } : {})
                 }
             })),
 

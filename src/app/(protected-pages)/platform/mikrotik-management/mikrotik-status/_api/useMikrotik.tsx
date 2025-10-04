@@ -7,7 +7,7 @@ import type {
     MikroTikVesselsParams 
 } from '@/app/(protected-pages)/platform/mikrotik-management/mikrotik-status/types'
 import { AddMikrotikVesselRequest, apiAddMikrotikVessel, apiDeleteMikrotikVessel, apiGetMikrotikStatus, apiGetMikrotikVessels, apiUpdateMikrotikVessel, UpdateMikrotikVesselRequest } from '../_services/MikrotikService'
-import { Notification, toast } from '@/components/ui'
+import { showErrorToast, showSuccessToast } from '@/utils/errorHandler'
 
 // Query Keys
 export const mikrotikKeys = {
@@ -76,19 +76,11 @@ export const useAddMikrotikVessel = () => {
             queryClient.invalidateQueries({ 
                 queryKey: mikrotikKeys.vessels() 
             })
-            toast.push(
-                <Notification title="Success" type='success'>
-                    MikroTik vessel added successfully.
-                </Notification>,
-            )
+            showSuccessToast('The MikroTik vessel has been added successfully.', 'Vessel Added')
         },
         onError: (error) => {
             console.error('Error adding MikroTik vessel:', error)
-            toast.push(
-                <Notification title="Error" type='danger'>
-                    Failed to add MikroTik vessel. Please try again.
-                </Notification>,
-            )
+            showErrorToast(error, 'There was an error adding the vessel.')
         },
     })
 }
@@ -104,9 +96,11 @@ export const useUpdateMikrotikVessel = () => {
             queryClient.invalidateQueries({ 
                 queryKey: mikrotikKeys.vessels() 
             })
+            showSuccessToast('The MikroTik vessel has been updated successfully.', 'Vessel Updated')
         },
         onError: (error) => {
             console.error('Error updating MikroTik vessel:', error)
+            showErrorToast(error, 'There was an error updating the vessel.')
         },
     })
 }
@@ -121,9 +115,11 @@ export const useDeleteMikrotikVessel = () => {
             queryClient.invalidateQueries({ 
                 queryKey: mikrotikKeys.vessels() 
             })
+            showSuccessToast('The MikroTik vessel has been deleted successfully.', 'Vessel Deleted')
         },
         onError: (error) => {
             console.error('Error deleting MikroTik vessel:', error)
+            showErrorToast(error, 'There was an error deleting the vessel.')
         },
     })
 }

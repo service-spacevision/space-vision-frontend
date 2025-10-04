@@ -49,7 +49,11 @@ export default function GroupOverviewContainer() {
     }, currentView === 'table')
 
     const { data: groupedVesselsData, isLoading: isLoadingGroupedVessels, error: groupedVesselsError } = useGroupedVessels(
-        treeViewFilters,
+        {
+            ...treeViewFilters,
+            currentPage: treeViewFilters.currentPage || 1,
+            pageSize: treeViewFilters.pageSize || 10,
+        },
         currentView === 'tree'
     )
 
@@ -101,6 +105,13 @@ export default function GroupOverviewContainer() {
         updateFilter('page', page)
         if (pageSize !== filters.pageSize) {
             updateFilter('pageSize', pageSize)
+        }
+    }
+
+    const handleTreeViewPaginationChange = (page: number, pageSize: number) => {
+        updateTreeViewFilter('currentPage', page)
+        if (pageSize !== (treeViewFilters.pageSize || 10)) {
+            updateTreeViewFilter('pageSize', pageSize)
         }
     }
 
@@ -349,7 +360,9 @@ export default function GroupOverviewContainer() {
                     groupedData={groupedVesselsData?.data || []}
                     loading={isLoadingGroupedVessels}
                     filters={treeViewFilters}
+                    totalItems={groupedVesselsData?.pagination?.totalItems || 0}
                     onSearchChange={(search) => updateTreeViewFilter('search', search)}
+                    onPaginationChange={handleTreeViewPaginationChange}
                     onEditGroup={handleEditGroupFromTree}
                     onDeleteGroup={handleDeleteGroupFromTree}
                 />

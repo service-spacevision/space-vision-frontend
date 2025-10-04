@@ -12,6 +12,7 @@ import {
   type ChangePasswordRequest,
   type GetUsersParams
 } from '../_services/usersService'
+import { showErrorToast, showSuccessToast } from '@/utils/errorHandler'
 
 // Query Keys
 export const userKeys = {
@@ -42,9 +43,12 @@ export const useCreateUser = () => {
       queryClient.invalidateQueries({ 
         queryKey: userKeys.all 
       })
+
+      showSuccessToast('The user has been created successfully.', 'User Created')
     },
-    onError: (error) => {
+    onError: (error: unknown) => {
       console.error('Error creating user:', error)
+      showErrorToast(error, 'There was an error creating the user.')
     },
   })
 }
@@ -61,9 +65,11 @@ export const useUpdateUser = () => {
       queryClient.invalidateQueries({ 
         queryKey: userKeys.all 
       })
+      showSuccessToast('The user has been updated successfully.', 'User Updated')
     },
-    onError: (error) => {
+    onError: (error: unknown) => {
       console.error('Error updating user:', error)
+      showErrorToast(error, 'There was an error updating the user.')
     },
   })
 }
@@ -79,9 +85,11 @@ export const useDeleteUser = () => {
       queryClient.invalidateQueries({ 
         queryKey: userKeys.all 
       })
+      showSuccessToast('The user has been deleted successfully.', 'User Deleted')
     },
-    onError: (error) => {
+    onError: (error: unknown) => {
       console.error('Error deleting user:', error)
+      showErrorToast(error, 'There was an error deleting the user.')
     },
   })
 }
@@ -90,8 +98,9 @@ export const useDeleteUser = () => {
 export const useChangePassword = () => {
   return useMutation({
     mutationFn: (data: ChangePasswordRequest) => apiChangePassword(data),
-    onError: (error) => {
+    onError: (error: unknown) => {
       console.error('Error changing password:', error)
+      showErrorToast(error, 'There was an error changing the password.')
     },
   })
 }

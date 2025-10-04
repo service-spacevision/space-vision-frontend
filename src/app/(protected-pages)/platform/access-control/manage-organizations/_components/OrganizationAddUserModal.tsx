@@ -48,7 +48,7 @@ const OrganizationAddUserModal = ({ isOpen, onClose, organization }: Organizatio
         }
     }, [organization])
 
-    const roleOptions: SelectOption[] = rolesData?.map((role: Role) => ({
+    const roleOptions: SelectOption[] = rolesData?.data?.map((role: Role) => ({
         value: role.id,
         label: role.displayName || role.name,
         description: role.description || `${role.displayName || role.name} role`

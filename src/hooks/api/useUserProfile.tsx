@@ -67,7 +67,7 @@ export const useUpdateUserProfile = () => {
       console.error('Error updating user profile:', error)
       toast.push(
         <Notification title="Update Failed" type="danger">
-          There was an error updating your profile. Please try again.
+          There was an error updating your profile. Please try again later.
         </Notification>
       )
     },
@@ -80,17 +80,19 @@ export const useChangePassword = () => {
     mutationFn: (passwordData: ChangePasswordRequest) => apiChangePassword(passwordData),
     onSuccess: () => {
       toast.push(
-        <Notification title="Password Changed" type="success">
+        <Notification title="Password Changed" type="success" duration={7000} closable>
           Your password has been changed successfully.
-        </Notification>
+        </Notification>,
+        { placement: 'top-center' },
       )
     },
     onError: (error) => {
       console.error('Error changing password:', error)
       toast.push(
-        <Notification title="Password Change Failed" type="danger">
+        <Notification title="Password Change Failed" type="danger" duration={7000} closable>
           There was an error changing your password. Please check your current password and try again.
-        </Notification>
+        </Notification>,
+        { placement: 'bottom-center' },
       )
     },
   })

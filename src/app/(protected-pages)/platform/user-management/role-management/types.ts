@@ -61,6 +61,22 @@ export interface ApiResponse<T> {
     data: T
 }
 
+export interface PaginatedApiResponse<T> {
+    success: boolean
+    message?: string
+    data: T
+    pagination: {
+        total: number
+        page: number
+        pageSize: number
+    }
+}
+
+export interface RolesPaginationParams {
+    currentPage?: number
+    pageSize?: number
+}
+
 export interface RoleState {
     roles: Role[]
     permissions: Permission[]

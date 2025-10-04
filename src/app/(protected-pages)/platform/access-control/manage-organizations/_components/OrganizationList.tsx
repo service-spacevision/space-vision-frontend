@@ -1,6 +1,6 @@
 'use client'
 
-import { useMemo, useCallback, useState } from 'react'
+import { useMemo, useCallback, useState, useEffect } from 'react'
 import { Card } from '@/components/ui/Card'
 import { Button } from '@/components/ui/Button'
 import { Input } from '@/components/ui/Input'
@@ -55,6 +55,13 @@ export default function OrganizationList({
 
     // Permission check
     const isSuperUser = useSuperUser()
+    
+    // Track hydration to prevent hydration mismatch
+    const [isHydrated, setIsHydrated] = useState(false)
+    
+    useEffect(() => {
+        setIsHydrated(true)
+    }, [])
 
     // Extract organizations from API response with memoization
     const organizations = useMemo(() => organizationsData?.data || [], [organizationsData?.data])
@@ -161,7 +168,7 @@ export default function OrganizationList({
                 Add User
             </Dropdown.Item>
 
-            {isSuperUser && (
+            {isHydrated && isSuperUser && (
                 <Dropdown.Item
                     onClick={() => handleDelete(organization)}
                     className="text-red-600 hover:text-red-700 hover:bg-red-50"
@@ -171,7 +178,7 @@ export default function OrganizationList({
                 </Dropdown.Item>
             )}
         </Dropdown>
-    ), [handleEdit, handleAddUser, handleDelete, isSuperUser])
+    ), [handleEdit, handleAddUser, handleDelete, isSuperUser, isHydrated])
 
     const columns = useMemo<ColumnDef<Organization>[]>(() => [
         {

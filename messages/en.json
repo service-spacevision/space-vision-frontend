@@ -87,8 +87,8 @@
             "permissionManagementDesc": "Manage user permissions"
         },
         "organizationManagement": {
-            "organizationManagement": "Organization Management",
-            "organizationOverview": "Organization Overview",
+            "organizationManagement": "Organization",
+            "organizationOverview": "Manage Organizations",
             "organizationManagementDesc": "Manage organizations",
             "organizationOverviewDesc": "Overview of all organizations"
         },

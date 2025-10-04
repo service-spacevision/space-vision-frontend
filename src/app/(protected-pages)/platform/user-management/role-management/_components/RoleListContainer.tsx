@@ -23,14 +23,21 @@ const RoleListContainer = () => {
     const [searchInput, setSearchInput] = useState('')
     const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false)
     const [selectedRole, setSelectedRole] = useState<Role | null>(null)
+    const [currentPage, setCurrentPage] = useState(1)
+    const [pageSize, setPageSize] = useState(10)
 
-    const { data: roles = [], isLoading, error } = useRoles()
+    const { data: rolesResponse, isLoading, error } = useRoles({ 
+        currentPage, 
+        pageSize 
+    })
     const deleteRoleMutation = useDeleteRole()
 
-    console.log({ roles });
+    const roles = useMemo(() => rolesResponse?.data || [], [rolesResponse?.data])
+    const pagination = rolesResponse?.pagination || { total: 0, page: 1, pageSize: 10 }
 
+    console.log({ roles, pagination });
 
-    // Filter roles based on search
+    // Filter roles based on search (client-side filtering for now)
     const filteredRoles = useMemo(() => {
         if (!searchInput.trim()) return roles
 
@@ -41,6 +48,16 @@ const RoleListContainer = () => {
             role.description.toLowerCase().includes(search)
         )
     }, [roles, searchInput])
+
+    // Pagination handlers
+    const handlePaginationChange = useCallback((page: number) => {
+        setCurrentPage(page)
+    }, [])
+
+    const handlePageSizeChange = useCallback((size: number) => {
+        setPageSize(size)
+        setCurrentPage(1) // Reset to first page when page size changes
+    }, [])
 
     const handleCreateRole = useCallback(() => {
         router.push('/platform/user-management/role-management/create')
@@ -74,6 +91,11 @@ const RoleListContainer = () => {
             await deleteRoleMutation.mutateAsync(selectedRole.id)
             setIsDeleteModalOpen(false)
             setSelectedRole(null)
+
+            // Check if we need to go back a page (if this was the last item on the current page)
+            if (roles.length === 1 && currentPage > 1) {
+                setCurrentPage(currentPage - 1)
+            }
 
             // Remove loading toast and show success
             if (loadingToastId) {
@@ -111,7 +133,7 @@ const RoleListContainer = () => {
                 }
             )
         }
-    }, [selectedRole, deleteRoleMutation])
+    }, [selectedRole, deleteRoleMutation, roles.length, currentPage])
 
     const handleCloseDeleteModal = useCallback(() => {
         if (!deleteRoleMutation.isPending) {
@@ -345,7 +367,7 @@ const RoleListContainer = () => {
                                 </div>
                                 <div>
                                     <h2 className="text-lg font-semibold text-gray-900 dark:text-gray-100 mb-1">
-                                        All Roles ({filteredRoles.length})
+                                        All Roles ({searchInput.trim() ? filteredRoles.length : pagination.total})
                                     </h2>
                                     <p className="text-sm text-gray-600 dark:text-gray-400">
                                         Manage role permissions and access controls
@@ -356,7 +378,7 @@ const RoleListContainer = () => {
                                 <div className="relative">
                                     <Input
                                         type="text"
-                                        placeholder="Search roles..."
+                                        placeholder="Search roles on this page..."
                                         value={searchInput}
                                         onChange={(e) => handleSearchChange(e.target.value)}
                                         className="pl-10 pr-4 py-2 w-64"
@@ -369,7 +391,15 @@ const RoleListContainer = () => {
                         {/* DataTable */}
                         <DataTable
                             columns={columns}
-                            data={filteredRoles}
+                            data={searchInput.trim() ? filteredRoles : roles}
+                            loading={isLoading}
+                            pagingData={{
+                                total: pagination.total,
+                                pageIndex: pagination.page,
+                                pageSize: pagination.pageSize,
+                            }}
+                            onPaginationChange={handlePaginationChange}
+                            onSelectChange={handlePageSizeChange}
                             className="border-0"
                         />
                     </div>

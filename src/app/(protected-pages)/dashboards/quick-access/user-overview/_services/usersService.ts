@@ -86,7 +86,7 @@ export interface GetUsersParams {
 export const apiGetUsers = async (params: GetUsersParams = {}): Promise<GetUsersResponse> => {
   const searchParams = new URLSearchParams()
   
-  if (params.page) searchParams.append('page', params.page.toString())
+  if (params.page) searchParams.append('currentPage', params.page.toString())
   if (params.pageSize) searchParams.append('pageSize', params.pageSize.toString())
   if (params.search) searchParams.append('search', params.search)
 

@@ -174,22 +174,22 @@ const platformNavigationConfig: NavigationTree[] = [
                     // },
                 ],
             },
-            {
-                key: 'nav_platform_telephony',
-                path: '',
-                title: 'Telephony',
-                translateKey: 'nav.telephony.telephony',
-                icon: 'telephony',
-                type: NAV_ITEM_TYPE_COLLAPSE,
-                authority: [],
-                meta: {
-                    description: {
-                        translateKey: 'nav.telephony.telephony',
-                        label: 'Telephony',
-                    },
-                },
-                subMenu: [],
-            },
+            // {
+            //     key: 'nav_platform_telephony',
+            //     path: '',
+            //     title: 'Telephony',
+            //     translateKey: 'nav.telephony.telephony',
+            //     icon: 'telephony',
+            //     type: NAV_ITEM_TYPE_COLLAPSE,
+            //     authority: [],
+            //     meta: {
+            //         description: {
+            //             translateKey: 'nav.telephony.telephony',
+            //             label: 'Telephony',
+            //         },
+            //     },
+            //     subMenu: [],
+            // },
             {
                 key: 'nav_platform_mikrotik_management',
                 path: '',
@@ -401,22 +401,22 @@ const platformNavigationConfig: NavigationTree[] = [
                         },
                         subMenu: [],
                     },
-                    {
-                        key: 'nav_platform_access_control_manage_organizations',
-                        path: `${PLATFORM_PREFIX_PATH}/access-control/manage-organizations`,
-                        title: 'Manage Organizations',
-                        translateKey: 'nav.accessControl.manageOrganizations',
-                        icon: 'manageOrganizations',
-                        type: NAV_ITEM_TYPE_ITEM,
-                        authority: [],
-                        meta: {
-                            description: {
-                                translateKey: 'nav.accessControl.manageOrganizationsDesc',
-                                label: 'Manage organizations and their permissions',
-                            },
-                        },
-                        subMenu: [],
-                    },
+                    // {
+                    //     key: 'nav_platform_access_control_manage_organizations',
+                    //     path: `${PLATFORM_PREFIX_PATH}/access-control/manage-organizations`,
+                    //     title: 'Manage Organizations',
+                    //     translateKey: 'nav.accessControl.manageOrganizations',
+                    //     icon: 'manageOrganizations',
+                    //     type: NAV_ITEM_TYPE_ITEM,
+                    //     authority: [],
+                    //     meta: {
+                    //         description: {
+                    //             translateKey: 'nav.accessControl.manageOrganizationsDesc',
+                    //             label: 'Manage organizations and their permissions',
+                    //         },
+                    //     },
+                    //     subMenu: [],
+                    // },
                     {
                         key: 'nav_platform_access_control_permission_management',
                         path: `${PLATFORM_PREFIX_PATH}/access-control/permission-management`,
@@ -453,7 +453,7 @@ const platformNavigationConfig: NavigationTree[] = [
                     {
                         key: 'nav_platform_organization_management_organization_overview',
                         path: `${PLATFORM_PREFIX_PATH}/access-control/manage-organizations`,
-                        title: 'Organization Overview',
+                        title: 'Manage Organizations',
                         translateKey: 'nav.organizationManagement.organizationOverview',
                         icon: 'organizationOverview',
                         type: NAV_ITEM_TYPE_ITEM,

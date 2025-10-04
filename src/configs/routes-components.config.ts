@@ -94,11 +94,6 @@ const allComponents = {
   comp_platform_access_control_permission_management_permissions: "Permissions",
   comp_platform_access_control_permission_management_roles: "Permission Roles",
   comp_platform_access_control_permission_management_policies: "Permission Policies",
-  
-  // Platform - Telephony Components
-  comp_platform_telephony_calls: "Call Management",
-  comp_platform_telephony_settings: "Telephony Settings",
-  comp_platform_telephony_logs: "Call Logs",
 };
 
 const RoutesData: RouteItem[] = [
@@ -182,18 +177,18 @@ const RoutesData: RouteItem[] = [
             path: "/dashboards/quick-access/user-overview",
             components: [
               {
-                id: "comp_dashboard_quick_access_user_overview_users",
-                name: "Users",
+                id: "comp_dashboard_quick_access_user_overview_users_container",
+                name: "Users Overview",
+                type: "container",
+              },
+              {
+                id: "comp_dashboard_quick_access_user_overview_add_new_user",
+                name: "Add New User",
                 type: "display",
               },
               {
-                id: "comp_dashboard_quick_access_user_overview_statistics",
-                name: "Statistics",
-                type: "display",
-              },
-              {
-                id: "comp_dashboard_quick_access_user_overview_activity",
-                name: "Activity",
+                id: "comp_dashboard_quick_access_user_overview_table",
+                name: "User Table",
                 type: "display",
               },
             ],
@@ -215,19 +210,22 @@ const RoutesData: RouteItem[] = [
           {
             id: "nav_platform_user_management_overview",
             name: "User Overview",
-            path: "/dashboards/quick-access/user-overview",
-            tab: [
+            path: "/platform/user-management/overview",
+            components: [
               {
-                id: "comp_platform_user_management_user_overview_list",
-                name: "User List",
+                id: "comp_dashboard_quick_access_user_overview_users",
+                name: "Users Overview",
+                type: "display",
               },
               {
-                id: "comp_platform_user_management_user_overview_details",
-                name: "User Details",
+                id: "comp_dashboard_quick_access_user_overview_add_new_user",
+                name: "Add New User",
+                type: "display",
               },
               {
-                id: "comp_platform_user_management_user_overview_permissions",
-                name: "User Permissions",
+                id: "comp_dashboard_quick_access_user_overview_table",
+                name: "User Table",
+                type: "display",
               },
             ],
           },
@@ -235,18 +233,21 @@ const RoutesData: RouteItem[] = [
             id: "nav_platform_user_management_role_management",
             name: "Role Management",
             path: "/platform/user-management/role-management",
-            tab: [
+            components: [
               {
-                id: "comp_platform_user_management_role_management_roles",
+                id: "comp_platform_user_management_role_management_roles_container",
                 name: "Roles",
+                type: "container",
               },
               {
-                id: "comp_platform_user_management_role_management_permissions",
-                name: "Permissions",
+                id: "comp_platform_user_management_role_management_create_role",
+                name: "Create Role",
+                type: "display",
               },
               {
-                id: "comp_platform_user_management_role_management_assignments",
-                name: "Role Assignments",
+                id: "comp_platform_user_management_role_management_role_table",
+                name: "Role Table",
+                type: "display",
               },
             ],
           },
@@ -261,20 +262,6 @@ const RoutesData: RouteItem[] = [
             id: "nav_platform_crew_management_crew_login",
             name: "Crew Login",
             path: "/platform/crew-management/crew-login",
-            tab: [
-              {
-                id: "comp_platform_crew_management_crew_login_active_sessions",
-                name: "Active Sessions",
-              },
-              {
-                id: "comp_platform_crew_management_crew_login_login_history",
-                name: "Login History",
-              },
-              {
-                id: "comp_platform_crew_management_crew_login_authentication",
-                name: "Authentication",
-              },
-            ],
           },
         ],
       },
@@ -287,62 +274,45 @@ const RoutesData: RouteItem[] = [
             id: "nav_platform_vessel_management_vessel_overview",
             name: "Vessel Overview",
             path: "/platform/vessel-management/vessel-overview",
-            tab: [
+            components: [
               {
-                id: "comp_platform_vessel_management_vessel_overview_list",
-                name: "Vessel List",
+                id: "comp_platform_vessel_management_vessel_overview_container",
+                name: "Vessel Overview Container",
+                type: "container",
               },
               {
-                id: "comp_platform_vessel_management_vessel_overview_details",
-                name: "Vessel Details",
+                id: "comp_platform_vessel_management_vessel_overview_add_vessel",
+                name: "Add Vessel",
+                type: "display",
               },
               {
-                id: "comp_platform_vessel_management_vessel_overview_monitoring",
-                name: "Monitoring",
-              },
-              {
-                id: "comp_platform_vessel_management_vessel_overview_maintenance",
-                name: "Maintenance",
-              },
+                id: "comp_platform_vessel_management_vessel_overview_table",
+                name: "Vessel Table",
+                type: "display",
+              }
             ],
           },
           {
             id: "nav_platform_vessel_management_group_overview",
             name: "Group Management",
             path: "/platform/vessel-management/group-overview",
-            tab: [
+            components: [
               {
-                id: "comp_platform_vessel_management_group_overview_groups",
-                name: "Groups",
+                id: "comp_platform_vessel_management_group_overview_container",
+                name: "Groups Container",
+                type: "container",
               },
               {
-                id: "comp_platform_vessel_management_group_overview_assignments",
-                name: "Group Assignments",
+                id: "comp_platform_vessel_management_group_overview_add_group",
+                name: "Add Group",
+                type: "display",
               },
               {
-                id: "comp_platform_vessel_management_group_overview_management",
-                name: "Group Management",
+                id: "comp_platform_vessel_management_group_overview_table",
+                name: "Group Table",
+                type: "display",
               },
             ],
-          },
-        ],
-      },
-      {
-        id: "nav_platform_telephony",
-        name: "Telephony",
-        path: "/platform/telephony",
-        tab: [
-          {
-            id: "comp_platform_telephony_calls",
-            name: "Call Management",
-          },
-          {
-            id: "comp_platform_telephony_settings",
-            name: "Telephony Settings",
-          },
-          {
-            id: "comp_platform_telephony_logs",
-            name: "Call Logs",
           },
         ],
       },
@@ -355,44 +325,33 @@ const RoutesData: RouteItem[] = [
             id: "nav_platform_mikrotik_management_mikrotik_status",
             name: "Mikrotik Status",
             path: "/platform/mikrotik-management/mikrotik-status",
-            tab: [
-              {
-                id: "comp_platform_mikrotik_management_mikrotik_status_overview",
-                name: "Mikrotik Overview",
-              },
-              {
-                id: "comp_platform_mikrotik_management_mikrotik_status_health",
-                name: "Health Status",
-              },
-              {
-                id: "comp_platform_mikrotik_management_mikrotik_status_performance",
-                name: "Performance",
-              },
-            ],
           },
           {
             id: "nav_platform_mikrotik_management_add_mikrotik_vessel",
             name: "Add Mikrotik Vessel",
             path: "/platform/mikrotik-management/add-mikrotik-vessel",
-            tab: [
-              {
-                id: "comp_platform_mikrotik_management_add_mikrotik_vessel_form",
-                name: "Add Vessel Form",
-              },
-              {
-                id: "comp_platform_mikrotik_management_add_mikrotik_vessel_configuration",
-                name: "Configuration",
-              },
-              {
-                id: "comp_platform_mikrotik_management_add_mikrotik_vessel_validation",
-                name: "Validation",
-              },
-            ],
           },
           {
             id: "nav_platform_mikrotik_management_mikrotik_vessels",
             name: "Mikrotik Vessel",
             path: "/platform/mikrotik-management/mikrotik-vessel",
+            components: [
+              {
+                id: "comp_platform_mikrotik_management_mikrotik_vessels_container",
+                name: "Mikrotik Vessel Container",
+                type: "container",
+              },
+              {
+                id: "comp_platform_mikrotik_management_mikrotik_vessels_add_vessel",
+                name: "Add Mikrotik Vessel",
+                type: "display",
+              },
+              {
+                id: "comp_platform_mikrotik_management_mikrotik_vessels_table",
+                name: "Mikrotik Vessel Table",
+                type: "display",
+              },
+            ],
           },
           {
             id: "nav_platform_mikrotik_management_hotspot",
@@ -403,20 +362,6 @@ const RoutesData: RouteItem[] = [
                 id: "nav_platform_mikrotik_management_hotspot_pin_generator",
                 name: "Pin Generator",
                 path: "/platform/quick-access/pin-generator",
-                tab: [
-                  {
-                    id: "comp_platform_mikrotik_management_hotspot_pin_generator_generator",
-                    name: "Pin Generator",
-                  },
-                  {
-                    id: "comp_platform_mikrotik_management_hotspot_pin_generator_history",
-                    name: "Generation History",
-                  },
-                  {
-                    id: "comp_platform_mikrotik_management_hotspot_pin_generator_settings",
-                    name: "Generator Settings",
-                  },
-                ],
               },
             ],
           },
@@ -424,20 +369,6 @@ const RoutesData: RouteItem[] = [
             id: "nav_platform_mikrotik_management_firewall",
             name: "Firewall",
             path: "/platform/quick-access/firewall",
-            tab: [
-              {
-                id: "comp_platform_mikrotik_management_firewall_rules",
-                name: "Firewall Rules",
-              },
-              {
-                id: "comp_platform_mikrotik_management_firewall_settings",
-                name: "Firewall Settings",
-              },
-              {
-                id: "comp_platform_mikrotik_management_firewall_monitoring",
-                name: "Firewall Monitoring",
-              },
-            ],
           },
         ],
       },
@@ -450,37 +381,26 @@ const RoutesData: RouteItem[] = [
             id: "nav_platform_access_control_group_permissions",
             name: "Group Permissions",
             path: "/platform/access-control/group-permissions",
-            tab: [
-              {
-                id: "comp_platform_access_control_group_permissions_groups",
-                name: "Permission Groups",
-              },
-              {
-                id: "comp_platform_access_control_group_permissions_assignments",
-                name: "Permission Assignments",
-              },
-              {
-                id: "comp_platform_access_control_group_permissions_management",
-                name: "Permission Management",
-              },
-            ],
           },
           {
             id: "nav_platform_access_control_manage_organizations",
             name: "Manage Organizations",
             path: "/platform/access-control/manage-organizations",
-            tab: [
+            components: [
               {
-                id: "comp_platform_access_control_manage_organizations_list",
-                name: "Organization List",
+                id: "comp_platform_access_control_manage_organizations_container",
+                name: "Organizations Container",
+                type: "container",
               },
               {
-                id: "comp_platform_access_control_manage_organizations_details",
-                name: "Organization Details",
+                id: "comp_platform_access_control_manage_organizations_add_organization",
+                name: "Add Organization",
+                type: "display",
               },
               {
-                id: "comp_platform_access_control_manage_organizations_settings",
-                name: "Organization Settings",
+                id: "comp_platform_access_control_manage_organizations_table",
+                name: "Organization Table",
+                type: "display",
               },
             ],
           },
@@ -488,18 +408,21 @@ const RoutesData: RouteItem[] = [
             id: "nav_platform_access_control_permission_management",
             name: "Permission Management",
             path: "/platform/access-control/permission-management",
-            tab: [
+            components: [
               {
-                id: "comp_platform_access_control_permission_management_permissions",
+                id: "comp_platform_access_control_permission_management_container",
                 name: "Permissions",
+                type: "container",
               },
               {
-                id: "comp_platform_access_control_permission_management_roles",
-                name: "Permission Roles",
+                id: "comp_platform_access_control_permission_management_create_permission",
+                name: "Create Permission",
+                type: "display",
               },
               {
-                id: "comp_platform_access_control_permission_management_policies",
-                name: "Permission Policies",
+                id: "comp_platform_access_control_permission_management_table",
+                name: "Permission Table",
+                type: "display",
               },
             ],
           },
@@ -507,21 +430,28 @@ const RoutesData: RouteItem[] = [
       },
       {
         id: "nav_platform_organization_management",
-        name: "Organization Management",
+        name: "Organization",
         path: "",
         children: [
           {
             id: "nav_platform_organization_management_organization_overview",
             name: "Organization Overview",
             path: "/platform/organization-management/organization-overview",
-            tab: [
+            components: [
               {
-                id: "comp_platform_organization_management_organization_overview_details",
+                id: "comp_platform_organization_management_organization_container",
                 name: "Overview Details",
+                type: "container",
               },
               {
-                id: "comp_platform_organization_management_organization_overview_settings",
-                name: "Overview Settings",
+                id: "comp_platform_organization_management_organization_create_new_organization",
+                name: "Create New Organization",
+                type: "display",
+              },
+              {
+                id: "comp_platform_organization_management_organization_table",
+                name: "Organization Table",
+                type: "display",
               },
             ],
           },

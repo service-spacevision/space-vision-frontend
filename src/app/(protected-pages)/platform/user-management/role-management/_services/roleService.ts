@@ -3,11 +3,13 @@
 import ApiService from '@/services/ApiService'
 import type { 
     ApiResponse,
+    PaginatedApiResponse,
     Permission, 
     VesselGroup, 
     Role, 
     CreateRoleRequest,
-    UpdateRoleRequest 
+    UpdateRoleRequest,
+    RolesPaginationParams
 } from '../types'
 
 export async function apiGetPermissions(
@@ -30,10 +32,11 @@ export async function apiGetVesselGroups(
     })
 }
 
-export async function apiGetRoles(): Promise<ApiResponse<Role[]>> {
-    return ApiService.fetchDataWithAxios<ApiResponse<Role[]>>({
+export async function apiGetRoles(params?: RolesPaginationParams): Promise<PaginatedApiResponse<Role[]>> {
+    return ApiService.fetchDataWithAxios<PaginatedApiResponse<Role[]>>({
         url: '/api/user-roles/',
         method: 'get',
+        params,
     })
 }
 
