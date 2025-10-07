@@ -15,6 +15,7 @@ import AddGroupModal from './AddGroupModal'
 import EditGroupModal from './EditGroupModal'
 import DeleteGroupModal from './DeleteGroupModal'
 import type { VesselGroup, AddGroupFormData, GroupWithVessels } from '../types'
+import { useComponentPermission } from '@/hooks/usePermissions'
 
 
 
@@ -39,6 +40,9 @@ export default function GroupOverviewContainer() {
         openDeleteModal,
         closeDeleteModal,
     } = useGroupOverviewStore()
+
+    // Check permissions
+    const { hasPermission: canCreateGroup, isLoading: createGroupPermissionLoading } = useComponentPermission('comp_platform_vessel_management_group_overview_add_group')
 
     // API hooks
     const { data: vesselGroupsData, isLoading, error: fetchError } = useVesselGroups({
@@ -295,13 +299,21 @@ export default function GroupOverviewContainer() {
                             Manage and organize your vessel groups for better fleet control
                         </p>
                     </div>
-                    <Button
-                        variant="solid"
-                        icon={<HiOutlinePlus />}
-                        disabled
-                    >
-                        Add New Group
-                    </Button>
+                   {
+                    createGroupPermissionLoading ? (
+                        <div className="w-32 h-10 bg-gray-200 dark:bg-gray-700 rounded-md animate-pulse"></div>
+                    ) : (
+                        canCreateGroup && (
+                            <Button
+                                variant="solid"
+                                onClick={openAddModal}
+                                icon={<HiOutlinePlus />}
+                                disabled={true}
+                            >
+                                Add New Group
+                            </Button>
+                        )
+                    )}
                 </div>
 
 
@@ -327,14 +339,20 @@ export default function GroupOverviewContainer() {
                         onViewChange={setCurrentView}
                         disabled={isLoading || isLoadingGroupedVessels}
                     />
-                    <Button
-                        variant="solid"
-                        onClick={openAddModal}
-                        icon={<HiOutlinePlus />}
-                        disabled={isLoading || isLoadingGroupedVessels}
-                    >
-                        Add New Group
-                    </Button>
+                    {createGroupPermissionLoading ? (
+                        <div className="w-32 h-10 bg-gray-200 dark:bg-gray-700 rounded-md animate-pulse"></div>
+                    ) : (
+                        canCreateGroup && (
+                            <Button
+                                variant="solid"
+                                onClick={openAddModal}
+                                icon={<HiOutlinePlus />}
+                                disabled={isLoading || isLoadingGroupedVessels}
+                            >
+                                Add New Group
+                            </Button>
+                        )
+                    )}
                 </div>
             </div>
 

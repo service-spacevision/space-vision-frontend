@@ -10,9 +10,11 @@ import type {
     ForgotPassword,
     ResetPassword,
     SignUpResponse,
+    MfaVerificationRequest,
+    MfaVerificationResponse,
 } from '@/@types/auth'
 
-export async function apiSignIn(data: SignInCredential): Promise<SignInResponse> {
+export async function apiSignIn(data: SignInCredential): Promise<SignInResponse & { mfaEnabled?: boolean }> {
     try {
         const response = await AxiosBase.post<BackendSignInResponse>('/api/auth/login', data)
         
@@ -20,11 +22,12 @@ export async function apiSignIn(data: SignInCredential): Promise<SignInResponse>
             throw new Error(response.data.message || 'Login failed')
         }
 
-        const { user, token } = response.data.data
+        const { user, token, mfaEnabled } = response.data.data
 
         // Transform backend response to our frontend format
         return {
             token,
+            mfaEnabled, // Include MFA enabled flag
             user: {
                 userId: user.id.toString(),
                 userName: user.username, // Use username instead of fullName
@@ -90,6 +93,23 @@ export async function apiGetProfile(): Promise<BackendProfileResponse> {
         
         if (!response.data.success || !response.data.data) {
             throw new Error(response.data.message || 'Failed to fetch profile')
+        }
+
+        return response.data
+    } catch (error) {
+        if (error instanceof AxiosError && error.response?.data?.message) {
+            throw new Error(error.response.data.message)
+        }
+        throw new Error('Network error or server unavailable')
+    }
+}
+
+export async function apiVerifyMfa(data: MfaVerificationRequest): Promise<MfaVerificationResponse> {
+    try {
+        const response = await AxiosBase.post<MfaVerificationResponse>('/api/auth/verify-mfa', data)
+        
+        if (!response.data.success) {
+            throw new Error(response.data.message || 'MFA verification failed')
         }
 
         return response.data

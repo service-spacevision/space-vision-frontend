@@ -9,6 +9,8 @@ interface AuthState {
     isAuthenticated: boolean
     isLoading: boolean
     permissionsLoading: boolean
+    mfaPending: boolean
+    pendingAuthData: { user: User; token: Token; callbackUrl?: string } | null
     
     // Actions
     setUser: (user: User | null) => void
@@ -19,6 +21,8 @@ interface AuthState {
     setLoading: (loading: boolean) => void
     setPermissionsLoading: (loading: boolean) => void
     updateUserPermissions: (permissions: User['permissions']) => void
+    setMfaPending: (pending: boolean, authData?: { user: User; token: Token; callbackUrl?: string }) => void
+    completeMfaAuth: () => void
 }
 
 // Helper function to manage auth cookies
@@ -36,12 +40,14 @@ const removeAuthCookie = () => {
 
 export const useAuthStore = create<AuthState>()(
     persist(
-        (set) => ({
+        (set, get) => ({
             user: null,
             token: null,
             isAuthenticated: false,
             isLoading: false,
             permissionsLoading: false,
+            mfaPending: false,
+            pendingAuthData: null,
 
             setUser: (user) => set({ 
                 user,
@@ -61,7 +67,9 @@ export const useAuthStore = create<AuthState>()(
                 set({ 
                     user, 
                     token, 
-                    isAuthenticated: true 
+                    isAuthenticated: true,
+                    mfaPending: false,
+                    pendingAuthData: null
                 })
                 if (token.accessToken) {
                     setAuthCookie(token.accessToken)
@@ -73,7 +81,9 @@ export const useAuthStore = create<AuthState>()(
                     user: null, 
                     token: null, 
                     isAuthenticated: false,
-                    permissionsLoading: false 
+                    permissionsLoading: false,
+                    mfaPending: false,
+                    pendingAuthData: null
                 })
                 removeAuthCookie()
             },
@@ -92,6 +102,27 @@ export const useAuthStore = create<AuthState>()(
             updateUserPermissions: (permissions) => set((state) => ({
                 user: state.user ? { ...state.user, permissions } : null
             })),
+
+            setMfaPending: (pending, authData) => set({ 
+                mfaPending: pending,
+                pendingAuthData: authData || null
+            }),
+
+            completeMfaAuth: () => {
+                const { pendingAuthData } = get()
+                if (pendingAuthData) {
+                    set({
+                        user: pendingAuthData.user,
+                        token: pendingAuthData.token,
+                        isAuthenticated: true,
+                        mfaPending: false,
+                        pendingAuthData: null
+                    })
+                    if (pendingAuthData.token.accessToken) {
+                        setAuthCookie(pendingAuthData.token.accessToken)
+                    }
+                }
+            },
         }),
         {
             name: 'auth-storage',
@@ -99,6 +130,8 @@ export const useAuthStore = create<AuthState>()(
                 user: state.user,
                 token: state.token,
                 isAuthenticated: state.isAuthenticated,
+                mfaPending: state.mfaPending,
+                pendingAuthData: state.pendingAuthData,
             }),
         }
     )

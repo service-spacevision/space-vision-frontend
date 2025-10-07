@@ -43,9 +43,9 @@ export function usePermissions(): UsePermissionsReturn {
                     const { permissions } = profileResponse.data
                     
                     updateUserPermissions({
-                        component_permissions: permissions.component_permissions || [],
-                        navigation_permissions: permissions.navigation_permissions || [],
-                        api_permissions: permissions.api_permissions || null,
+                        component_permissions: permissions?.component_permissions || [],
+                        navigation_permissions: permissions?.navigation_permissions || [],
+                        api_permissions: permissions?.api_permissions || null,
                     })
                 } catch (error) {
                     console.error('Failed to fetch user permissions:', error)

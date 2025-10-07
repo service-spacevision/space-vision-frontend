@@ -35,7 +35,7 @@ export default function MikroTikStatusContainer() {
     const [searchInput, setSearchInput] = useState('')
     const [debouncedSearch, setDebouncedSearch] = useState('')
     const [currentPage, setCurrentPage] = useState(1)
-    const [pageSize] = useState(10)
+    const [pageSize, setPageSize] = useState(10)
     const searchInputRef = useRef<HTMLInputElement>(null)
     const [wasFocused, setWasFocused] = useState(false)
 
@@ -53,12 +53,10 @@ export default function MikroTikStatusContainer() {
         return () => clearTimeout(timer)
     }, [searchInput])
 
-    // Reset pagination when search changes
+    // Reset pagination when search actually changes
     useEffect(() => {
-        if (debouncedSearch !== searchInput) {
-            setCurrentPage(1)
-        }
-    }, [debouncedSearch, searchInput])
+        setCurrentPage(1)
+    }, [debouncedSearch])
 
     // Preserve focus after re-renders
     useEffect(() => {
@@ -102,6 +100,7 @@ export default function MikroTikStatusContainer() {
             selectedVessel: value,
             showStatus: false
         }))
+        setCurrentPage(1) // Reset pagination when vessel changes
     }
 
     const handleModeChange = (value: string) => {
@@ -109,10 +108,16 @@ export default function MikroTikStatusContainer() {
             ...prev,
             mode: value as 'This Session' | 'All Time'
         }))
+        setCurrentPage(1) // Reset pagination when mode changes
     }
 
     const handleSearchChange = (value: string) => {
         setSearchInput(value)
+    }
+
+    const handlePageSizeChange = (newPageSize: number) => {
+        setPageSize(newPageSize)
+        setCurrentPage(1) // Reset to first page when changing page size
     }
 
     // Handle focus events
@@ -549,6 +554,7 @@ export default function MikroTikStatusContainer() {
                                     data={mikrotikData?.data || []}
                                     loading={state.loading}
                                     noData={(mikrotikData?.data?.length || 0) === 0 && !state.loading}
+                                    pageSizes={[5, 10, 20, 50]}
                                     pagingData={mikrotikData?.pagination ? {
                                         total: mikrotikData.pagination.total,
                                         pageIndex: mikrotikData.pagination.currentPage,
@@ -558,9 +564,10 @@ export default function MikroTikStatusContainer() {
                                         pageIndex: currentPage,
                                         pageSize: pageSize,
                                     }}
-                                    onPaginationChange={(pageIndex) => {
-                                        setCurrentPage(pageIndex)
+                                    onPaginationChange={(page) => {
+                                        setCurrentPage(page)
                                     }}
+                                    onSelectChange={handlePageSizeChange}
                                     customNoDataIcon={
                                         <div className="text-center py-12">
                                             <HiOutlineWifi className="mx-auto h-12 w-12 text-gray-400 dark:text-gray-500" />

@@ -48,6 +48,7 @@ export interface User {
   passwordResetToken: string | null
   passwordResetExpires: string | null
   mfaEnabled: boolean
+  mfaRegenerate: boolean
   mfaSecret: string | null
   lastLoginAt: string | null
   profilePicture: string | null
@@ -110,6 +111,8 @@ export interface UpdateUserRequest {
   isActive?: boolean
   roleId?: number
   password?: string
+  mfaEnabled?: boolean
+  mfaRegenerate?: boolean
 }
 
 export interface UpdateUserResponse {

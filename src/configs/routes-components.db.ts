@@ -224,6 +224,26 @@ export const data = [
         section: 'organization',
         description: 'Permission management page under access control navigation',
     },
+    {
+        name: 'nav_platform_organization_management',
+        resource: 'Platform Organization Management',
+        action: 'view',
+        scope: 'organization',
+        category: 'navigation',
+        section: 'organization',
+        description: 'Organization management section in platform navigation',
+    },
+    {
+        name: 'nav_platform_organization_management_organization_overview',
+        resource: 'Organization Overview',
+        action: 'view',
+        scope: 'organization',
+        category: 'navigation',
+        section: 'organization',
+        description: 'Organization overview page under organization management navigation',
+    },
+
+    // --------------------------------------------------------------------------
 
     // Components
     {

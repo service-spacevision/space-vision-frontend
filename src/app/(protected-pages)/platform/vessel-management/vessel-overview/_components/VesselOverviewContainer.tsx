@@ -13,6 +13,7 @@ import EditVesselModal from './EditVesselModal'
 import FilterModal from './FilterModal'
 import DeleteVesselModal from './DeleteVesselModal'
 import type { Vessel, GetVesselsParams, AddVesselFormData, UpdateVesselFormData, VesselFilterOptions } from '../types'
+import { useComponentPermission } from '@/hooks/usePermissions'
 
 export default function VesselOverviewContainer() {
     const {
@@ -34,6 +35,9 @@ export default function VesselOverviewContainer() {
         openDeleteModal,
         closeDeleteModal,
     } = useVesselOverviewStore()
+
+    // Check permissions
+    const { hasPermission: canCreateVessel, isLoading: createVesselPermissionLoading } = useComponentPermission('comp_platform_vessel_management_vessel_overview_add_vessel')
 
     // Prepare API params from filters
     const apiParams: GetVesselsParams = useMemo(() => ({
@@ -180,14 +184,20 @@ export default function VesselOverviewContainer() {
                     >
                         Filters
                     </Button>
-                    <Button
-                        variant="solid"
-                        onClick={openAddModal}
-                        icon={<HiOutlinePlus />}
-                        disabled={isLoading}
-                    >
-                        Add New Vessel
-                    </Button>
+                    {createVesselPermissionLoading ? (
+                        <div className="w-10 h-10 bg-gray-200 text-gray-400 rounded-md animate-pulse"></div>
+                    ) : (
+                        canCreateVessel && (
+                            <Button
+                                variant="solid"
+                                onClick={openAddModal}
+                                icon={<HiOutlinePlus />}
+                                disabled={isLoading}
+                            >
+                                Add New Vessel
+                            </Button>
+                        )
+                    )}
                 </div>
             </div>
 

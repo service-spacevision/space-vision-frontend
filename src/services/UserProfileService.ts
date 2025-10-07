@@ -35,6 +35,7 @@ export interface UserProfile {
     isActive: boolean
     isEmailVerified: boolean
     mfaEnabled: boolean
+    mfaSecret: boolean | string // Can be boolean or string from API
     lastLoginAt: string | null
     profilePicture: string | null
     bio: string | null
@@ -58,12 +59,17 @@ export interface UpdateUserProfileRequest {
     bio?: string
     isActive?: boolean
     roleId?: number
+    mfaEnabled?: boolean
+    mfaRegenerate?: boolean
+    preferences?: Record<string, unknown>
 }
 
 export interface UpdateUserProfileResponse {
     success: boolean
     message: string
-    data?: Partial<UserProfile>
+    data?: Partial<UserProfile> & {
+        totpUrl?: string
+    }
 }
 
 export interface ChangePasswordRequest {

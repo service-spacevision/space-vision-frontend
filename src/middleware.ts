@@ -19,8 +19,14 @@ export default function middleware(request: NextRequest) {
 
     const isPublicRoute = publicRoutes.includes(nextUrl.pathname)
     const isAuthRoute = authRoutes.includes(nextUrl.pathname)
+    const isMfaVerifyRoute = nextUrl.pathname === '/mfa-verify'
 
     if (isAuthRoute) {
+        // Allow access to MFA verify route even if signed in (for MFA pending state)
+        if (isMfaVerifyRoute) {
+            return NextResponse.next()
+        }
+        
         if (isSignedIn) {
             /** Redirect to authenticated entry path if signed in & path is auth route */
             return NextResponse.redirect(

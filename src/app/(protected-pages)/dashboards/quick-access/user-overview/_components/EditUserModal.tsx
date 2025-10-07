@@ -36,6 +36,8 @@ interface FormData {
     isActive: boolean
     roleId: number | undefined
     password: string
+    mfaEnabled: boolean
+    mfaRegenerate: boolean
 }
 
 export default function EditUserModal({ isOpen, onClose, user, onSuccess }: EditUserModalProps) {
@@ -47,7 +49,9 @@ export default function EditUserModal({ isOpen, onClose, user, onSuccess }: Edit
         preferences: {},
         isActive: true,
         roleId: 1,
-        password: ''
+        password: '',
+        mfaEnabled: false,
+        mfaRegenerate: false
     })
     const { data: rolesData, isLoading: rolesLoading } = useUserRoles()
     const [isLoading, setIsLoading] = useState(false)
@@ -64,7 +68,9 @@ export default function EditUserModal({ isOpen, onClose, user, onSuccess }: Edit
                 preferences: user.preferences || {},
                 isActive: user.isActive,
                 roleId: user.roleId,
-                password: ''
+                password: '',
+                mfaEnabled: user.mfaEnabled || false,
+                mfaRegenerate: user?.mfaRegenerate || false
             })
         }
     }, [user, isOpen])
@@ -103,6 +109,8 @@ export default function EditUserModal({ isOpen, onClose, user, onSuccess }: Edit
             // Always include these as they have meaningful values
             payload.isActive = formData.isActive
             payload.roleId = formData.roleId ?? undefined
+            payload.mfaEnabled = formData.mfaEnabled
+            payload.mfaRegenerate = formData.mfaRegenerate
 
             await updateUserMutation.mutateAsync({
                 userId: user.id,
@@ -257,6 +265,32 @@ export default function EditUserModal({ isOpen, onClose, user, onSuccess }: Edit
                                     placeholder="Enter new password"
                                     disabled={isLoading}
                                 />
+                            </FormItem>
+
+                            <FormItem label="Multi-Factor Authentication">
+                                <div className="flex items-center gap-3 mt-2">
+                                    <Switcher
+                                        checked={formData.mfaEnabled}
+                                        onChange={(checked) => handleInputChange('mfaEnabled', checked)}
+                                        disabled={isLoading}
+                                    />
+                                    <span className="text-sm text-gray-600 dark:text-gray-400">
+                                        {formData.mfaEnabled ? 'Enabled' : 'Disabled'}
+                                    </span>
+                                </div>
+                            </FormItem>
+
+                            <FormItem label="Regenerate MFA Secret">
+                                <div className="flex items-center gap-3 mt-2">
+                                    <Switcher
+                                        checked={formData.mfaRegenerate}
+                                        onChange={(checked) => handleInputChange('mfaRegenerate', checked)}
+                                        disabled={isLoading}
+                                    />
+                                    <span className="text-sm text-gray-600 dark:text-gray-400">
+                                        {formData.mfaRegenerate ? 'Will regenerate MFA secret' : 'Keep current MFA secret'}
+                                    </span>
+                                </div>
                             </FormItem>
                         </div>
                     </div>

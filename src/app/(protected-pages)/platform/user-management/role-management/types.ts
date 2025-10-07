@@ -75,6 +75,7 @@ export interface PaginatedApiResponse<T> {
 export interface RolesPaginationParams {
     currentPage?: number
     pageSize?: number
+    search?: string
 }
 
 export interface RoleState {

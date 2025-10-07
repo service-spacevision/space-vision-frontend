@@ -12,6 +12,8 @@ export type BackendUser = {
     isActive: boolean
     isEmailVerified: boolean
     mfaEnabled: boolean
+    mfaSecret?: string | boolean
+    organizationId?: number
     lastLoginAt: string
     profilePicture: string | null
     bio: string | null
@@ -39,7 +41,7 @@ export type BackendUser = {
         component_permissions: string[]
         navigation_permissions: string[]
         updatedAt: string
-    }
+    } | null
 }
 
 export type BackendSignInResponse = {
@@ -48,7 +50,8 @@ export type BackendSignInResponse = {
     data?: {
         user: BackendUser
         token: string
-        sessionId: string
+        sessionId: number
+        mfaEnabled?: boolean
     }
 }
 
@@ -108,6 +111,15 @@ export type ResetPassword = {
     newPassword: string
     confirmPassword: string
     token: string
+}
+
+export type MfaVerificationRequest = {
+    mfaCode: string
+}
+
+export type MfaVerificationResponse = {
+    success: boolean
+    message: string
 }
 
 export type AuthRequestStatus = 'success' | 'failed' | ''

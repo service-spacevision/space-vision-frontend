@@ -57,9 +57,15 @@ export const useUpdateUserProfile = () => {
           return oldData
         })
       }
+      
+      // Show success notification with additional MFA info if totpUrl is present
+      const successMessage = response.data?.totpUrl 
+        ? "Profile updated successfully. Please scan the QR code with your authenticator app."
+        : "Your profile has been updated successfully."
+        
       toast.push(
         <Notification title="Profile Updated" type="success">
-          Your profile has been updated successfully.
+          {successMessage}
         </Notification>
       )
     },
