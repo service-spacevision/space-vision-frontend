@@ -4,7 +4,7 @@ import Drawer from '@/components/ui/Drawer'
 import NavToggle from '@/components/shared/NavToggle'
 import { DIR_RTL } from '@/constants/theme.constant'
 import withHeaderItem, { WithHeaderItemProps } from '@/utils/hoc/withHeaderItem'
-import useNavigation from '@/utils/hooks/useNavigation'
+import { useNavigation } from '@/components/template/Navigation/NavigationContext'
 import useTheme from '@/utils/hooks/useTheme'
 import useCurrentSession from '@/utils/hooks/useCurrentSession'
 import queryRoute from '@/utils/queryRoute'
@@ -50,7 +50,7 @@ const MobileNav = ({
 
     const { session } = useCurrentSession()
 
-    const { navigationTree } = useNavigation()
+    const { filteredNavigationTree } = useNavigation()
 
     return (
         <>
@@ -73,7 +73,7 @@ const MobileNav = ({
                     {isOpen && (
                         <VerticalMenuContent
                             collapsed={false}
-                            navigationTree={navigationTree}
+                            navigationTree={filteredNavigationTree}
                             routeKey={currentRouteKey}
                             userAuthority={session?.user?.authority || []}
                             translationSetup={translationSetup}

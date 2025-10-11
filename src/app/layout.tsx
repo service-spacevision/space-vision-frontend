@@ -44,7 +44,6 @@ export default async function RootLayout({
                                     <NextTopLoader
                                         color="#2563eb"
                                         height={5}
-                                        showSpinner={true}
                                         crawlSpeed={200}
                                         easing="ease"
                                         speed={500}

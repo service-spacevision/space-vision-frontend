@@ -5,13 +5,19 @@ import {
     apiGetPermissions,
     apiGetVesselGroups,
     apiGetRoles,
+    apiGetRole,
     apiCreateRole,
     apiUpdateRole,
     apiDeleteRole
 } from '../_services/roleService'
-import { CreateRoleRequest } from '../types'
-import toast from '@/components/ui/toast'
-import Notification from '@/components/ui/Notification'
+import { CreateRoleRequest, UpdateRoleRequest, RolesPaginationParams } from '../types'
+import { showErrorToast, showSuccessToast } from '@/utils/errorHandler'
+
+// Import user role keys from group permissions module to invalidate cross-module cache
+const userRoleKeys = {
+    all: ['user-roles'] as const,
+    lists: () => [...userRoleKeys.all, 'list'] as const,
+}
 
 // Query Keys
 export const roleKeys = {
@@ -49,14 +55,29 @@ export const useVesselGroups = (enabled = true) => {
 }
 
 // Roles Query
-export const useRoles = (enabled = true) => {
+export const useRoles = (params?: RolesPaginationParams, enabled = true) => {
     return useQuery({
-        queryKey: roleKeys.roles(),
-        queryFn: () => apiGetRoles(),
-        select: (data) => data.data,
+        queryKey: [...roleKeys.roles(), params],
+        queryFn: () => apiGetRoles(params),
+        select: (data) => ({
+            data: data.data,
+            pagination: data.pagination
+        }),
         enabled,
         staleTime: 1000 * 60 * 1, // 1 minute
         gcTime: 1000 * 60 * 5, // 5 minutes
+    })
+}
+
+// Single Role Query
+export const useRole = (id: number, enabled = true) => {
+    return useQuery({
+        queryKey: roleKeys.detail(id),
+        queryFn: () => apiGetRole(id),
+        select: (data) => data.data,
+        enabled: enabled && id > 0,
+        staleTime: 1000 * 60 * 5, // 5 minutes
+        gcTime: 1000 * 60 * 10, // 10 minutes
     })
 }
 
@@ -69,19 +90,13 @@ export const useCreateRole = () => {
         onSuccess: () => {
             // Invalidate and refetch roles
             queryClient.invalidateQueries({ queryKey: roleKeys.roles() })
-            toast.push(
-                <Notification title="Success" type="success">
-                    Role created successfully
-                </Notification>
-            )
+            // Also invalidate user roles cache used in group permissions module
+            queryClient.invalidateQueries({ queryKey: userRoleKeys.lists() })
+            showSuccessToast('The role has been created successfully.', 'Role Created')
         },
         onError: (error: Error) => {
             console.error('Error creating role:', error)
-            toast.push(
-                <Notification title="Error" type="danger">
-                    {error.message || 'Failed to create role'}
-                </Notification>
-            )
+            showErrorToast(error, 'There was an error creating the role.')
         },
     })
 }
@@ -91,26 +106,20 @@ export const useUpdateRole = () => {
     const queryClient = useQueryClient()
     
     return useMutation({
-        mutationFn: ({ id, data }: { id: number; data: Partial<CreateRoleRequest> }) => 
+        mutationFn: ({ id, data }: { id: number; data: UpdateRoleRequest }) => 
             apiUpdateRole(id, data),
         onSuccess: (data, variables) => {
             // Invalidate and refetch roles
             queryClient.invalidateQueries({ queryKey: roleKeys.roles() })
             // Invalidate specific role detail if we have it cached
             queryClient.invalidateQueries({ queryKey: roleKeys.detail(variables.id) })
-            toast.push(
-                <Notification title="Success" type="success">
-                    Role updated successfully
-                </Notification>
-            )
+            // Also invalidate user roles cache used in group permissions module
+            queryClient.invalidateQueries({ queryKey: userRoleKeys.lists() })
+            showSuccessToast('The role has been updated successfully.', 'Role Updated')
         },
         onError: (error: Error) => {
             console.error('Error updating role:', error)
-            toast.push(
-                <Notification title="Error" type="danger">
-                    {error.message || 'Failed to update role'}
-                </Notification>
-            )
+            showErrorToast(error, 'There was an error updating the role.')
         },
     })
 }
@@ -126,19 +135,13 @@ export const useDeleteRole = () => {
             queryClient.invalidateQueries({ queryKey: roleKeys.roles() })
             // Remove the specific role from cache
             queryClient.removeQueries({ queryKey: roleKeys.detail(variables) })
-            toast.push(
-                <Notification title="Success" type="success">
-                    Role deleted successfully
-                </Notification>
-            )
+            // Also invalidate user roles cache used in group permissions module
+            queryClient.invalidateQueries({ queryKey: userRoleKeys.lists() })
+            showSuccessToast('The role has been deleted successfully.', 'Role Deleted')
         },
         onError: (error: Error) => {
             console.error('Error deleting role:', error)
-            toast.push(
-                <Notification title="Error" type="danger">
-                    {error.message || 'Failed to delete role'}
-                </Notification>
-            )
+            showErrorToast(error, 'There was an error deleting the role.')
         },
     })
 }

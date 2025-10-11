@@ -10,7 +10,8 @@ import { useCreateOrganization, useUpdateOrganization } from '../_api/useOrganiz
 import { useAllVesselGroups } from '../../../vessel-management/group-overview/_api/useGroup'
 import type { VesselGroup } from '../../../vessel-management/group-overview/types'
 import type { 
-    Organization 
+    Organization,
+    UpdateOrganizationRequest
 } from '../_services/organizationService'
 
 // New interface for the updated organization request
@@ -156,10 +157,15 @@ export default function AddOrganizationModal({
                     await createOrganizationMutation.mutateAsync(submitData)
                     console.log('Organization created successfully!')
                 } else {
-                    await updateOrganizationMutation.mutateAsync({
-                        id: organization!.id,
-                        ...submitData
-                    })
+                    // For update, we need to use the original organization name as the identifier
+                    // and the form data contains the new values
+                    const updateData: UpdateOrganizationRequest = {
+                        name: organization!.name, // Use original name as identifier
+                        description: submitData.description,
+                        logo: submitData.logo,
+                        permittedVesselGroups: submitData.permittedVesselGroups
+                    }
+                    await updateOrganizationMutation.mutateAsync(updateData)
                     console.log('Organization updated successfully!')
                 }
                 
@@ -191,45 +197,45 @@ export default function AddOrganizationModal({
         <Dialog
             isOpen={isOpen}
             onRequestClose={handleClose}
-            width={900}
+            width={1400}
             height={800}
             closable={!isSubmitting}
         >
-            <div className="h-full flex flex-col">
+            <div className="h-full flex flex-col bg-white dark:bg-gray-900">
                 {/* Header */}
-                <div className="flex items-center gap-3 mb-6 px-6 pt-6 shrink-0">
-                    <div className="w-10 h-10 bg-primary/10 rounded-lg flex items-center justify-center">
-                        <HiOutlineOfficeBuilding className="text-primary text-xl" />
+                <div className="flex items-center gap-4 px-6 py-4 border-b border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800/50 shrink-0">
+                    <div className="w-12 h-12 bg-blue-100 dark:bg-blue-900/20 rounded-lg flex items-center justify-center">
+                        <HiOutlineOfficeBuilding className="text-blue-600 dark:text-blue-400 text-xl" />
                     </div>
                     <div>
                         <h2 className="text-xl font-semibold text-gray-900 dark:text-gray-100">
-                            {mode === 'create' ? 'Add New Organization' : 'Edit Organization'}
+                            {mode === 'create' ? 'Create Organization' : 'Edit Organization'}
                         </h2>
                         <p className="text-sm text-gray-600 dark:text-gray-400">
                             {mode === 'create' 
-                                ? 'Create a new organization for your system'
-                                : 'Update organization information'
+                                ? 'Set up a new organization with access permissions'
+                                : 'Update organization details and permissions'
                             }
                         </p>
                     </div>
                 </div>
 
-                {/* Form Content - Scrollable */}
-                <div className="flex-1 overflow-y-auto px-6">
-                    <form onSubmit={handleSubmit} className="space-y-6">
-                        {/* Two Column Layout */}
-                        <div className="flex gap-6 h-full">
-                            {/* Left Column - Basic Information */}
-                            <div className="flex-1 space-y-4">
-                                <div className="mb-4">
-                                    <h3 className="text-lg font-medium text-gray-900 dark:text-gray-100 mb-3">
+                {/* Form Content - Improved Layout */}
+                <div className="flex-1 overflow-hidden">
+                    <form onSubmit={handleSubmit} className="h-full flex">
+                        {/* Left Column - Basic Information */}
+                        <div className="w-1/2 p-6 border-r border-gray-200 dark:border-gray-700 overflow-y-auto">
+                            <div className="space-y-6">
+                                <div>
+                                    <h3 className="text-lg font-semibold text-gray-900 dark:text-gray-100 mb-4 flex items-center gap-2">
+                                        <div className="w-2 h-2 bg-blue-500 rounded-full"></div>
                                         Basic Information
                                     </h3>
                                 </div>
 
                                 {/* Organization Name */}
-                                <div>
-                                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                                <div className="space-y-2">
+                                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300">
                                         Organization Name *
                                     </label>
                                     <Input
@@ -239,15 +245,37 @@ export default function AddOrganizationModal({
                                         onChange={(e) => handleInputChange('name', e.target.value)}
                                         invalid={!!errors.name}
                                         disabled={isSubmitting}
+                                        className="h-11"
                                     />
                                     {errors.name && (
-                                        <p className="text-red-500 text-xs mt-1">{errors.name}</p>
+                                        <p className="text-red-500 text-xs">{errors.name}</p>
                                     )}
                                 </div>
 
+                                {/* Description */}
+                                <div className="space-y-2">
+                                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300">
+                                        Description *
+                                    </label>
+                                    <textarea
+                                        className="w-full px-3 py-3 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent dark:bg-gray-800 dark:text-gray-100 resize-none transition-colors"
+                                        rows={4}
+                                        placeholder="Describe the organization's purpose and scope..."
+                                        value={formData.description}
+                                        onChange={(e) => handleInputChange('description', e.target.value)}
+                                        disabled={isSubmitting}
+                                    />
+                                    {errors.description && (
+                                        <p className="text-red-500 text-xs">{errors.description}</p>
+                                    )}
+                                    <p className="text-xs text-gray-500">
+                                        Provide a clear description of the organization purpose
+                                    </p>
+                                </div>
+
                                 {/* Logo URL */}
-                                <div>
-                                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                                <div className="space-y-2">
+                                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300">
                                         Logo URL (Optional)
                                     </label>
                                     <Input
@@ -257,138 +285,107 @@ export default function AddOrganizationModal({
                                         onChange={(e) => handleInputChange('logo', e.target.value)}
                                         invalid={!!errors.logo}
                                         disabled={isSubmitting}
+                                        className="h-11"
                                     />
                                     {errors.logo && (
-                                        <p className="text-red-500 text-xs mt-1">{errors.logo}</p>
+                                        <p className="text-red-500 text-xs">{errors.logo}</p>
                                     )}
-                                    <p className="text-xs text-gray-500 mt-1">
-                                        Enter a direct URL to the organization logo image
+                                    <p className="text-xs text-gray-500">
+                                        Enter a direct URL to the organization logo
                                     </p>
                                 </div>
 
                                 {/* Logo Preview */}
                                 {formData.logo && (
-                                    <div>
-                                        <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                                    <div className="space-y-2">
+                                        <label className="block text-sm font-medium text-gray-700 dark:text-gray-300">
                                             Logo Preview
                                         </label>
-                                        <div className="p-4 border border-gray-200 dark:border-gray-600 rounded-lg bg-gray-50 dark:bg-gray-800">
+                                        <div className="p-4 border border-gray-200 dark:border-gray-600 rounded-lg bg-gray-50 dark:bg-gray-800/50 flex items-center justify-center">
                                             <img
                                                 src={formData.logo}
                                                 alt="Organization logo preview"
-                                                className="h-16 w-16 object-contain rounded-lg mx-auto"
+                                                className="h-16 w-16 object-contain rounded-lg"
                                                 onError={(e) => {
                                                     const target = e.target as HTMLImageElement
                                                     target.style.display = 'none'
+                                                    const parent = target.parentElement!
+                                                    parent.innerHTML = '<div class="text-red-500 text-sm">Failed to load image</div>'
                                                 }}
                                             />
                                         </div>
                                     </div>
                                 )}
-
-                                {/* Description */}
-                                <div>
-                                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                                        Description *
-                                    </label>
-                                    <textarea
-                                        className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md focus:ring-2 focus:ring-primary focus:border-transparent dark:bg-gray-800 dark:text-gray-100 resize-none"
-                                        rows={4}
-                                        placeholder="Enter organization description..."
-                                        value={formData.description}
-                                        onChange={(e) => handleInputChange('description', e.target.value)}
-                                        disabled={isSubmitting}
-                                    />
-                                    {errors.description && (
-                                        <p className="text-red-500 text-xs mt-1">{errors.description}</p>
-                                    )}
-                                    <p className="text-xs text-gray-500 mt-1">
-                                        Provide a clear description of the organization
-                                    </p>
-                                </div>
                             </div>
+                        </div>
 
-                            {/* Right Column - Vessel Groups */}
-                            <div className="flex-1 flex flex-col min-h-0">
-                                <div className="mb-4">
-                                    <h3 className="text-lg font-medium text-gray-900 dark:text-gray-100 mb-3">
+                        {/* Right Column - Vessel Groups */}
+                        <div className="w-1/2 p-6 overflow-y-auto">
+                            <div className="space-y-6">
+                                <div>
+                                    <h3 className="text-lg font-semibold text-gray-900 dark:text-gray-100 mb-4 flex items-center gap-2">
+                                        <div className="w-2 h-2 bg-green-500 rounded-full"></div>
                                         Access Permissions
                                     </h3>
                                 </div>
 
-                                {/* Permitted Vessel Groups - Enhanced Multi-select */}
-                                <div className="flex-1 flex flex-col min-h-0">
-                                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-3">
+                                {/* Permitted Vessel Groups */}
+                                <div className="space-y-4">
+                                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300">
                                         Permitted Vessel Groups
                                     </label>
                                     
-                                    {/* Action Buttons and Search */}
-                                    <div className="space-y-3 mb-4 shrink-0">
-                                        {/* Quick Actions */}
-                                        <div className="flex items-center gap-2">
-                                            <Button
-                                                type="button"
-                                                size="sm"
-                                                variant="solid"
-                                                onClick={handleSelectAll}
-                                                disabled={isSubmitting || filteredVesselGroups.length === 0}
-                                                className="text-xs px-3 py-1.5"
-                                            >
-                                                Select All
-                                            </Button>
+                                    {/* Quick Actions */}
+                                    <div className="flex items-center gap-2 flex-wrap">
+                                        <Button
+                                            type="button"
+                                            size="sm"
+                                            variant="solid"
+                                            onClick={handleSelectAll}
+                                            disabled={isSubmitting || filteredVesselGroups.length === 0}
+                                            className="text-xs px-3 py-2 bg-blue-600 hover:bg-blue-700"
+                                        >
+                                            Select All
+                                        </Button>
+                                        <Button
+                                            type="button"
+                                            size="sm"
+                                            variant="default"
+                                            onClick={handleRemoveAll}
+                                            disabled={isSubmitting || filteredVesselGroups.length === 0}
+                                            className="text-xs px-3 py-2"
+                                        >
+                                            Remove All
+                                        </Button>
+                                        {formData.permittedVesselGroups.length > 0 && (
                                             <Button
                                                 type="button"
                                                 size="sm"
                                                 variant="plain"
-                                                onClick={handleRemoveAll}
-                                                disabled={isSubmitting || filteredVesselGroups.length === 0}
-                                                className="text-xs px-3 py-1.5"
-                                            >
-                                                Remove All
-                                            </Button>
-                                            {formData.permittedVesselGroups.length > 0 && (
-                                                <Button
-                                                    type="button"
-                                                    size="sm"
-                                                    variant="plain"
-                                                    onClick={handleClearAllSelections}
-                                                    disabled={isSubmitting}
-                                                    className="text-xs px-3 py-1.5 text-red-600 hover:text-red-700"
-                                                >
-                                                    Clear All
-                                                </Button>
-                                            )}
-                                        </div>
-
-                                        {/* Search */}
-                                        <div className="relative">
-                                            <HiSearch className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
-                                            <Input
-                                                type="text"
-                                                placeholder="Search vessel groups..."
-                                                value={searchTerm}
-                                                onChange={(e) => setSearchTerm(e.target.value)}
+                                                onClick={handleClearAllSelections}
                                                 disabled={isSubmitting}
-                                                className="pl-10 text-sm"
-                                            />
-                                        </div>
+                                                className="text-xs px-3 py-2 text-red-600 hover:text-red-700"
+                                            >
+                                                Clear All
+                                            </Button>
+                                        )}
                                     </div>
 
-                                    {/* Selected Groups Display - Fixed Height */}
+                                    {/* Selected Groups Display */}
                                     {formData.permittedVesselGroups.length > 0 && (
-                                        <div className="mb-4 shrink-0">
-                                            <div className="text-xs font-medium text-gray-600 dark:text-gray-400 mb-2">
+                                        <div className="space-y-2">
+                                            <div className="text-xs font-medium text-gray-600 dark:text-gray-400">
                                                 Selected Groups ({formData.permittedVesselGroups.length})
                                             </div>
-                                            <div className="flex flex-wrap gap-2 max-h-20 overflow-y-auto p-2 bg-gray-50 dark:bg-gray-800/50 rounded-lg border">
+                                            <div className="flex flex-wrap gap-2 max-h-24 overflow-y-auto p-3 bg-blue-50 dark:bg-blue-900/10 rounded-lg border border-blue-200 dark:border-blue-800">
                                                 {formData.permittedVesselGroups.map((groupId) => {
                                                     const group = vesselGroups.find(g => g.id === groupId)
                                                     return group ? (
                                                         <div
                                                             key={groupId}
-                                                            className="inline-flex items-center gap-2 px-3 py-1.5 bg-primary/10 text-primary rounded-full text-sm border border-primary/20 shrink-0"
+                                                            className="inline-flex items-center gap-2 px-3 py-1.5 bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-300 rounded-full text-sm border border-blue-200 dark:border-blue-700 shrink-0"
                                                         >
-                                                            <span className="font-medium truncate max-w-24">
+                                                            <span className="font-medium truncate max-w-32">
                                                                 {group.groupName || group.name}
                                                             </span>
                                                             <button
@@ -398,7 +395,7 @@ export default function AddOrganizationModal({
                                                                     handleInputChange('permittedVesselGroups', newGroups)
                                                                 }}
                                                                 disabled={isSubmitting}
-                                                                className="hover:bg-primary/20 rounded-full p-0.5 transition-colors shrink-0"
+                                                                className="hover:bg-blue-200 dark:hover:bg-blue-800 rounded-full p-0.5 transition-colors shrink-0"
                                                             >
                                                                 <HiX className="w-3 h-3" />
                                                             </button>
@@ -409,10 +406,23 @@ export default function AddOrganizationModal({
                                         </div>
                                     )}
 
-                                    {/* Selection Area - Fixed Height */}
-                                    <div className="flex-1 flex flex-col min-h-0">
-                                        <div className="border border-gray-300 dark:border-gray-600 rounded-lg p-2 bg-white dark:bg-gray-800 flex flex-col h-64">
-                                            <div className="p-3 border-b border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800/50 shrink-0">
+                                    {/* Search */}
+                                    <div className="relative">
+                                        <HiSearch className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
+                                        <Input
+                                            type="text"
+                                            placeholder="Search vessel groups..."
+                                            value={searchTerm}
+                                            onChange={(e) => setSearchTerm(e.target.value)}
+                                            disabled={isSubmitting}
+                                            className="pl-10 h-11"
+                                        />
+                                    </div>
+
+                                    {/* Selection Area */}
+                                    <div className="space-y-2">
+                                        <div className="border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800 h-80 flex flex-col">
+                                            <div className="p-4 border-b border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800/50 shrink-0">
                                                 <div className="text-sm font-medium text-gray-700 dark:text-gray-300">
                                                     Available Vessel Groups
                                                 </div>
@@ -421,16 +431,16 @@ export default function AddOrganizationModal({
                                                 </div>
                                             </div>
                                             
-                                            <div className="flex-1 overflow-y-auto">
+                                            <div className="flex-1 overflow-y-auto p-2">
                                                 {isLoadingVesselGroups ? (
-                                                    <div className="flex items-center justify-center py-12">
-                                                        <div className="flex items-center gap-2 text-gray-500">
-                                                            <div className="w-4 h-4 border-2 border-primary border-t-transparent rounded-full animate-spin"></div>
+                                                    <div className="flex items-center justify-center py-16">
+                                                        <div className="flex items-center gap-3 text-gray-500">
+                                                            <div className="w-5 h-5 border-2 border-blue-500 border-t-transparent rounded-full animate-spin"></div>
                                                             <span className="text-sm">Loading vessel groups...</span>
                                                         </div>
                                                     </div>
                                                 ) : filteredVesselGroups.length > 0 ? (
-                                                    <div className="p-2 space-y-1">
+                                                    <div className="space-y-1">
                                                         {filteredVesselGroups.map((group: VesselGroup) => {
                                                             const isSelected = formData.permittedVesselGroups.includes(group.id)
                                                             return (
@@ -439,7 +449,7 @@ export default function AddOrganizationModal({
                                                                     className={`
                                                                         flex items-center gap-3 p-3 rounded-lg cursor-pointer transition-all duration-200 border
                                                                         ${isSelected 
-                                                                            ? 'bg-primary/5 border-primary/20 ring-1 ring-primary/20' 
+                                                                            ? 'bg-blue-50 border-blue-200 dark:bg-blue-900/20 dark:border-blue-700' 
                                                                             : 'border-transparent hover:bg-gray-50 dark:hover:bg-gray-700/50 hover:border-gray-200 dark:hover:border-gray-600'
                                                                         }
                                                                         ${isSubmitting ? 'opacity-50 cursor-not-allowed' : ''}
@@ -455,7 +465,7 @@ export default function AddOrganizationModal({
                                                                         }
                                                                     }}
                                                                 >
-                                                                    <div className="flex items-center pt-0.5">
+                                                                    <div className="flex items-center">
                                                                         <Checkbox
                                                                             checked={isSelected}
                                                                             disabled={isSubmitting}
@@ -465,27 +475,17 @@ export default function AddOrganizationModal({
                                                                     </div>
                                                                     
                                                                     <div className="flex-1 min-w-0">
-                                                                        <div className="flex items-center gap-2 mb-1">
-                                                                            <h3 className={`
-                                                                                font-medium text-sm leading-5 truncate
-                                                                                ${isSelected 
-                                                                                    ? 'text-primary' 
-                                                                                    : 'text-gray-900 dark:text-gray-100'
-                                                                                }
-                                                                            `}>
-                                                                                {group.groupName || group.name}
-                                                                            </h3>
+                                                                        <div className="font-medium text-sm text-gray-900 dark:text-gray-100 truncate">
+                                                                            {group.groupName || group.name}
                                                                         </div>
-                                                                        
-                                                                        <div className="text-xs text-gray-500 dark:text-gray-400">
+                                                                        <div className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
                                                                             {group.vesselCount || 0} vessels • {group.status || 'active'}
                                                                         </div>
                                                                     </div>
 
-                                                                    {/* Selected indicator */}
                                                                     {isSelected && (
-                                                                        <div className="w-6 h-6 bg-primary/10 rounded-full flex items-center justify-center shrink-0">
-                                                                            <div className="w-2 h-2 bg-primary rounded-full"></div>
+                                                                        <div className="w-5 h-5 bg-blue-100 dark:bg-blue-900 rounded-full flex items-center justify-center shrink-0">
+                                                                            <div className="w-2 h-2 bg-blue-600 dark:bg-blue-400 rounded-full"></div>
                                                                         </div>
                                                                     )}
                                                                 </div>
@@ -493,22 +493,22 @@ export default function AddOrganizationModal({
                                                         })}
                                                     </div>
                                                 ) : vesselGroups.length === 0 ? (
-                                                    <div className="flex items-center justify-center py-12">
+                                                    <div className="flex items-center justify-center py-16">
                                                         <div className="text-center">
-                                                            <div className="w-12 h-12 bg-gray-100 dark:bg-gray-700 rounded-full flex items-center justify-center mx-auto mb-2">
+                                                            <div className="w-12 h-12 bg-gray-100 dark:bg-gray-700 rounded-full flex items-center justify-center mx-auto mb-3">
                                                                 <HiOutlineOfficeBuilding className="w-6 h-6 text-gray-400" />
                                                             </div>
-                                                            <p className="text-gray-500 text-sm">No vessel groups available</p>
+                                                            <p className="text-gray-500 text-sm font-medium">No vessel groups available</p>
                                                             <p className="text-gray-400 text-xs mt-1">Create vessel groups to assign permissions</p>
                                                         </div>
                                                     </div>
                                                 ) : (
-                                                    <div className="flex items-center justify-center py-12">
+                                                    <div className="flex items-center justify-center py-16">
                                                         <div className="text-center">
-                                                            <div className="w-12 h-12 bg-gray-100 dark:bg-gray-700 rounded-full flex items-center justify-center mx-auto mb-2">
+                                                            <div className="w-12 h-12 bg-gray-100 dark:bg-gray-700 rounded-full flex items-center justify-center mx-auto mb-3">
                                                                 <HiSearch className="w-6 h-6 text-gray-400" />
                                                             </div>
-                                                            <p className="text-gray-500 text-sm">No groups found</p>
+                                                            <p className="text-gray-500 text-sm font-medium">No groups found</p>
                                                             <p className="text-gray-400 text-xs mt-1">Try adjusting your search term</p>
                                                         </div>
                                                     </div>
@@ -517,7 +517,7 @@ export default function AddOrganizationModal({
                                         </div>
                                         
                                         {/* Summary */}
-                                        <div className="mt-3 text-xs text-gray-500 dark:text-gray-400 shrink-0">
+                                        <div className="text-xs text-gray-500 dark:text-gray-400 text-center p-2">
                                             {formData.permittedVesselGroups.length === 0 ? (
                                                 'No groups selected - organization will have no vessel access'
                                             ) : searchTerm ? (
@@ -534,13 +534,14 @@ export default function AddOrganizationModal({
                 </div>
 
                 {/* Actions - Fixed at bottom */}
-                <div className="border-t border-gray-200 dark:border-gray-700 px-6 py-4 shrink-0">
+                <div className="border-t border-gray-200 dark:border-gray-700 px-6 py-4 bg-gray-50 dark:bg-gray-800/30 shrink-0">
                     <div className="flex items-center justify-end gap-3">
                         <Button
                             type="button"
                             variant="plain"
                             onClick={handleClose}
                             disabled={isSubmitting}
+                            className="px-6 py-2"
                         >
                             Cancel
                         </Button>
@@ -550,6 +551,7 @@ export default function AddOrganizationModal({
                             loading={isSubmitting}
                             disabled={isSubmitting}
                             onClick={handleSubmit}
+                            className="px-6 py-2 bg-blue-600 hover:bg-blue-700"
                         >
                             {isSubmitting 
                                 ? `${mode === 'create' ? 'Creating' : 'Updating'}...` 

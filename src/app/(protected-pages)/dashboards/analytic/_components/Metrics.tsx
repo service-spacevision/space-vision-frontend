@@ -70,7 +70,7 @@ const Metrics = ({ data, selectedPeriod }: MetricsProps) => {
     return (
         <div className="flex flex-col 2xl:flex-col xl:flex-row gap-4">
             <Widget
-                title="Visitor"
+                title="Users"
                 value={
                     <NumericFormat
                         displayType="text"
@@ -84,7 +84,7 @@ const Metrics = ({ data, selectedPeriod }: MetricsProps) => {
                 iconClass="bg-orange-200"
             />
             <Widget
-                title="Conversion rate"
+                title="Groups"
                 value={`${data.conversionRate.value}%`}
                 growShrink={data.conversionRate.growShrink}
                 compareFrom={vsPeriod[selectedPeriod]}
@@ -92,7 +92,7 @@ const Metrics = ({ data, selectedPeriod }: MetricsProps) => {
                 iconClass="bg-emerald-200"
             />
             <Widget
-                title="Ad campaign clicks"
+                title="Vessels"
                 value={
                     <NumericFormat
                         displayType="text"

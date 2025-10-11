@@ -39,7 +39,7 @@ const GroupCard = ({
             onClick={handleToggle}
             bordered
         >
-            <div className="flex items-start gap-3 p-4">
+            <div className="flex items-center gap-3 p-4">
                 <div className="flex items-center pt-0.5">
                     <Checkbox
                         checked={isSelected}
@@ -54,7 +54,7 @@ const GroupCard = ({
                 </div>
                 
                 <div className="flex-1 min-w-0">
-                    <div className="flex items-center gap-2 mb-1">
+                    <div className="flex items-center">
                         <h3 className={`
                             font-medium text-sm leading-5 truncate
                             ${group.enabled 
@@ -72,7 +72,7 @@ const GroupCard = ({
                         )}
                     </div>
                     
-                    {group.description && (
+                    {/* {group.description && (
                         <p className={`
                             text-xs leading-4 line-clamp-2
                             ${group.enabled 
@@ -82,7 +82,7 @@ const GroupCard = ({
                         `}>
                             {group.description}
                         </p>
-                    )}
+                    )} */}
                 </div>
             </div>
             

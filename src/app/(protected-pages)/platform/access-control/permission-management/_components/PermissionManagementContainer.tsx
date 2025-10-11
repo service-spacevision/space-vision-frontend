@@ -5,12 +5,11 @@ import { motion } from 'framer-motion'
 import { HiOutlineShieldCheck } from 'react-icons/hi'
 import AddPermissionModal from './AddPermissionModal'
 import PermissionList from './PermissionList'
-import { useCreatePermission } from '../_api/usePermission'
-import type { Permission, CreatePermissionRequest } from '../types'
+import { useCreatePermission, useUpdatePermission } from '../_api/usePermission'
+import type { Permission, CreatePermissionRequest, UpdatePermissionRequest } from '../types'
 
 export default function PermissionManagementContainer() {
     const [isModalOpen, setIsModalOpen] = useState(false)
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
     const [editingPermission, setEditingPermission] = useState<Permission | null>(null)
     
     // Search and pagination state
@@ -20,6 +19,7 @@ export default function PermissionManagementContainer() {
 
     // API mutations
     const createPermissionMutation = useCreatePermission()
+    const updatePermissionMutation = useUpdatePermission()
 
     const handleCreateNew = () => {
         setEditingPermission(null)
@@ -43,6 +43,16 @@ export default function PermissionManagementContainer() {
             handleModalClose()
         } catch (error) {
             console.error('Error creating permission:', error)
+        }
+    }
+
+    const handlePermissionUpdate = async (data: UpdatePermissionRequest) => {
+        try {
+            await updatePermissionMutation.mutateAsync(data)
+            console.log('Permission updated successfully!')
+            handleModalClose()
+        } catch (error) {
+            console.error('Error updating permission:', error)
         }
     }
 
@@ -93,12 +103,14 @@ export default function PermissionManagementContainer() {
                 onPageSizeChange={handlePageSizeChange}
             />
 
-            {/* Add Permission Modal */}
+            {/* Add/Edit Permission Modal */}
             <AddPermissionModal
                 isOpen={isModalOpen}
                 onClose={handleModalClose}
                 onSubmit={handlePermissionSubmit}
-                loading={createPermissionMutation.isPending}
+                onUpdate={handlePermissionUpdate}
+                editingPermission={editingPermission}
+                loading={createPermissionMutation.isPending || updatePermissionMutation.isPending}
             />
         </div>
     )

@@ -9,10 +9,10 @@ export const logKeys = {
 }
 
 // Get Logs Query
-export const useLogs = <T = any>(params: Record<string, unknown> = {}) => {
+export const useLogs = <T = unknown>(params: Record<string, unknown> = {}) => {
     return useQuery({
         queryKey: logKeys.list(params),
-        queryFn: () => apiGetLogs<T>(params),
+        queryFn: () => apiGetLogs<T, Record<string, unknown>>(params),
         staleTime: 1000 * 60 * 1, // 1 minute (logs are frequently updated)
     })
 }

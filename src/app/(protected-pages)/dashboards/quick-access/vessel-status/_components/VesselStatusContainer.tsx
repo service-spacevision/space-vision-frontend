@@ -14,6 +14,7 @@ import { useVesselStatusStore } from '@/store/vesselStatusStore'
 import { useStarlinkKitData } from '@/hooks/api'
 import { formatDateForAPI } from '../utils'
 import type { FilterOptions } from '../types'
+import { useComponentPermission } from '@/hooks/usePermissions'
 
 export default function VesselStatusContainer() {
     const { filters, updateFilter } = useVesselStatusStore()
@@ -21,10 +22,31 @@ export default function VesselStatusContainer() {
     const [viewMode, setViewMode] = useState<'table' | 'chart'>('table')
     const [isFilterModalOpen, setIsFilterModalOpen] = useState(false)
 
+    // Always call permission hooks first and in the same order
+    const { hasPermission: canViewTable, isLoading: tablePermissionLoading } = useComponentPermission('comp_dashboard_quick_access_vessel_status_table')
+    const { hasPermission: canViewChart, isLoading: chartPermissionLoading } = useComponentPermission('comp_dashboard_quick_access_vessel_status_chart')
+
     // Initialize client state
     useEffect(() => {
         setIsClient(true)
     }, [])
+
+    // Handle view mode changes based on permissions - always call this effect
+    useEffect(() => {
+        // Only change view mode if permissions are loaded (not loading)
+        if (!tablePermissionLoading && !chartPermissionLoading) {
+            // If user doesn't have permission for current view, switch to available view
+            if (viewMode === 'table' && !canViewTable && canViewChart) {
+                setViewMode('chart')
+            } else if (viewMode === 'chart' && !canViewChart && canViewTable) {
+                setViewMode('table')
+            }
+            // If starting with table view but only have chart permission, switch to chart
+            else if (viewMode === 'table' && !canViewTable && canViewChart) {
+                setViewMode('chart')
+            }
+        }
+    }, [canViewTable, canViewChart, viewMode, tablePermissionLoading, chartPermissionLoading])
 
 
 
@@ -118,11 +140,6 @@ export default function VesselStatusContainer() {
     const apiParams = buildApiParams()
     const { data: kitDataResponse, isLoading, error } = useStarlinkKitData(apiParams)
 
-    // Initialize client-side state
-    useEffect(() => {
-        setIsClient(true)
-    }, [])
-
     const handleFiltersChange = async (newFilters: FilterOptions) => {
         // Ensure page is reset to 1 when filters change
         const filtersWithResetPage = { ...newFilters, page: 1 }
@@ -135,12 +152,10 @@ export default function VesselStatusContainer() {
         if (pageSize !== filters.pageSize) {
             updateFilter('pageSize', pageSize)
         }
-        
-
     }
 
-    // Show loading state until client-side hydration is complete
-    if (!isClient) {
+    // Show loading state until client-side hydration is complete OR permissions are loading
+    if (!isClient || tablePermissionLoading || chartPermissionLoading) {
         return (
             <div className="space-y-6">
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
@@ -152,6 +167,20 @@ export default function VesselStatusContainer() {
                     ))}
                 </div>
                 <div className="h-64 bg-gray-200 rounded animate-pulse"></div>
+            </div>
+        )
+    }
+
+    // Check if user has any permissions to view this page
+    if (!canViewTable && !canViewChart) {
+        return (
+            <div className="text-center py-8">
+                <div className="text-gray-600 dark:text-gray-400 mb-2">
+                    Access Denied
+                </div>
+                <p className="text-gray-500 dark:text-gray-500">
+                    You don&apos;t have permission to view vessel status data.
+                </p>
             </div>
         )
     }
@@ -197,37 +226,88 @@ export default function VesselStatusContainer() {
                         >
                             Filters
                         </Button>
-                        <Segment
-                            value={viewMode}
-                            size="sm"
-                            onChange={(val) => setViewMode(val as 'table' | 'chart')}
-                        >
-                            <Segment.Item value="table">Table View</Segment.Item>
-                            <Segment.Item value="chart">Chart View</Segment.Item>
-                        </Segment>
+                        {/* Only show view toggle if user has permission for both views */}
+                        {canViewTable && canViewChart && (
+                            <Segment
+                                value={viewMode}
+                                size="sm"
+                                onChange={(val) => setViewMode(val as 'table' | 'chart')}
+                            >
+                                <Segment.Item value="table">Table View</Segment.Item>
+                                <Segment.Item value="chart">Chart View</Segment.Item>
+                            </Segment>
+                        )}
                     </div>
                 </div>
 
-                {/* Conditional Content Rendering */}
-                {viewMode === 'table' ? (
-                    <UsageSummaryTable 
-                        data={usageData}
-                        loading={isLoading}
-                        onPaginationChange={handlePaginationChange}
-                        totalItems={totalItems}
-                        currentPage={currentPage}
-                        pageSize={pageSize}
-                        appliedFilters={filters}
-                    />
-                ) : (
-                    <UsageChart
-                        data={usageData}
-                        loading={isLoading}
-                        totalItems={totalItems}
-                        currentPage={currentPage}
-                        pageSize={pageSize}
-                    />
-                )}
+                {/* Conditional Content Rendering based on permissions */}
+                {(() => {
+                    // Show the current view mode if user has permission
+                    if (viewMode === 'table' && canViewTable) {
+                        return (
+                            <UsageSummaryTable 
+                                data={usageData}
+                                loading={isLoading}
+                                onPaginationChange={handlePaginationChange}
+                                totalItems={totalItems}
+                                currentPage={currentPage}
+                                pageSize={pageSize}
+                                appliedFilters={filters}
+                            />
+                        )
+                    }
+                    
+                    if (viewMode === 'chart' && canViewChart) {
+                        return (
+                            <UsageChart
+                                data={usageData}
+                                loading={isLoading}
+                                totalItems={totalItems}
+                                currentPage={currentPage}
+                                pageSize={pageSize}
+                            />
+                        )
+                    }
+                    
+                    // Fallback: show whatever view the user has permission for
+                    if (canViewTable) {
+                        return (
+                            <UsageSummaryTable 
+                                data={usageData}
+                                loading={isLoading}
+                                onPaginationChange={handlePaginationChange}
+                                totalItems={totalItems}
+                                currentPage={currentPage}
+                                pageSize={pageSize}
+                                appliedFilters={filters}
+                            />
+                        )
+                    }
+                    
+                    if (canViewChart) {
+                        return (
+                            <UsageChart
+                                data={usageData}
+                                loading={isLoading}
+                                totalItems={totalItems}
+                                currentPage={currentPage}
+                                pageSize={pageSize}
+                            />
+                        )
+                    }
+                    
+                    // No permissions at all
+                    return (
+                        <div className="text-center py-8">
+                            <div className="text-gray-600 dark:text-gray-400 mb-2">
+                                View Not Available
+                            </div>
+                            <p className="text-gray-500 dark:text-gray-500">
+                                You don&apos;t have permission to view this data format.
+                            </p>
+                        </div>
+                    )
+                })()}
             </div>
 
             {/* Filter Modal - Only render after client hydration */}

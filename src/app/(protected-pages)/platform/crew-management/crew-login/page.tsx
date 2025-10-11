@@ -1,21 +1,40 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { useForm, Controller } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { motion } from 'framer-motion'
-import { HiOutlineUser, HiOutlineGlobeAlt, HiOutlineSparkles } from 'react-icons/hi'
+import { HiOutlineUser, HiOutlineGlobeAlt, HiOutlineSparkles, HiOutlineLockClosed, HiOutlineEye, HiOutlineEyeOff } from 'react-icons/hi'
 import { RiSpaceShipLine, RiWifiLine } from 'react-icons/ri'
 import { TbNetwork, TbSatellite } from 'react-icons/tb'
 import Input from '@/components/ui/Input'
 import Button from '@/components/ui/Button'
 import { Form, FormItem } from '@/components/ui/Form'
 import Logo from '@/components/template/Logo'
+import { useCrewLogin } from './_api/useCrew'
 import { crewLoginSchema } from './utils'
-import type { CrewLoginFormData } from './types'
+import type { CrewLoginFormData, CrewLoginResponse } from './types'
+import { CrewDashboard } from './_components'
 
 const CrewLoginPage = () => {
-    const [isLoading, setIsLoading] = useState(false)
+    const [loginData, setLoginData] = useState<CrewLoginResponse | null>(null)
+    const [showPassword, setShowPassword] = useState(false)
+    const [stars, setStars] = useState<Array<{ left: string; top: string; delay: number; duration: number }>>([])
+    
+    const crewLoginMutation = useCrewLogin()
+    
+    // Generate stars only on client side to avoid hydration mismatch
+    useEffect(() => {
+        const generateStars = () => {
+            return Array.from({ length: 50 }, () => ({
+                left: `${Math.random() * 100}%`,
+                top: `${Math.random() * 100}%`,
+                delay: Math.random() * 2,
+                duration: Math.random() * 3 + 2,
+            }))
+        }
+        setStars(generateStars())
+    }, [])
     
     const {
         control,
@@ -24,28 +43,36 @@ const CrewLoginPage = () => {
     } = useForm<CrewLoginFormData>({
         resolver: zodResolver(crewLoginSchema),
         defaultValues: {
-            hotspotUsername: '',
+            username: '',
+            password: '',
         },
     })
 
     const onSubmit = async (data: CrewLoginFormData) => {
-        setIsLoading(true)
         try {
-            // Here you would typically make an API call to authenticate the crew member
-            console.log('Crew login attempt:', data)
+            const response = await crewLoginMutation.mutateAsync({
+                username: data.username,
+                password: data.password,
+            })
             
-            // Simulate API call
-            await new Promise(resolve => setTimeout(resolve, 2000))
-            
-            // Handle successful login
-            alert(`Welcome aboard, ${data.hotspotUsername}!`)
+            if (response.success) {
+                setLoginData(response)
+                console.log('Crew login successful:', response)
+            }
             
         } catch (error) {
             console.error('Login failed:', error)
-            alert('Login failed. Please check your credentials and try again.')
-        } finally {
-            setIsLoading(false)
         }
+    }
+
+    // If login is successful, show the dashboard
+    if (loginData) {
+        return (
+            <CrewDashboard 
+                loginData={loginData} 
+                onLogout={() => setLoginData(null)} 
+            />
+        )
     }
 
     // Floating animation variants
@@ -71,23 +98,23 @@ const CrewLoginPage = () => {
         <div className="min-h-screen bg-gradient-to-br from-slate-900 via-blue-900 to-indigo-900 relative overflow-hidden">
             {/* Animated Background Elements */}
             <div className="absolute inset-0 overflow-hidden">
-                {/* Stars */}
-                {[...Array(50)].map((_, i) => (
+                {/* Stars - only render after client-side hydration */}
+                {stars.length > 0 && stars.map((star, i) => (
                     <motion.div
                         key={i}
                         className="absolute w-1 h-1 bg-white rounded-full opacity-60"
                         style={{
-                            left: `${Math.random() * 100}%`,
-                            top: `${Math.random() * 100}%`,
+                            left: star.left,
+                            top: star.top,
                         }}
                         animate={{
                             opacity: [0.3, 1, 0.3],
                             scale: [0.5, 1, 0.5],
                         }}
                         transition={{
-                            duration: Math.random() * 3 + 2,
+                            duration: star.duration,
                             repeat: Infinity,
-                            delay: Math.random() * 2,
+                            delay: star.delay,
                         }}
                     />
                 ))}
@@ -207,6 +234,17 @@ const CrewLoginPage = () => {
                             </motion.div>
                         </motion.div>
 
+                        {/* Error Message */}
+                        {crewLoginMutation.isError && (
+                            <motion.div
+                                initial={{ opacity: 0, y: -10 }}
+                                animate={{ opacity: 1, y: 0 }}
+                                className="bg-red-500/20 border border-red-500/50 rounded-xl p-3 text-red-200 text-sm text-center"
+                            >
+                                Login failed. Please check your credentials and try again.
+                            </motion.div>
+                        )}
+
                         {/* Form */}
                         <motion.div
                             initial={{ opacity: 0, y: 20 }}
@@ -217,15 +255,15 @@ const CrewLoginPage = () => {
                                 <div className="space-y-2">
                                     <label className="text-blue-100 font-medium flex items-center space-x-2">
                                         <HiOutlineUser className="text-lg" />
-                                        <span>Enter your Hotspot Username:</span>
+                                        <span>Username:</span>
                                     </label>
                                     
                                     <FormItem
-                                        invalid={Boolean(errors.hotspotUsername)}
-                                        errorMessage={errors.hotspotUsername?.message}
+                                        invalid={Boolean(errors.username)}
+                                        errorMessage={errors.username?.message}
                                     >
                                         <Controller
-                                            name="hotspotUsername"
+                                            name="username"
                                             control={control}
                                             render={({ field }) => (
                                                 <div className="relative">
@@ -233,10 +271,10 @@ const CrewLoginPage = () => {
                                                         {...field}
                                                         type="text"
                                                         autoComplete="username"
-                                                        placeholder="crew.member.01"
+                                                        placeholder="Enter your username"
                                                         className="bg-white/20 border-white/30 text-white placeholder:text-blue-200 focus:bg-white/30 focus:border-blue-400 rounded-xl h-12 text-lg font-medium backdrop-blur-sm"
                                                         prefix={<HiOutlineGlobeAlt className="text-blue-300 text-xl" />}
-                                                        disabled={isLoading || isSubmitting}
+                                                        disabled={crewLoginMutation.isPending || isSubmitting}
                                                     />
                                                     
                                                     {/* Connection indicator */}
@@ -259,6 +297,48 @@ const CrewLoginPage = () => {
                                     </FormItem>
                                 </div>
 
+                                <div className="space-y-2">
+                                    <label className="text-blue-100 font-medium flex items-center space-x-2">
+                                        <HiOutlineLockClosed className="text-lg" />
+                                        <span>Password:</span>
+                                    </label>
+                                    
+                                    <FormItem
+                                        invalid={Boolean(errors.password)}
+                                        errorMessage={errors.password?.message}
+                                    >
+                                        <Controller
+                                            name="password"
+                                            control={control}
+                                            render={({ field }) => (
+                                                <div className="relative">
+                                                    <Input
+                                                        {...field}
+                                                        type={showPassword ? "text" : "password"}
+                                                        autoComplete="current-password"
+                                                        placeholder="Enter your password"
+                                                        className="bg-white/20 border-white/30 text-white placeholder:text-blue-200 focus:bg-white/30 focus:border-blue-400 rounded-xl h-12 text-lg font-medium backdrop-blur-sm pr-12"
+                                                        prefix={<HiOutlineLockClosed className="text-blue-300 text-xl" />}
+                                                        disabled={crewLoginMutation.isPending || isSubmitting}
+                                                    />
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => setShowPassword(!showPassword)}
+                                                        className="absolute right-3 top-1/2 transform -translate-y-1/2 text-blue-300 hover:text-blue-100 focus:outline-none"
+                                                        disabled={crewLoginMutation.isPending || isSubmitting}
+                                                    >
+                                                        {showPassword ? (
+                                                            <HiOutlineEyeOff className="text-xl" />
+                                                        ) : (
+                                                            <HiOutlineEye className="text-xl" />
+                                                        )}
+                                                    </button>
+                                                </div>
+                                            )}
+                                        />
+                                    </FormItem>
+                                </div>
+
                                 <motion.div
                                     whileHover={{ scale: 1.02 }}
                                     whileTap={{ scale: 0.98 }}
@@ -266,11 +346,11 @@ const CrewLoginPage = () => {
                                     <Button
                                         type="submit"
                                         variant="solid"
-                                        loading={isLoading || isSubmitting}
-                                        disabled={isLoading || isSubmitting}
+                                        loading={crewLoginMutation.isPending || isSubmitting}
+                                        disabled={crewLoginMutation.isPending || isSubmitting}
                                         className="w-full h-12 bg-gradient-to-r from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700 text-white font-semibold text-lg rounded-xl shadow-lg transition-all duration-300 transform hover:shadow-xl"
                                         icon={
-                                            !isLoading && !isSubmitting ? (
+                                            !crewLoginMutation.isPending && !isSubmitting ? (
                                                 <motion.div
                                                     animate={{ x: [0, 5, 0] }}
                                                     transition={{ duration: 1.5, repeat: Infinity }}
@@ -280,7 +360,7 @@ const CrewLoginPage = () => {
                                             ) : undefined
                                         }
                                     >
-                                        {isLoading || isSubmitting ? 'Connecting to Network...' : 'Login'}
+                                        {crewLoginMutation.isPending || isSubmitting ? 'Connecting to Network...' : 'Login'}
                                     </Button>
                                 </motion.div>
                             </Form>

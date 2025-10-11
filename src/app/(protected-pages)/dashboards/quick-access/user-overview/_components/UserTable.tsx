@@ -1,38 +1,144 @@
 'use client'
 
-import { Table, Button, Dropdown } from '@/components/ui'
-import { useAdminPanelStore } from '../_store'
-import { HiDotsVertical, HiPencil, HiKey, HiTrash, HiEye } from 'react-icons/hi'
-import type { User, UserRole } from '../types'
+import { useState, useMemo, useCallback, useRef, useEffect } from 'react'
+import {
+    Button,
+    Badge,
+    Card,
+    Input,
+    Dropdown
+} from '@/components/ui'
+import Notification from '@/components/ui/Notification'
+import toast from '@/components/ui/toast'
+import DataTable from '@/components/shared/DataTable'
+import { ColumnDef } from '@tanstack/react-table'
+import { useUsers, useDeleteUser } from '../_api/useUsers'
+import { User } from '../_services/usersService'
+import { HiTrash, HiOutlineDotsVertical, HiUser, HiSearch, HiOutlinePencil } from 'react-icons/hi'
+import debounce from 'lodash/debounce'
+import { useSystemUser } from '@/hooks/useSystemUser'
+import EditUserModal from './EditUserModal'
+import DeleteUserModal from './DeleteUserModal'
+
+interface UserFilters {
+    page: number
+    pageSize: number
+    search?: string
+}
 
 const UserTable = () => {
-    const { 
-        filteredUsers, 
-        updateUser, 
-        deleteUser, 
-        openEditRoleModal,
-        openChangePasswordModal,
-        isLoading 
-    } = useAdminPanelStore()
+    // Local state for filters
+    const [filters, setFilters] = useState<UserFilters>({
+        page: 1,
+        pageSize: 10,
+        search: ''
+    })
 
-    const getRoleBadgeClass = (role: UserRole) => {
-        switch (role) {
-            case 'admin':
+    // Search input state
+    const [searchInput, setSearchInput] = useState('')
+    const searchInputRef = useRef<HTMLInputElement>(null)
+    const [wasFocused, setWasFocused] = useState(false)
+
+    // Edit modal state
+    const [editModalOpen, setEditModalOpen] = useState(false)
+    const [selectedUser, setSelectedUser] = useState<User | null>(null)
+
+    // Delete modal state
+    const [deleteModalOpen, setDeleteModalOpen] = useState(false)
+    const [userToDelete, setUserToDelete] = useState<User | null>(null)
+
+    // API hooks
+    const { data: usersData, isLoading } = useUsers(filters)
+    const deleteUserMutation = useDeleteUser()
+
+    // Permission checks
+    const isSystemUser = useSystemUser()
+
+    // Track hydration to prevent hydration mismatch
+    const [isHydrated, setIsHydrated] = useState(false)
+
+    useEffect(() => {
+        setIsHydrated(true)
+    }, [])
+
+    console.log({ isSystemUser });
+
+
+    const users = usersData?.data || []
+    const totalItems = usersData?.pagination?.total || 0
+
+    // Debounced search function
+    const debouncedSearch = useMemo(
+        () => debounce((searchTerm: string) => {
+            setFilters(prev => ({ ...prev, search: searchTerm, page: 1 }))
+        }, 500), // 500ms delay
+        []
+    )
+
+    // Update local search input when filters.search changes (e.g., from external reset)
+    useEffect(() => {
+        setSearchInput(filters.search || '')
+    }, [filters.search])
+
+    // Preserve focus after re-renders
+    useEffect(() => {
+        if (wasFocused && searchInputRef.current && document.activeElement !== searchInputRef.current) {
+            searchInputRef.current.focus()
+        }
+    })
+
+    // Handle search input change
+    const handleSearchInputChange = (value: string) => {
+        setSearchInput(value)
+        debouncedSearch(value)
+    }
+
+    // Handle focus events
+    const handleSearchFocus = () => {
+        setWasFocused(true)
+    }
+
+    const handleSearchBlur = () => {
+        setWasFocused(false)
+    }
+
+    // Cleanup debounce on unmount
+    useEffect(() => {
+        return () => {
+            debouncedSearch.cancel()
+        }
+    }, [debouncedSearch])
+
+    // Role mapping for display
+    // const getRoleName = (roleId: number) => {
+    //     const roleMap: Record<number, string> = {
+    //         1: 'Team Member',
+    //         2: 'Manager', 
+    //         4: 'Admin',
+    //         1796: 'Special Role',
+    //         1862: 'Senior Role'
+    //     }
+    //     return roleMap[roleId] || `Role ${roleId}`
+    // }
+
+    const getRoleBadgeClass = useCallback((name: string) => {
+        switch (name) {
+            case "admin": // Admin
                 return 'bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300 border border-red-200 dark:border-red-800'
-            case 'dmt':
+            case "manager": // Manager
                 return 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300 border border-yellow-200 dark:border-yellow-800'
-            case 'team':
+            case "system": // Team Member
                 return 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300 border border-green-200 dark:border-green-800'
             default:
                 return 'bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-300 border border-gray-200 dark:border-gray-800'
         }
-    }
+    }, [])
 
-    const getStatusBadgeClass = (isActive: boolean) => {
-        return isActive 
+    const getStatusBadgeClass = useCallback((isActive: boolean) => {
+        return isActive
             ? 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300 border border-green-200 dark:border-green-800'
             : 'bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-300 border border-gray-200 dark:border-gray-800'
-    }
+    }, [])
 
     const formatDate = (dateString: string) => {
         return new Date(dateString).toLocaleDateString('en-US', {
@@ -42,149 +148,289 @@ const UserTable = () => {
         })
     }
 
-    const handleStatusToggle = async (user: User) => {
-        await updateUser({ id: user.id, isActive: !user.isActive })
-    }
+    const handleDeleteUser = useCallback((user: User) => {
+        setUserToDelete(user)
+        setDeleteModalOpen(true)
+    }, [])
 
-    const handleDeleteUser = async (userId: string) => {
-        if (window.confirm('Are you sure you want to delete this user? This action cannot be undone.')) {
-            await deleteUser(userId)
-        }
-    }
+    const handleConfirmDelete = useCallback(async () => {
+        if (!userToDelete) return
 
-    const getActionDropdownItems = (user: User) => [
-        {
-            value: 'edit-role',
-            label: 'Change Role',
-            icon: <HiPencil className="mr-2" />,
-            onClick: () => openEditRoleModal(user),
-        },
-        {
-            value: 'change-password',
-            label: 'Change Password',
-            icon: <HiKey className="mr-2" />,
-            onClick: () => openChangePasswordModal(user),
-        },
-        {
-            value: 'toggle-status',
-            label: user.isActive ? 'Deactivate User' : 'Activate User',
-            icon: <HiEye className="mr-2" />,
-            onClick: () => handleStatusToggle(user),
-        },
-        {
-            value: 'delete',
-            label: 'Delete User',
-            icon: <HiTrash className="mr-2" />,
-            onClick: () => handleDeleteUser(user.id),
-            className: 'text-red-600 hover:text-red-700 hover:bg-red-50',
-        },
-    ]
+        const userEmail = userToDelete.email
 
-    if (isLoading) {
-        return (
-            <div className="flex items-center justify-center p-12">
-                <div className="flex flex-col items-center">
-                    <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mb-4"></div>
-                    <p className="text-gray-500 dark:text-gray-400">Loading users...</p>
-                </div>
-            </div>
+        // Show loading toast
+        const loadingToastId = toast.push(
+            <Notification type="info">
+                Deleting user &ldquo;{userEmail}&rdquo;...
+            </Notification>,
+            {
+                placement: 'top-center',
+            }
         )
-    }
+
+        try {
+            await deleteUserMutation.mutateAsync(userToDelete.id)
+            setDeleteModalOpen(false)
+            setUserToDelete(null)
+
+            // Remove loading toast and show success
+            if (loadingToastId) {
+                const resolvedId = await loadingToastId
+                if (resolvedId) {
+                    toast.remove(resolvedId)
+                }
+            }
+
+            toast.push(
+                <Notification type="success">
+                    User &ldquo;{userEmail}&rdquo; deleted successfully!
+                </Notification>,
+                {
+                    placement: 'top-center',
+                }
+            )
+        } catch (error) {
+            console.error('Failed to delete user:', error)
+
+            // Remove loading toast and show error
+            if (loadingToastId) {
+                const resolvedId = await loadingToastId
+                if (resolvedId) {
+                    toast.remove(resolvedId)
+                }
+            }
+
+            toast.push(
+                <Notification type="danger">
+                    Failed to delete user. Please try again.
+                </Notification>,
+                {
+                    placement: 'top-center',
+                }
+            )
+        }
+    }, [userToDelete, deleteUserMutation])
+
+    const handleCloseDeleteModal = useCallback(() => {
+        if (!deleteUserMutation.isPending) {
+            setDeleteModalOpen(false)
+            setUserToDelete(null)
+        }
+    }, [deleteUserMutation.isPending])
+
+    const handleEditUser = useCallback((user: User) => {
+        setSelectedUser(user)
+        setEditModalOpen(true)
+    }, [])
+
+    const handleCloseEditModal = useCallback(() => {
+        setEditModalOpen(false)
+        setSelectedUser(null)
+    }, [])
+
+    const ActionDropdown = useCallback(({ user }: { user: User }) => (
+        <Dropdown
+            trigger="click"
+            placement="bottom-end"
+            title={
+                <Button
+                    variant="plain"
+                    size="xs"
+                    icon={<HiOutlineDotsVertical />}
+                />
+            }
+        >
+            <Dropdown.Item onClick={() => handleEditUser(user)}>
+                <HiOutlinePencil className="mr-2" />
+                Edit User
+            </Dropdown.Item>
+            <Dropdown.Item
+                onClick={() => handleDeleteUser(user)}
+                className="text-red-600 hover:text-red-700 hover:bg-red-50"
+            >
+                <HiTrash className="mr-2" />
+                Delete User
+            </Dropdown.Item>
+        </Dropdown>
+    ), [handleEditUser, handleDeleteUser])
+
+    const columns = useMemo<ColumnDef<User>[]>(() => [
+        {
+            header: 'User Details',
+            accessorKey: 'email',
+            enableSorting: true,
+            cell: ({ row }) => {
+                const user = row.original
+                return (
+                    <div className="flex items-center space-x-3">
+                        <div className="flex-shrink-0">
+                            <div className="w-10 h-10 bg-blue-100 dark:bg-blue-900/20 rounded-lg flex items-center justify-center">
+                                <HiUser className="w-5 h-5 text-blue-600 dark:text-blue-400" />
+                            </div>
+                        </div>
+                        <div className="flex-1 min-w-0">
+                            <div className="text-sm font-medium text-gray-900 dark:text-gray-100 truncate">
+                                {user.email}
+                            </div>
+                            <div className="text-xs text-gray-500 dark:text-gray-400">
+                                {user.fullName || user.username || 'No name'}
+                            </div>
+                        </div>
+                    </div>
+                )
+            }
+        },
+        {
+            header: 'Role',
+            accessorKey: 'roleId',
+            enableSorting: true,
+            cell: ({ row }) => (
+                <Badge
+                    className={getRoleBadgeClass(row.original.role.name)}
+                >
+                    {/* {getRoleName(row.original.roleId)} */}
+                    {row.original.role.name}
+                </Badge>
+            )
+        },
+        {
+            header: 'Status',
+            accessorKey: 'isActive',
+            enableSorting: true,
+            cell: ({ row }) => (
+                <Badge
+                    className={getStatusBadgeClass(row.original.isActive)}
+                >
+                    {row.original.isActive ? 'Active' : 'Inactive'}
+                </Badge>
+            )
+        },
+        {
+            header: 'Last Login',
+            accessorKey: 'lastLoginAt',
+            enableSorting: true,
+            cell: ({ row }) => (
+                <div className="text-sm text-gray-700 dark:text-gray-300">
+                    {row.original.lastLoginAt ? formatDate(row.original.lastLoginAt) : 'Never'}
+                </div>
+            )
+        },
+        {
+            header: 'Created',
+            accessorKey: 'createdAt',
+            enableSorting: true,
+            cell: ({ row }) => (
+                <div className="text-sm text-gray-700 dark:text-gray-300">
+                    {formatDate(row.original.createdAt)}
+                </div>
+            )
+        },
+        {
+            header: () => <div className="text-right">Actions</div>,
+            id: 'actions',
+            enableSorting: false,
+            maxSize: 100,
+            cell: ({ row }) => (
+                <div className="flex justify-end">
+                    {/* Only render actions after hydration and for system users */}
+                    {isHydrated && isSystemUser ? (
+                        <ActionDropdown user={row.original} />
+                    ) : (
+                        <div className="w-8 h-8" /> // Placeholder to maintain layout
+                    )}
+                </div>
+            )
+        }
+    ], [ActionDropdown, getRoleBadgeClass, getStatusBadgeClass, isSystemUser, isHydrated])
+
+    const handlePaginationChange = useCallback((page: number) => {
+        setFilters(prev => ({ ...prev, page }))
+    }, [])
+
+    const handleSelectChange = useCallback((pageSize: number) => {
+        setFilters(prev => ({ ...prev, page: 1, pageSize }))
+    }, [])
 
     return (
-        <div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 shadow-sm overflow-hidden">
-            <div className="overflow-x-auto">
-                <Table hoverable>
-                    <thead className="bg-gray-50 dark:bg-gray-700">
-                        <tr>
-                            <th className="text-left p-6 font-semibold text-gray-900 dark:text-white text-sm">Email</th>
-                            <th className="text-left p-6 font-semibold text-gray-900 dark:text-white text-sm">Role</th>
-                            <th className="text-left p-6 font-semibold text-gray-900 dark:text-white text-sm">Status</th>
-                            <th className="text-left p-6 font-semibold text-gray-900 dark:text-white text-sm">Created</th>
-                            <th className="text-left p-6 font-semibold text-gray-900 dark:text-white text-sm">Updated</th>
-                            <th className="text-right p-6 font-semibold text-gray-900 dark:text-white text-sm">Actions</th>
-                        </tr>
-                    </thead>
-                    <tbody className="divide-y divide-gray-100 dark:divide-gray-700">
-                        {filteredUsers.length === 0 ? (
-                            <tr>
-                                <td colSpan={6} className="text-center p-12">
-                                    <div className="flex flex-col items-center">
-                                        <div className="w-16 h-16 bg-gray-100 dark:bg-gray-700 rounded-full flex items-center justify-center mb-4">
-                                            <HiEye className="w-8 h-8 text-gray-400" />
-                                        </div>
-                                        <p className="text-gray-500 dark:text-gray-400 text-lg font-medium">No users found</p>
-                                        <p className="text-gray-400 dark:text-gray-500 text-sm mt-1">Try adjusting your filters or add a new user</p>
-                                    </div>
-                                </td>
-                            </tr>
-                        ) : (
-                            filteredUsers.map((user) => (
-                                <tr key={user.id} className="hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors">
-                                    <td className="p-6">
-                                        <div className="flex items-center">
-                                            <div className="w-10 h-10 bg-gradient-to-br from-blue-500 to-purple-600 rounded-full flex items-center justify-center text-white font-semibold text-sm mr-3">
-                                                {user.email.charAt(0).toUpperCase()}
-                                            </div>
-                                            <div>
-                                                <div className="font-medium text-gray-900 dark:text-white">
-                                                    {user.email}
-                                                </div>
-                                                <div className="text-sm text-gray-500 dark:text-gray-400">
-                                                    ID: {user.id}
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </td>
-                                    <td className="p-6">
-                                        <span className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-medium capitalize ${getRoleBadgeClass(user.role)}`}>
-                                            {user.role}
-                                        </span>
-                                    </td>
-                                    <td className="p-6">
-                                        <span className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-medium ${getStatusBadgeClass(user.isActive)}`}>
-                                            <span className={`w-2 h-2 rounded-full mr-2 ${user.isActive ? 'bg-green-500' : 'bg-gray-400'}`}></span>
-                                            {user.isActive ? 'Active' : 'Inactive'}
-                                        </span>
-                                    </td>
-                                    <td className="p-6 text-gray-600 dark:text-gray-400 text-sm">
-                                        {formatDate(user.createdAt)}
-                                    </td>
-                                    <td className="p-6 text-gray-600 dark:text-gray-400 text-sm">
-                                        {formatDate(user.updatedAt)}
-                                    </td>
-                                    <td className="p-6 text-right">
-                                        <Dropdown
-                                            placement="bottom-end"
-                                            renderTitle={
-                                                <Button
-                                                    variant="plain"
-                                                    size="sm"
-                                                    icon={<HiDotsVertical />}
-                                                    className="hover:bg-gray-100 dark:hover:bg-gray-600"
-                                                />
-                                            }
-                                        >
-                                            {getActionDropdownItems(user).map((item) => (
-                                                <Dropdown.Item
-                                                    key={item.value}
-                                                    eventKey={item.value}
-                                                    onSelect={item.onClick}
-                                                    className={`flex items-center ${item.className || 'hover:bg-gray-50 dark:hover:bg-gray-700'}`}
-                                                >
-                                                    {item.icon}
-                                                    {item.label}
-                                                </Dropdown.Item>
-                                            ))}
-                                        </Dropdown>
-                                    </td>
-                                </tr>
-                            ))
-                        )}
-                    </tbody>
-                </Table>
-            </div>
-        </div>
+        <>
+            <Card className="p-6">
+                <div className="space-y-6">
+                    {/* Header */}
+                    <div className="flex items-center justify-between mb-4">
+                        <div>
+                            <h2 className="text-lg font-semibold text-gray-900 dark:text-gray-100 mb-1">
+                                Users ({totalItems})
+                            </h2>
+                            <p className="text-sm text-gray-600 dark:text-gray-400">
+                                Manage user accounts, roles, and permissions
+                            </p>
+                        </div>
+                        <div className="flex items-center gap-4">
+                            {/* Search Box */}
+                            <div className="relative">
+                                <HiSearch className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
+                                <Input
+                                    ref={searchInputRef}
+                                    placeholder="Search users..."
+                                    value={searchInput}
+                                    onChange={(e) => handleSearchInputChange(e.target.value)}
+                                    onFocus={handleSearchFocus}
+                                    onBlur={handleSearchBlur}
+                                    className="pl-9 pr-4 py-2 w-64"
+                                />
+                            </div>
+                        </div>
+                    </div>
+
+                    {/* DataTable */}
+                    <DataTable
+                        instanceId="user-table"
+                        columns={columns}
+                        data={users}
+                        loading={isLoading}
+                        noData={users.length === 0 && !isLoading}
+                        pagingData={{
+                            total: totalItems,
+                            pageIndex: filters.page,
+                            pageSize: filters.pageSize,
+                        }}
+                        onPaginationChange={handlePaginationChange}
+                        onSelectChange={handleSelectChange}
+                        customNoDataIcon={
+                            <div className="text-center py-12">
+                                <HiUser className="mx-auto h-12 w-12 text-gray-400 dark:text-gray-500" />
+                                <h3 className="mt-2 text-sm font-medium text-gray-900 dark:text-gray-100">
+                                    No users found
+                                </h3>
+                                <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
+                                    Try adjusting your filters or add a new user
+                                </p>
+                            </div>
+                        }
+                    />
+                </div>
+            </Card>
+
+            {/* Edit User Modal */}
+            <EditUserModal
+                isOpen={editModalOpen}
+                onClose={handleCloseEditModal}
+                user={selectedUser}
+                onSuccess={() => {
+                    // Optionally refresh data or show success message
+                    console.log('User updated successfully')
+                }}
+            />
+
+            {/* Delete User Modal */}
+            <DeleteUserModal
+                isOpen={deleteModalOpen}
+                onClose={handleCloseDeleteModal}
+                onConfirm={handleConfirmDelete}
+                user={userToDelete}
+                loading={deleteUserMutation.isPending}
+            />
+        </>
     )
 }
 

@@ -90,7 +90,7 @@ class PermissionService {
     async updatePermission(data: UpdatePermissionRequest): Promise<{ success: boolean; data: Permission }> {
         const { id, ...updateData } = data
         const response = await ApiService.fetchDataWithAxios<{ success: boolean; data: Permission }>({
-            url: `/api/permissions/${id}`,
+            url: `/api/permissions/update?id=${id}`,
             method: 'PUT',
             data: updateData as unknown as Record<string, unknown>,
         })
@@ -102,7 +102,7 @@ class PermissionService {
      */
     async deletePermission(id: number): Promise<{ success: boolean; message: string }> {
         const response = await ApiService.fetchDataWithAxios<{ success: boolean; message: string }>({
-            url: `/api/permissions/${id}`,
+            url: `/api/permissions/delete?id=${id}`,
             method: 'DELETE',
         })
         return response

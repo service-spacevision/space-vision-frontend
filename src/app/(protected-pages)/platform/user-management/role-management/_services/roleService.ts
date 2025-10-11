@@ -3,10 +3,13 @@
 import ApiService from '@/services/ApiService'
 import type { 
     ApiResponse,
+    PaginatedApiResponse,
     Permission, 
     VesselGroup, 
     Role, 
-    CreateRoleRequest 
+    CreateRoleRequest,
+    UpdateRoleRequest,
+    RolesPaginationParams
 } from '../types'
 
 export async function apiGetPermissions(
@@ -29,10 +32,11 @@ export async function apiGetVesselGroups(
     })
 }
 
-export async function apiGetRoles(): Promise<ApiResponse<Role[]>> {
-    return ApiService.fetchDataWithAxios<ApiResponse<Role[]>>({
+export async function apiGetRoles(params?: RolesPaginationParams): Promise<PaginatedApiResponse<Role[]>> {
+    return ApiService.fetchDataWithAxios<PaginatedApiResponse<Role[]>>({
         url: '/api/user-roles/',
         method: 'get',
+        params,
     })
 }
 
@@ -46,12 +50,21 @@ export async function apiCreateRole(
     })
 }
 
+export async function apiGetRole(
+    id: number
+): Promise<ApiResponse<Role>> {
+    return ApiService.fetchDataWithAxios<ApiResponse<Role>>({
+        url: `/api/user-roles/by-id?id=${id}`,
+        method: 'get',
+    })
+}
+
 export async function apiUpdateRole(
     id: number,
-    roleData: Partial<CreateRoleRequest>
+    roleData: UpdateRoleRequest
 ): Promise<ApiResponse<Role>> {
-    return ApiService.fetchDataWithAxios<ApiResponse<Role>, Partial<CreateRoleRequest>>({
-        url: `/api/user-roles/${id}`,
+    return ApiService.fetchDataWithAxios<ApiResponse<Role>, UpdateRoleRequest>({
+        url: `/api/user-roles/update?id=${id}`,
         method: 'put',
         data: roleData,
     })
@@ -61,7 +74,7 @@ export async function apiDeleteRole(
     id: number
 ): Promise<ApiResponse<void>> {
     return ApiService.fetchDataWithAxios<ApiResponse<void>>({
-        url: `/api/user-roles/${id}`,
+        url: `/api/user-roles/delete?id=${id}`,
         method: 'delete',
     })
 }

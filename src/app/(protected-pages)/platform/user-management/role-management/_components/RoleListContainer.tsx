@@ -1,38 +1,78 @@
 'use client'
 
-import { useState, useMemo, useCallback } from 'react'
+import { useState, useMemo, useCallback, useEffect, useRef } from 'react'
 import { useRouter } from 'next/navigation'
 import { Card } from '@/components/ui/Card'
 import { Button } from '@/components/ui/Button'
 import { Badge } from '@/components/ui/Badge'
 import { Spinner } from '@/components/ui/Spinner'
+import Notification from '@/components/ui/Notification'
+import toast from '@/components/ui/toast'
 import DataTable from '@/components/shared/DataTable'
 import Input from '@/components/ui/Input'
-import { motion, AnimatePresence } from 'framer-motion'
 import { HiOutlineUserGroup, HiOutlineSearch, HiOutlinePlus, HiOutlineShieldCheck, HiOutlineDotsVertical, HiOutlinePencil, HiOutlineTrash } from 'react-icons/hi'
 import { useRoles, useDeleteRole } from '../_api/useRoles'
+import DeleteRoleModal from './DeleteRoleModal'
 import type { Role } from '../types'
 import type { ColumnDef } from '@/components/shared/DataTable'
 import { Dropdown } from '@/components/ui'
+import { useComponentPermission } from '@/hooks/usePermissions'
 
 const RoleListContainer = () => {
     const router = useRouter()
     const [searchInput, setSearchInput] = useState('')
-    
-    const { data: roles = [], isLoading, error } = useRoles()
+    const [debouncedSearch, setDebouncedSearch] = useState('')
+    const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false)
+    const [selectedRole, setSelectedRole] = useState<Role | null>(null)
+    const [currentPage, setCurrentPage] = useState(1)
+    const [pageSize, setPageSize] = useState(10)
+    const searchInputRef = useRef<HTMLInputElement>(null)
+    const [wasFocused, setWasFocused] = useState(false)
+
+    // Check Permission
+    const { hasPermission: canCreateRole, isLoading: createRolePermissionLoading } = useComponentPermission('comp_platform_user_management_role_management_create_role')
+
+    // Debounce search input
+    useEffect(() => {
+        const timer = setTimeout(() => {
+            setDebouncedSearch(searchInput)
+            // Reset to first page when search changes
+            if (searchInput.trim() !== debouncedSearch.trim()) {
+                setCurrentPage(1)
+            }
+        }, 500) // 500ms delay
+
+        return () => clearTimeout(timer)
+    }, [searchInput, debouncedSearch])
+
+    // Preserve focus after re-renders
+    useEffect(() => {
+        if (wasFocused && searchInputRef.current && document.activeElement !== searchInputRef.current) {
+            searchInputRef.current.focus()
+        }
+    })
+
+    const { data: rolesResponse, isLoading, error } = useRoles({ 
+        currentPage, 
+        pageSize,
+        search: debouncedSearch.trim() || undefined // Only send search if it's not empty
+    })
     const deleteRoleMutation = useDeleteRole()
 
-    // Filter roles based on search
-    const filteredRoles = useMemo(() => {
-        if (!searchInput.trim()) return roles
-        
-        const search = searchInput.toLowerCase()
-        return roles.filter((role) =>
-            role.name.toLowerCase().includes(search) ||
-            role.displayName.toLowerCase().includes(search) ||
-            role.description.toLowerCase().includes(search)
-        )
-    }, [roles, searchInput])
+    const roles = useMemo(() => rolesResponse?.data || [], [rolesResponse?.data])
+    const pagination = rolesResponse?.pagination || { total: 0, page: 1, pageSize: 10 }
+
+    console.log({ roles, pagination });
+
+    // Pagination handlers
+    const handlePaginationChange = useCallback((page: number) => {
+        setCurrentPage(page)
+    }, [])
+
+    const handlePageSizeChange = useCallback((size: number) => {
+        setPageSize(size)
+        setCurrentPage(1) // Reset to first page when page size changes
+    }, [])
 
     const handleCreateRole = useCallback(() => {
         router.push('/platform/user-management/role-management/create')
@@ -42,14 +82,92 @@ const RoleListContainer = () => {
         router.push(`/platform/user-management/role-management/edit/${roleId}`)
     }, [router])
 
-    const handleDeleteRole = useCallback((roleId: number) => {
-        if (window.confirm('Are you sure you want to delete this role?')) {
-            deleteRoleMutation.mutate(roleId)
+    const handleDeleteRole = useCallback((role: Role) => {
+        setSelectedRole(role)
+        setIsDeleteModalOpen(true)
+    }, [])
+
+    const handleConfirmDelete = useCallback(async () => {
+        if (!selectedRole) return
+
+        const roleName = selectedRole.displayName
+
+        // Show loading toast
+        const loadingToastId = toast.push(
+            <Notification type="info">
+                Deleting role &ldquo;{roleName}&rdquo;...
+            </Notification>,
+            {
+                placement: 'top-center',
+            }
+        )
+
+        try {
+            await deleteRoleMutation.mutateAsync(selectedRole.id)
+            setIsDeleteModalOpen(false)
+            setSelectedRole(null)
+
+            // Check if we need to go back a page (if this was the last item on the current page)
+            if (roles.length === 1 && currentPage > 1) {
+                setCurrentPage(currentPage - 1)
+            }
+
+            // Remove loading toast and show success
+            if (loadingToastId) {
+                const resolvedId = await loadingToastId
+                if (resolvedId) {
+                    toast.remove(resolvedId)
+                }
+            }
+
+            toast.push(
+                <Notification type="success">
+                    Role &ldquo;{roleName}&rdquo; deleted successfully!
+                </Notification>,
+                {
+                    placement: 'top-center',
+                }
+            )
+        } catch (error) {
+            console.error('Failed to delete role:', error)
+
+            // Remove loading toast and show error
+            if (loadingToastId) {
+                const resolvedId = await loadingToastId
+                if (resolvedId) {
+                    toast.remove(resolvedId)
+                }
+            }
+
+            toast.push(
+                <Notification type="danger">
+                    Failed to delete role. Please try again.
+                </Notification>,
+                {
+                    placement: 'top-center',
+                }
+            )
         }
-    }, [deleteRoleMutation])
+    }, [selectedRole, deleteRoleMutation, roles.length, currentPage])
+
+    const handleCloseDeleteModal = useCallback(() => {
+        if (!deleteRoleMutation.isPending) {
+            setIsDeleteModalOpen(false)
+            setSelectedRole(null)
+        }
+    }, [deleteRoleMutation.isPending])
 
     const handleSearchChange = (value: string) => {
         setSearchInput(value)
+    }
+
+    // Handle focus events
+    const handleSearchFocus = () => {
+        setWasFocused(true)
+    }
+
+    const handleSearchBlur = () => {
+        setWasFocused(false)
     }
 
     const ActionDropdown = useCallback(({ role }: { role: Role }) => (
@@ -75,7 +193,7 @@ const RoleListContainer = () => {
             <Dropdown.Item
                 onClick={(e) => {
                     e.stopPropagation()
-                    handleDeleteRole(role.id)
+                    handleDeleteRole(role)
                 }}
                 className="text-red-600 hover:text-red-700 hover:bg-red-50"
             >
@@ -129,18 +247,18 @@ const RoleListContainer = () => {
             cell: ({ row }) => {
                 const permissions = row.original.permissions
                 let permissionCount = 0
-                
+
                 if (permissions) {
                     try {
-                        const apiPerms = JSON.parse(permissions.api_permissions || '[]')
-                        const componentPerms = JSON.parse(permissions.component_permissions || '[]')
-                        const navPerms = JSON.parse(permissions.navigation_permissions || '[]')
+                        const apiPerms = Array.isArray(permissions.api_permissions) ? permissions.api_permissions : []
+                        const componentPerms = Array.isArray(permissions.component_permissions) ? permissions.component_permissions : []
+                        const navPerms = Array.isArray(permissions.navigation_permissions) ? permissions.navigation_permissions : []
                         permissionCount = apiPerms.length + componentPerms.length + navPerms.length
                     } catch {
                         permissionCount = 0
                     }
                 }
-                
+
                 return (
                     <div className="text-center">
                         <Badge className="bg-blue-100 text-blue-800 dark:bg-blue-900/20 dark:text-blue-300">
@@ -227,43 +345,36 @@ const RoleListContainer = () => {
                                 </p>
                             </div>
                         </div>
-                        <Button
-                            variant="solid"
-                            size="lg"
-                            onClick={handleCreateRole}
-                            className="px-8 py-4 bg-white hover:bg-gray-50 text-blue-base font-semibold shadow-xl hover:shadow-2xl transform hover:scale-[1.02] transition-all duration-200"
-                            icon={<HiOutlinePlus />}
-                        >
-                            Create Role
-                        </Button>
+                        {
+                            createRolePermissionLoading ? (
+                                <div className="w-32 h-12 bg-gray-200 rounded-md animate-pulse"></div>
+                            ) : (
+                                canCreateRole && (<Button
+                                    variant="solid"
+                                    size="lg"
+                                    onClick={handleCreateRole}
+                                    className="px-8 py-4 bg-white hover:bg-gray-50 text-blue-base font-semibold shadow-xl hover:shadow-2xl transform hover:scale-[1.02] transition-all duration-200"
+                                    icon={<HiOutlinePlus />}
+                                >
+                                    Create Role
+                                </Button>)
+                            )
+                        }
                     </div>
                 </div>
             </Card>
 
             {/* Error Message */}
-            <AnimatePresence>
-                {error && (
-                    <motion.div
-                        initial={{ opacity: 0, y: -10 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        exit={{ opacity: 0, y: -10 }}
-                    >
-                        <Card className="p-4 bg-red-50 dark:bg-red-950/20 border-red-200 dark:border-red-800">
-                            <p className="text-red-700 dark:text-red-400 text-center">
-                                {error.message || 'Failed to load roles'}
-                            </p>
-                        </Card>
-                    </motion.div>
-                )}
-            </AnimatePresence>
+            {error && (
+                <Card className="p-4 bg-red-50 dark:bg-red-950/20 border-red-200 dark:border-red-800">
+                    <p className="text-red-700 dark:text-red-400 text-center">
+                        {error.message || 'Failed to load roles'}
+                    </p>
+                </Card>
+            )}
 
             {/* Roles Table */}
-            <motion.div
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.3, ease: "easeOut" }}
-            >
-                <Card className="p-6">
+            <Card className="p-6">
                     <div className="space-y-6">
                         {/* Table Header */}
                         <div className="flex items-center justify-between">
@@ -273,7 +384,7 @@ const RoleListContainer = () => {
                                 </div>
                                 <div>
                                     <h2 className="text-lg font-semibold text-gray-900 dark:text-gray-100 mb-1">
-                                        All Roles ({filteredRoles.length})
+                                        All Roles ({pagination.total})
                                     </h2>
                                     <p className="text-sm text-gray-600 dark:text-gray-400">
                                         Manage role permissions and access controls
@@ -283,11 +394,15 @@ const RoleListContainer = () => {
                             <div className="flex items-center gap-4">
                                 <div className="relative">
                                     <Input
+                                        ref={searchInputRef}
                                         type="text"
                                         placeholder="Search roles..."
                                         value={searchInput}
                                         onChange={(e) => handleSearchChange(e.target.value)}
+                                        onFocus={handleSearchFocus}
+                                        onBlur={handleSearchBlur}
                                         className="pl-10 pr-4 py-2 w-64"
+                                        disabled={isLoading}
                                     />
                                     <HiOutlineSearch className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
                                 </div>
@@ -297,12 +412,43 @@ const RoleListContainer = () => {
                         {/* DataTable */}
                         <DataTable
                             columns={columns}
-                            data={filteredRoles}
+                            data={roles}
+                            loading={isLoading}
+                            noData={roles.length === 0 && !isLoading}
+                            pagingData={{
+                                total: pagination.total,
+                                pageIndex: pagination.page,
+                                pageSize: pagination.pageSize,
+                            }}
+                            onPaginationChange={handlePaginationChange}
+                            onSelectChange={handlePageSizeChange}
                             className="border-0"
+                            customNoDataIcon={
+                                <div className="text-center py-12">
+                                    <HiOutlineShieldCheck className="mx-auto h-12 w-12 text-gray-400 dark:text-gray-500" />
+                                    <h3 className="mt-2 text-sm font-medium text-gray-900 dark:text-gray-100">
+                                        No roles found
+                                    </h3>
+                                    <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
+                                        {debouncedSearch.trim()
+                                            ? 'Try adjusting your search criteria.'
+                                            : 'Get started by creating a new role.'
+                                        }
+                                    </p>
+                                </div>
+                            }
                         />
                     </div>
                 </Card>
-            </motion.div>
+
+            {/* Delete Role Modal */}
+            <DeleteRoleModal
+                isOpen={isDeleteModalOpen}
+                onClose={handleCloseDeleteModal}
+                onConfirm={handleConfirmDelete}
+                role={selectedRole}
+                loading={deleteRoleMutation.isPending}
+            />
         </div>
     )
 }

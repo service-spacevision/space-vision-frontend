@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import { Dialog, Button, Input, Select, toast, Notification } from '@/components/ui'
+import { Dialog, Button, Input, Select } from '@/components/ui'
 import { useAdminPanelStore } from '../_store'
 import { useCreateUser } from '../_api/useUsers'
 
@@ -104,18 +104,6 @@ const AddUserModal = () => {
         try {
             await createUserMutation.mutateAsync(formData)
             
-            // Show success toast
-            toast.push(
-                <Notification
-                    type="success"
-                    title="User Created Successfully"
-                    closable
-                    duration={4000}
-                >
-                    {formData.fullName} has been added to the system
-                </Notification>
-            )
-            
             // Reset form and close modal
             setFormData({
                 email: '',
@@ -129,18 +117,6 @@ const AddUserModal = () => {
             closeAddModal()
         } catch (error) {
             console.error('Failed to create user:', error)
-            
-            // Show error toast
-            toast.push(
-                <Notification
-                    type="danger"
-                    title="Failed to Create User"
-                    closable
-                    duration={5000}
-                >
-                    {error instanceof Error ? error.message : 'An unexpected error occurred. Please try again.'}
-                </Notification>
-            )
         }
     }
 

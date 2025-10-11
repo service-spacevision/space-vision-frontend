@@ -42,8 +42,16 @@ export interface CreateRoleRequest {
     name: string
     displayName: string
     description: string
-    permissions: string[]
-    organizationId: string
+    permissions: number[]
+    organizationId?: string
+    permittedVesselGroups: number[]
+}
+
+export interface UpdateRoleRequest {
+    displayName: string
+    description: string
+    isActive: boolean
+    permissions: number[]
     permittedVesselGroups: number[]
 }
 
@@ -53,11 +61,28 @@ export interface ApiResponse<T> {
     data: T
 }
 
+export interface PaginatedApiResponse<T> {
+    success: boolean
+    message?: string
+    data: T
+    pagination: {
+        total: number
+        page: number
+        pageSize: number
+    }
+}
+
+export interface RolesPaginationParams {
+    currentPage?: number
+    pageSize?: number
+    search?: string
+}
+
 export interface RoleState {
     roles: Role[]
     permissions: Permission[]
     vesselGroups: VesselGroup[]
-    selectedPermissions: string[]
+    selectedPermissions: number[]
     selectedVesselGroups: number[]
     loading: boolean
     error: string | null

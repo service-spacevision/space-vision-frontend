@@ -1,12 +1,12 @@
 export interface MikroTikVesselFormData {
     vesselName: string
-    routerPublicIp: string
-    apiPort: string
+    routerIp: string
+    apiPort: number
 }
 
 export interface FormErrors {
     vesselName?: string
-    routerPublicIp?: string
+    routerIp?: string
     apiPort?: string
 }
 

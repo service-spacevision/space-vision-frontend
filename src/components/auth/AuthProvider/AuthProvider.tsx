@@ -18,10 +18,11 @@ type AuthProviderProps = {
 }
 
 const AuthProvider = ({ children }: AuthProviderProps) => {
-    const { user, isAuthenticated, isLoading, clearAuth } = useAuthStore()
+    const { user, isAuthenticated, isLoading, clearAllStores } = useAuthStore()
 
     const logout = () => {
-        clearAuth()
+        // Clear all stores including persisted ones
+        clearAllStores()
         // Redirect to sign-in page
         window.location.href = '/sign-in'
     }

@@ -1,4 +1,4 @@
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
+import { useQuery } from '@tanstack/react-query'
 import { apiGetScrumBoards, apiGetProjectMembers, apiGetProject } from '@/services/ProjectService'
 
 // Query Keys
@@ -11,6 +11,7 @@ export const projectKeys = {
 }
 
 // Get Scrum Boards Query
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
 export const useScrumBoards = <T = any>() => {
     return useQuery({
         queryKey: projectKeys.scrumBoards(),
@@ -20,6 +21,7 @@ export const useScrumBoards = <T = any>() => {
 }
 
 // Get Project Members Query
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
 export const useProjectMembers = <T = any>() => {
     return useQuery({
         queryKey: projectKeys.members(),
@@ -29,6 +31,7 @@ export const useProjectMembers = <T = any>() => {
 }
 
 // Get Project Details Query
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
 export const useProject = <T = any>(id: string, params: Record<string, unknown> = {}) => {
     return useQuery({
         queryKey: projectKeys.detail(id, params),

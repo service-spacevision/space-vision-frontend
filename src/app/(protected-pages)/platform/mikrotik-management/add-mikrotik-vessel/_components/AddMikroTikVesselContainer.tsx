@@ -2,34 +2,62 @@
 
 import { useState } from 'react'
 import { Card } from '@/components/ui/Card'
-import {  HiOutlineWifi } from 'react-icons/hi'
+import { HiOutlineWifi } from 'react-icons/hi'
 import { MikroTikVesselFormData } from './types'
 import { AddMikroTikVesselForm } from './AddMikroTikVesselForm'
+import { useAddMikrotikVessel } from '../../mikrotik-status/_api/useMikrotik'
+
 
 
 export default function AddMikroTikVesselContainer() {
-    const [isSubmitting, setIsSubmitting] = useState(false)
+    const [successMessage, setSuccessMessage] = useState<string>('')
+    const [errorMessage, setErrorMessage] = useState<string>('')
 
-
+    
+    const addVesselMutation = useAddMikrotikVessel()
 
     const handleSubmit = async (data: MikroTikVesselFormData) => {
-        setIsSubmitting(true)
-        try {
-            // TODO: Integrate with actual API
-            console.log('Submitting MikroTik vessel data:', data)
-            
-            // Simulate API call
-            await new Promise(resolve => setTimeout(resolve, 2000))
-            
-            // Success - redirect or show success message
-            // router.push('/platform/mikrotik-management')
-            console.log('Successfully added MikroTik vessel')
-            
-        } catch (error) {
-            console.error('Error adding MikroTik vessel:', error)
-        } finally {
-            setIsSubmitting(false)
-        }
+        setErrorMessage('')
+        setSuccessMessage('')
+        
+        addVesselMutation.mutate({
+            vesselName: data.vesselName,
+            routerIp: data.routerIp,
+            apiPort: data.apiPort
+        }, {
+            onSuccess: (response) => {
+                if (response.success) {
+                    setSuccessMessage(response.message)
+                    console.log('Successfully added MikroTik vessel:', response.data)
+                    
+                    // // Redirect after a short delay to show success message
+                    // setTimeout(() => {
+                    //     router.push('/platform/mikrotik-management')
+                    // }, 2000)
+                } else {
+                    setErrorMessage(response.message || 'Failed to add MikroTik vessel')
+                }
+            },
+            onError: (error: unknown) => {
+                console.error('Error adding MikroTik vessel:', error)
+                
+                let errorMsg = 'An unexpected error occurred while adding the vessel'
+                
+                if (error && typeof error === 'object') {
+                    if ('response' in error && error.response && typeof error.response === 'object') {
+                        if ('data' in error.response && error.response.data && typeof error.response.data === 'object') {
+                            if ('message' in error.response.data && typeof error.response.data.message === 'string') {
+                                errorMsg = error.response.data.message
+                            }
+                        }
+                    } else if ('message' in error && typeof error.message === 'string') {
+                        errorMsg = error.message
+                    }
+                }
+                
+                setErrorMessage(errorMsg)
+            }
+        })
     }
 
     return (
@@ -68,11 +96,45 @@ export default function AddMikroTikVesselContainer() {
 
             {/* Main Content */}
             <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+                {/* Success Message */}
+                {successMessage && (
+                    <div className="mb-6 bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-lg p-4">
+                        <div className="flex items-center gap-2">
+                            <div className="w-5 h-5 bg-green-500 rounded-full flex items-center justify-center">
+                                <span className="text-white text-xs">✓</span>
+                            </div>
+                            <p className="text-green-800 dark:text-green-200 font-medium">
+                                {successMessage}
+                            </p>
+                        </div>
+                        <p className="text-green-700 dark:text-green-300 text-sm mt-1 ml-7">
+                            Redirecting to MikroTik management...
+                        </p>
+                    </div>
+                )}
+
+                {/* Error Message */}
+                {errorMessage && (
+                    <div className="mb-6 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg p-4">
+                        <div className="flex items-center gap-2">
+                            <div className="w-5 h-5 bg-red-500 rounded-full flex items-center justify-center">
+                                <span className="text-white text-xs">!</span>
+                            </div>
+                            <p className="text-red-800 dark:text-red-200 font-medium">
+                                Error adding vessel
+                            </p>
+                        </div>
+                        <p className="text-red-700 dark:text-red-300 text-sm mt-1 ml-7">
+                            {errorMessage}
+                        </p>
+                    </div>
+                )}
+
                 <Card className="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700">
                     <div className="p-6">
                         <AddMikroTikVesselForm
                             onSubmit={handleSubmit}
-                            loading={isSubmitting}
+                            loading={addVesselMutation.isPending}
                         />
                     </div>
                 </Card>

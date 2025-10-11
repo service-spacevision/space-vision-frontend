@@ -8,7 +8,7 @@ import { Button } from '@/components/ui/Button'
 import Input from '@/components/ui/Input'
 import { Dialog } from '@/components/ui/Dialog'
 import { Spinner } from '@/components/ui/Spinner'
-import { HiOutlineSearch, HiOutlineCollection, HiOutlineX } from 'react-icons/hi'
+import { HiOutlineSearch, HiOutlineCollection, HiOutlineX, HiOutlineShieldCheck } from 'react-icons/hi'
 import { useVesselGroups } from '../_api/useRoles'
 import { useRoleManagementStore } from '../_store/roleManagementStore'
 
@@ -80,7 +80,7 @@ const VesselGroupsMultiSelect = ({ selectedVesselGroups, onVesselGroupsChange }:
             </div>
 
             {/* Selected Vessel Groups Display */}
-            {selectedVesselGroups.length > 0 && (
+            {/* {selectedVesselGroups.length > 0 && (
                 <Card className="p-4 bg-green-50 dark:bg-green-950/20">
                     <div className="flex items-center justify-between mb-3">
                         <span className="text-sm font-medium text-green-900 dark:text-green-100">
@@ -104,7 +104,74 @@ const VesselGroupsMultiSelect = ({ selectedVesselGroups, onVesselGroupsChange }:
                         ))}
                     </div>
                 </Card>
-            )}
+            )} */}
+
+            {selectedVesselGroups.length > 0 ? (
+                            <Card className="p-6 bg-gradient-to-r from-blue-50 to-indigo-50 dark:from-blue-950/20 dark:to-indigo-950/20 border-blue-200 dark:border-blue-800">
+                                <div className="flex items-center justify-between mb-4">
+                                    <div className="flex items-center gap-3">
+                                        <div className="p-2 bg-blue-100 dark:bg-blue-900/30 rounded-lg">
+                                            <HiOutlineShieldCheck className="w-5 h-5 text-blue-600 dark:text-blue-400" />
+                                        </div>
+                                        <div>
+                                            <h4 className="text-sm font-semibold text-blue-900 dark:text-blue-100">
+                                                Active Permissions
+                                            </h4>
+                                            <p className="text-xs text-blue-700 dark:text-blue-300">
+                                                {selectedVesselGroups.length} vessel group{selectedVesselGroups.length !== 1 ? 's' : ''} assigned
+                                            </p>
+                                        </div>
+                                    </div>
+                                    <Button
+                                        size="sm"
+                                        variant="plain"
+                                        type='button'
+                                        onClick={() => setShowVesselGroupDialog(true)}
+                                        className="text-blue-700 hover:text-blue-900 dark:text-blue-300 dark:hover:text-blue-100"
+                                    >
+                                        Edit
+                                    </Button>
+                                </div>
+                                <div className="flex flex-wrap gap-2">
+                                    {selectedVesselGroupObjects.map((group) => (
+                                        <Badge
+                                            key={group.id}
+                                            className="bg-blue-100 text-blue-800 dark:bg-blue-900/20 dark:text-blue-300 flex items-center gap-1"
+                                        >
+                                            {group.groupName}
+                                            <button
+                                                onClick={() => handleRemoveVesselGroup(group.id)}
+                                                className="ml-1 hover:bg-blue-200 dark:hover:bg-blue-800 rounded-full p-0.5"
+                                            >
+                                                <HiOutlineX className="w-3 h-3" />
+                                            </button>
+                                        </Badge>
+                                    ))}
+                                </div>
+                            </Card>
+                        ) : (
+                            <Card className="p-8 bg-gray-50 dark:bg-gray-800/50 border-dashed border-2 border-gray-200 dark:border-gray-700">
+                                <div className="text-center">
+                                    <div className="p-3 bg-gray-100 dark:bg-gray-700 rounded-full w-fit mx-auto mb-4">
+                                        <HiOutlineShieldCheck className="w-8 h-8 text-gray-400 dark:text-gray-500" />
+                                    </div>
+                                    <h4 className="text-lg font-medium text-gray-700 dark:text-gray-300 mb-2">
+                                        No group assigned
+                                    </h4>
+                                    <p className="text-sm text-gray-500 dark:text-gray-400 mb-4">
+                                        This role currently has no vessel group access. Click Manage Access to assign vessel groups.
+                                    </p>
+                                        <Button
+                                            size="sm"
+                                            onClick={() => setShowVesselGroupDialog(true)}
+                                            icon={<HiOutlineShieldCheck />}
+                                            className="bg-green-600 hover:bg-green-700 text-white px-4 py-2 shadow-md hover:shadow-lg transition-all duration-200"
+                                        >
+                                            Manage Access
+                                        </Button>
+                                </div>
+                            </Card>
+                        )}
 
             {/* Vessel Group Selection Dialog */}
             <Dialog

@@ -15,7 +15,7 @@ import type {
     AddVesselFormData,
     UpdateVesselFormData
 } from '../types'
-import { Notification, toast } from '@/components/ui'
+import { showErrorToast, showSuccessToast } from '@/utils/errorHandler'
 
 // Query Keys
 export const vesselKeys = {
@@ -77,19 +77,12 @@ export const useCreateVessel = () => {
         onSuccess: () => {
             // Invalidate and refetch vessels
             queryClient.invalidateQueries({ queryKey: vesselKeys.lists() })
-            toast.push(
-                <Notification title="Success" type="success">
-                    Vessel created successfully.
-                </Notification>,
-            )
+            showSuccessToast('The vessel has been created successfully.', 'Vessel Created')
         },
         onError: (error) => {
             console.error('Error creating vessel:', error)
-            toast.push(
-                <Notification title="Error" type = "danger" >
-                { error.message || 'Failed to create vessel' }
-                </Notification>
-            )
+            showErrorToast(error, 'There was an error creating the vessel.')
+
         },
     })
 }
@@ -106,14 +99,11 @@ export const useUpdateVessel = () => {
             queryClient.invalidateQueries({ queryKey: vesselKeys.lists() })
             // Invalidate specific vessel detail if we have it cached
             queryClient.invalidateQueries({ queryKey: vesselKeys.detail(variables.id) })
-            toast.push(
-                <Notification title="Success" type="success">
-                    Vessel updated successfully.
-                </Notification>,
-            )
+            showSuccessToast('The vessel has been updated successfully.', 'Vessel Updated')
         },
         onError: (error) => {
             console.error('Error updating vessel:', error)
+            showErrorToast(error, 'There was an error updating the vessel.')
         },
     })
 }
@@ -129,19 +119,11 @@ export const useDeleteVessel = () => {
             queryClient.invalidateQueries({ queryKey: vesselKeys.lists() })
             // Remove the specific vessel from cache
             queryClient.removeQueries({ queryKey: vesselKeys.detail(variables) })
-            toast.push(
-                <Notification title="Success" type="success">
-                    Vessel deleted successfully.
-                </Notification>,
-            )
+            showSuccessToast('The vessel has been deleted successfully.', 'Vessel Deleted')
         },
         onError: (error) => {
             console.error('Error deleting vessel:', error)
-            toast.push(
-                <Notification title="Error" type = "danger" >
-                { error.message || 'Failed to delete vessel' }
-                </Notification>
-            )
+            showErrorToast(error, 'There was an error deleting the vessel.')
         },
     })
 }

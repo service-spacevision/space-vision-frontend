@@ -66,3 +66,42 @@ export interface GroupTableData {
     pageSize: number
     loading: boolean
 }
+
+// New types for grouped vessels
+export interface Vessel {
+    id: number
+    vesselsKitNumber: string
+    name: string
+    subscriptionPlan: string
+    groupId: number
+    deviceId: number | null
+    createdAt: string
+    updatedAt: string
+}
+
+export interface GroupWithVessels {
+    id: number
+    groupName: string
+    createdAt: string
+    updatedAt: string
+    vessels: Vessel[]
+}
+
+export interface GetGroupedVesselsResponse {
+    success: boolean
+    message: string
+    data: GroupWithVessels[]
+    pagination: {
+        currentPage: number
+        pageSize: number
+        totalItems: number
+        totalPages: number
+    }
+}
+
+export interface GetGroupedVesselsParams {
+    search?: string
+    groupId?: number
+    currentPage?: number
+    pageSize?: number
+}

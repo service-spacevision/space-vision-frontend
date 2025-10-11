@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useMemo } from 'react'
+import { useMemo } from 'react'
 import PinGeneratorForm from './_components/PinGeneratorForm'
 import PinTable from './_components/PinTable'
 import PinGeneratorPlaceholder from './_components/PinGeneratorPlaceholder'
@@ -17,8 +17,10 @@ export default function Page() {
         visiblePasswords,
         currentPage,
         pageSize,
+        filters,
         successModal,
         setShowTable,
+        toggleShowTable,
         setIsGenerating,
         togglePasswordVisibility,
         setCurrentPage,
@@ -30,8 +32,9 @@ export default function Page() {
     // Prepare API parameters - useMemo to prevent unnecessary re-renders
     const paginationParams: GetPinsParams = useMemo(() => ({
         page: currentPage,
-        pageSize: pageSize
-    }), [currentPage, pageSize])
+        pageSize: pageSize,
+        ...filters
+    }), [currentPage, pageSize, filters])
 
     // API Hooks
     const { data: allPinsData, isLoading: loadingPins, refetch: refetchPins } = useAllPins(paginationParams)
@@ -58,9 +61,16 @@ export default function Page() {
                 throw new Error('Please select a vessel')
             }
 
+            // For 'other' type, KITP is required
+            if (data.type === 'other' && !data.kitpNumber) {
+                throw new Error('KITP number is required for other type')
+            }
+
             const generateRequest: GeneratePinRequest = {
+                type: data.type,
                 vessel_id: data.vesselId,
-                kitp: data.kitpNumber,
+                vessel_name: data.vesselName,
+                kitp: data.type === 'other' ? data.kitpNumber : undefined,
                 number_of_pins_to_generate: data.numberOfPins
             }
 
@@ -81,8 +91,8 @@ export default function Page() {
         }
     }
 
-    const handleViewAllPins = () => {
-        setShowTable(true)
+    const handleTogglePinsList = () => {
+        toggleShowTable()
     }
 
     const handlePageChange = (page: number) => {
@@ -101,13 +111,6 @@ export default function Page() {
         }
     }
 
-    // Auto-show table if there are pins
-    useEffect(() => {
-        if (transformedPins.length > 0 && !showTable) {
-            setShowTable(true)
-        }
-    }, [transformedPins.length, showTable, setShowTable])
-
     return (
         <>
             <div className="space-y-6">
@@ -115,20 +118,22 @@ export default function Page() {
                 <div className="flex flex-col lg:flex-row gap-6">
                     {/* Left side - Table or Placeholder */}
                     <div className="flex-1 order-2 lg:order-1">
-                        {showTable && transformedPins.length > 0 ? (
-                            <PinTable
-                                pins={transformedPins}
-                                paginationInfo={paginationInfo}
-                                onTogglePasswordVisibility={togglePasswordVisibility}
-                                visiblePasswords={visiblePasswords}
-                                onPageChange={handlePageChange}
-                                onPageSizeChange={handlePageSizeChange}
-                            />
-                        ) : loadingPins ? (
-                            <div className="flex justify-center items-center py-16">
-                                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
-                                <span className="ml-3 text-gray-600">Loading PINs...</span>
-                            </div>
+                        {showTable ? (
+                            loadingPins ? (
+                                <div className="flex justify-center items-center py-16">
+                                    <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
+                                    <span className="ml-3 text-gray-600">Loading PINs...</span>
+                                </div>
+                            ) : (
+                                <PinTable
+                                    pins={transformedPins}
+                                    paginationInfo={paginationInfo}
+                                    onTogglePasswordVisibility={togglePasswordVisibility}
+                                    visiblePasswords={visiblePasswords}
+                                    onPageChange={handlePageChange}
+                                    onPageSizeChange={handlePageSizeChange}
+                                />
+                            )
                         ) : (
                             <PinGeneratorPlaceholder />
                         )}
@@ -138,7 +143,8 @@ export default function Page() {
                     <div className="w-full lg:w-96 order-1 lg:order-2">
                         <PinGeneratorForm
                             onGenerate={handleGenerate}
-                            onViewAllPins={handleViewAllPins}
+                            onTogglePinsList={handleTogglePinsList}
+                            showTable={showTable}
                             isGenerating={isGenerating}
                         />
                     </div>

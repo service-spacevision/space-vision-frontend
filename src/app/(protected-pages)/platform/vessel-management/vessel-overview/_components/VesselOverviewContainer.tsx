@@ -2,6 +2,8 @@
 
 import { useMemo } from 'react'
 import { Button } from '@/components/ui/Button'
+// import Notification from '@/components/ui/Notification'
+// import toast from '@/components/ui/toast'
 import { HiOutlinePlus, HiOutlineFilter } from 'react-icons/hi'
 
 import { useVesselOverviewStore } from '../_store/vesselOverviewStore'
@@ -10,13 +12,16 @@ import VesselTable from './VesselTable'
 import AddVesselModal from './AddVesselModal'
 import EditVesselModal from './EditVesselModal'
 import FilterModal from './FilterModal'
+import DeleteVesselModal from './DeleteVesselModal'
 import type { Vessel, GetVesselsParams, AddVesselFormData, UpdateVesselFormData, VesselFilterOptions } from '../types'
+import { useComponentPermission } from '@/hooks/usePermissions'
 
 export default function VesselOverviewContainer() {
     const {
         isAddModalOpen,
         isEditModalOpen,
         isFilterModalOpen,
+        isDeleteModalOpen,
         selectedVessel,
         filters,
         setFilters,
@@ -28,7 +33,12 @@ export default function VesselOverviewContainer() {
         closeEditModal,
         openFilterModal,
         closeFilterModal,
+        openDeleteModal,
+        closeDeleteModal,
     } = useVesselOverviewStore()
+
+    // Check permissions
+    const { hasPermission: canCreateVessel, isLoading: createVesselPermissionLoading } = useComponentPermission('comp_platform_vessel_management_vessel_overview_add_vessel')
 
     // Prepare API params from filters
     const apiParams: GetVesselsParams = useMemo(() => ({
@@ -87,23 +97,53 @@ export default function VesselOverviewContainer() {
                 }
             })
             closeEditModal()
-            // Refetch will happen automatically due to query invalidation
         } catch (error) {
             console.error('Failed to update vessel:', error)
-            // You might want to show a toast notification here
+
         }
     }
 
-    const handleDeleteVessel = async (vessel: Vessel) => {
-        // Show confirmation dialog
-        if (window.confirm(`Are you sure you want to delete "${vessel.name}"?`)) {
-            try {
-                await deleteVesselMutation.mutateAsync(vessel.id)
-                // Refetch will happen automatically due to query invalidation
-            } catch (error) {
-                console.error('Failed to delete vessel:', error)
-                // You might want to show a toast notification here
-            }
+    const handleDeleteVessel = (vessel: Vessel) => {
+        openDeleteModal(vessel)
+    }
+
+    const handleConfirmDelete = async () => {
+        if (!selectedVessel) return
+
+        // const vesselName = selectedVessel.name
+
+        // // Show loading toast
+        // const loadingToastId = toast.push(
+        //     <Notification type="info">
+        //         Deleting vessel &ldquo;{vesselName}&rdquo;...
+        //     </Notification>,
+        //     {
+        //         placement: 'top-center',
+        //     }
+        // )
+
+        try {
+            await deleteVesselMutation.mutateAsync(selectedVessel.id)
+            closeDeleteModal()
+
+            // // Remove loading toast and show success
+            // if (loadingToastId) {
+            //     const resolvedId = await loadingToastId
+            //     if (resolvedId) {
+            //         toast.remove(resolvedId)
+            //     }
+            // }
+
+        } catch (error) {
+            console.error('Failed to delete vessel:', error)
+
+            // // Remove loading toast and show error
+            // if (loadingToastId) {
+            //     const resolvedId = await loadingToastId
+            //     if (resolvedId) {
+            //         toast.remove(resolvedId)
+            //     }
+            // }
         }
     }
 
@@ -119,10 +159,8 @@ export default function VesselOverviewContainer() {
                 groupId: Number(vesselData.groupId) // Ensure groupId is a number
             })
             closeAddModal()
-            // Refetch will happen automatically due to query invalidation
         } catch (error) {
             console.error('Failed to create vessel:', error)
-            // You might want to show a toast notification here
         }
     }
 
@@ -147,14 +185,20 @@ export default function VesselOverviewContainer() {
                     >
                         Filters
                     </Button>
-                    <Button
-                        variant="solid"
-                        onClick={openAddModal}
-                        icon={<HiOutlinePlus />}
-                        disabled={isLoading}
-                    >
-                        Add New Vessel
-                    </Button>
+                    {createVesselPermissionLoading ? (
+                        <div className="w-10 h-10 bg-gray-200 text-gray-400 rounded-md animate-pulse"></div>
+                    ) : (
+                        canCreateVessel && (
+                            <Button
+                                variant="solid"
+                                onClick={openAddModal}
+                                icon={<HiOutlinePlus />}
+                                disabled={isLoading}
+                            >
+                                Add New Vessel
+                            </Button>
+                        )
+                    )}
                 </div>
             </div>
 
@@ -197,6 +241,15 @@ export default function VesselOverviewContainer() {
                 filters={filters}
                 onFiltersChange={handleFiltersChange}
                 onResetFilters={resetFilters}
+            />
+
+            {/* Delete Vessel Modal */}
+            <DeleteVesselModal
+                isOpen={isDeleteModalOpen}
+                onClose={closeDeleteModal}
+                onConfirm={handleConfirmDelete}
+                vessel={selectedVessel}
+                loading={deleteVesselMutation.isPending}
             />
         </div>
     )

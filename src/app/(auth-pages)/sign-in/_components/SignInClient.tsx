@@ -30,6 +30,9 @@ const SignInClient = () => {
                 },
                 onSuccess: () => {
                     setSubmitting(false)
+                    // Success handling is done in the useSignIn hook
+                    // If MFA is required, user will be redirected to MFA verification
+                    // If no MFA, user will be redirected to dashboard
                 }
             }
         )

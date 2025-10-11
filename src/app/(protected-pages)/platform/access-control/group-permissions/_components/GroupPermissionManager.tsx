@@ -2,8 +2,6 @@
 
 import { useState, useEffect } from 'react'
 import { Card } from '@/components/ui'
-import toast from '@/components/ui/toast'
-import Notification from '@/components/ui/Notification'
 import RoleSelector from './RoleSelector'
 import GroupGrid from './GroupGrid'
 import ActionBar from './ActionBar'
@@ -52,16 +50,17 @@ const GroupPermissionManager = ({}: GroupPermissionManagerProps) => {
 
     // Set roles from API
     useEffect(() => {
-        if (rolesData?.success && rolesData.data) {
+        if (rolesData?.success && rolesData.data && rolesData.data.length > 0) {
             setRoles(rolesData.data)
             
-            // Auto-select admin role by default
-            const adminRole = rolesData.data.find(role => 
-                role.name.toLowerCase() === 'admin' || 
-                role.displayName.toLowerCase().includes('admin')
-            )
-            if (adminRole && !selectedRole) {
-                setSelectedRole(adminRole.id.toString())
+            // Auto-select role by default - prefer admin role, fallback to first role
+            if (!selectedRole) {
+                const adminRole = rolesData.data.find(role => 
+                    role.name.toLowerCase() === 'admin' || 
+                    role.displayName.toLowerCase().includes('admin')
+                )
+                const defaultRole = adminRole || rolesData.data[0]
+                setSelectedRole(defaultRole.id.toString())
             }
         }
     }, [rolesData, selectedRole])
@@ -123,29 +122,13 @@ const GroupPermissionManager = ({}: GroupPermissionManagerProps) => {
                 data: { groupIds }
             })
             
-            // Success toast notification
-            toast.push(
-                <Notification
-                    title="Success"
-                    type="success"
-                >
-                    Group access permissions have been updated successfully.
-                </Notification>
-            )
+            
             
             console.log('Group access updated successfully')
         } catch (error) {
             console.error('Error saving group access:', error)
             
-            // Error toast notification
-            toast.push(
-                <Notification
-                    title="Error"
-                    type="danger"
-                >
-                    Failed to update group access permissions. Please try again.
-                </Notification>
-            )
+            
         } finally {
             setSaving(false)
         }

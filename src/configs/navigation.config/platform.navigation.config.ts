@@ -4,18 +4,18 @@ import {
     NAV_ITEM_TYPE_COLLAPSE,
     NAV_ITEM_TYPE_ITEM,
 } from '@/constants/navigation.constant'
-import { ADMIN, USER } from '@/constants/roles.constant'
+// import { ADMIN, USER } from '@/constants/roles.constant'
 import type { NavigationTree } from '@/@types/navigation'
 
 const platformNavigationConfig: NavigationTree[] = [
     {
-        key: 'platform',
+        key: 'nav_platform',
         path: '',
         title: 'Platform',
         translateKey: 'nav.platformManagement',
         icon: 'platformManagement',
         type: NAV_ITEM_TYPE_TITLE,
-        authority: [ADMIN, USER],
+        authority: [],
         meta: {
             horizontalMenu: {
                 layout: 'columns',
@@ -24,13 +24,13 @@ const platformNavigationConfig: NavigationTree[] = [
         },
         subMenu: [
             {
-                key: 'platform.userManagement',
+                key: 'nav_platform_user_management',
                 path: '',
                 title: 'User Management',
                 translateKey: 'nav.userManagement.userManagement',
                 icon: 'userManagement',
                 type: NAV_ITEM_TYPE_COLLAPSE,
-                authority: [ADMIN, USER],
+                authority: [],
                 meta: {
                     description: {
                         translateKey: 'nav.userManagement.userManagement_desc',
@@ -39,13 +39,13 @@ const platformNavigationConfig: NavigationTree[] = [
                 },
                 subMenu: [
                     {
-                        key: 'platform.userManagement.overview',
+                        key: 'nav_platform_user_management_overview',
                         path: `${DASHBOARDS_PREFIX_PATH}/quick-access/user-overview`,
                         title: 'User Overview',
                         translateKey: 'nav.userManagement.userOverview',
                         icon: 'userOverview',
                         type: NAV_ITEM_TYPE_ITEM,
-                        authority: [ADMIN, USER],
+                        authority: [],
                         meta: {
                             description: {
                                 translateKey: 'nav.userManagement.userOverview_desc',
@@ -55,13 +55,13 @@ const platformNavigationConfig: NavigationTree[] = [
                         subMenu: [],
                     },
                     {
-                        key: 'platform.userManagement.roleManagement',
+                        key: 'nav_platform_user_management_role_management',
                         path: `${PLATFORM_PREFIX_PATH}/user-management/role-management`,
                         title: 'Role Management',
                         translateKey: 'nav.userManagement.roleManagement',
                         icon: 'role_management',
                         type: NAV_ITEM_TYPE_ITEM,
-                        authority: [ADMIN, USER],
+                        authority: [],
                         meta: {
                             description: {
                                 translateKey: 'nav.userManagement.roleManagement_desc',
@@ -73,13 +73,13 @@ const platformNavigationConfig: NavigationTree[] = [
                 ],
             },
             {
-                key: 'platform.crewManagement',
+                key: 'nav_platform_crew_management',
                 path: '',
                 title: 'Crew Management',
                 translateKey: 'nav.crewManagement.crewManagement',
                 icon: 'crewManagement',
                 type: NAV_ITEM_TYPE_COLLAPSE,
-                authority: [ADMIN, USER],
+                authority: [],
                 meta: {
                     description: {
                         translateKey: 'nav.crewManagement.crewManagementDesc',
@@ -88,13 +88,13 @@ const platformNavigationConfig: NavigationTree[] = [
                 },
                 subMenu: [
                     {
-                        key: 'platform.crewManagement.crewLogin',
+                        key: 'nav_platform_crew_management_crew_login',
                         path: `${PLATFORM_PREFIX_PATH}/crew-management/crew-login`,
                         title: 'Crew Login',
                         translateKey: 'nav.crewManagement.crewLogin',
                         icon: 'crewLogin',
                         type: NAV_ITEM_TYPE_ITEM,
-                        authority: [ADMIN, USER],
+                        authority: [],
                         meta: {
                             description: {
                                 translateKey: 'nav.crewManagement.crewLoginDesc',
@@ -107,13 +107,13 @@ const platformNavigationConfig: NavigationTree[] = [
                 ],
             },
             {
-                key: 'platform.vesselManagement',
+                key: 'nav_platform_vessel_management',
                 path: '',
                 title: 'Vessel Management',
                 translateKey: 'nav.vesselManagement.vesselManagement',
                 icon: 'vesselManagement',
                 type: NAV_ITEM_TYPE_COLLAPSE,
-                authority: [ADMIN, USER],
+                authority: [],
                 meta: {
                     description: {
                         translateKey: 'nav.vesselManagement.vesselManagementDesc',
@@ -122,13 +122,13 @@ const platformNavigationConfig: NavigationTree[] = [
                 },
                 subMenu: [
                     {
-                        key: 'platform.vesselManagement.vesselOverview',
+                        key: 'nav_platform_vessel_management_vessel_overview',
                         path: `${PLATFORM_PREFIX_PATH}/vessel-management/vessel-overview`,
                         title: 'Vessel Overview',
                         translateKey: 'nav.vesselManagement.vesselOverview',
                         icon: 'vesselOverview',
                         type: NAV_ITEM_TYPE_ITEM,
-                        authority: [ADMIN, USER],
+                        authority: [],
                         meta: {
                             description: {
                                 translateKey:
@@ -139,13 +139,13 @@ const platformNavigationConfig: NavigationTree[] = [
                         subMenu: [],
                     },
                     {
-                        key: 'platform.vesselManagement.groupOverview',
+                        key: 'nav_platform_vessel_management_group_overview',
                         path: `${PLATFORM_PREFIX_PATH}/vessel-management/group-overview`,
                         title: 'Group Management',
                         translateKey: 'nav.vesselManagement.groupOverview',
                         icon: 'groupOverview',
                         type: NAV_ITEM_TYPE_ITEM,
-                        authority: [ADMIN, USER],
+                        authority: [],
                         meta: {
                             description: {
                                 translateKey:
@@ -174,30 +174,30 @@ const platformNavigationConfig: NavigationTree[] = [
                     // },
                 ],
             },
+            // {
+            //     key: 'nav_platform_telephony',
+            //     path: '',
+            //     title: 'Telephony',
+            //     translateKey: 'nav.telephony.telephony',
+            //     icon: 'telephony',
+            //     type: NAV_ITEM_TYPE_COLLAPSE,
+            //     authority: [],
+            //     meta: {
+            //         description: {
+            //             translateKey: 'nav.telephony.telephony',
+            //             label: 'Telephony',
+            //         },
+            //     },
+            //     subMenu: [],
+            // },
             {
-                key: 'platform.telephony',
-                path: '',
-                title: 'Telephony',
-                translateKey: 'nav.telephony.telephony',
-                icon: 'telephony',
-                type: NAV_ITEM_TYPE_COLLAPSE,
-                authority: [ADMIN, USER],
-                meta: {
-                    description: {
-                        translateKey: 'nav.telephony.telephony',
-                        label: 'Telephony',
-                    },
-                },
-                subMenu: [],
-            },
-            {
-                key: 'platform.mikrotikManagement',
+                key: 'nav_platform_mikrotik_management',
                 path: '',
                 title: 'Mikrotik Management',
                 translateKey: 'nav.mikrotikManagement.mikrotikManagement',
                 icon: 'mikrotikManagement',
                 type: NAV_ITEM_TYPE_COLLAPSE,
-                authority: [ADMIN, USER],
+                authority: [],
                 meta: {
                     description: {
                         translateKey: 'nav.mikrotikManagement.mikrotikManagementDesc',
@@ -206,13 +206,13 @@ const platformNavigationConfig: NavigationTree[] = [
                 },
                 subMenu: [
                     {
-                        key: 'platform.mikrotikManagement.mikrotikStatus',
+                        key: 'nav_platform_mikrotik_management_mikrotik_status',
                         path: `${PLATFORM_PREFIX_PATH}/mikrotik-management/mikrotik-status`,
                         title: 'Mikrotik Status',
                         translateKey: 'nav.mikrotikManagement.mikrotikStatus',
                         icon: 'mikrotikStatus',
                         type: NAV_ITEM_TYPE_ITEM,
-                        authority: [ADMIN, USER],
+                        authority: [],
                         meta: {
                             description: {
                                 translateKey: 'nav.mikrotikManagement.mikrotikStatusDesc',
@@ -222,13 +222,13 @@ const platformNavigationConfig: NavigationTree[] = [
                         subMenu: [],
                     },
                     {
-                        key: 'platform.mikrotikManagement.addMikrotikVessel',
+                        key: 'nav_platform_mikrotik_management_add_mikrotik_vessel',
                         path: `${PLATFORM_PREFIX_PATH}/mikrotik-management/add-mikrotik-vessel`,
                         title: 'Add Mikrotik Vessel',
                         translateKey: 'nav.mikrotikManagement.addmikrotikVessel',
                         icon: 'addMikrotikVessel',
                         type: NAV_ITEM_TYPE_ITEM,
-                        authority: [ADMIN, USER],
+                        authority: [],
                         meta: {
                             description: {
                                 translateKey: 'nav.mikrotikManagement.addmikrotikVesselDesc',
@@ -238,13 +238,29 @@ const platformNavigationConfig: NavigationTree[] = [
                         subMenu: [],
                     },
                     {
-                        key: 'dashboards.quickAccess.hotspot',
+                        key: 'nav_platform_mikrotik_management_mikrotik_vessels',
+                        path: `${PLATFORM_PREFIX_PATH}/mikrotik-management/mikrotik-vessels`,
+                        title: 'Mikrotik Vessels',
+                        translateKey: 'nav.mikrotikManagement.mikrotikVessels',
+                        icon: 'mikrotikVessels',
+                        type: NAV_ITEM_TYPE_ITEM,
+                        authority: [],
+                        meta: {
+                            description: {
+                                translateKey: 'nav.mikrotikManagement.mikrotikVesselsDesc',
+                                label: 'Manage Mikrotik vessels',
+                            },
+                        },
+                        subMenu: [],
+                    },
+                    {
+                        key: 'nav_platform_mikrotik_management_hotspot',
                         path: `${PLATFORM_PREFIX_PATH}/quick-access/hotspot`,
                         title: 'Hotspot',
                         translateKey: 'nav.dashboard.dashboardQuickAccess.hotspot',
                         icon: 'hotspot',
                         type: NAV_ITEM_TYPE_COLLAPSE,
-                        authority: [ADMIN, USER],
+                        authority: [],
                         meta: {
                             description: {
                                 translateKey: 'nav.dashboard.quickAccess.hotspotDesc',
@@ -253,13 +269,13 @@ const platformNavigationConfig: NavigationTree[] = [
                         },
                         subMenu: [
                             {
-                                key: 'dashboards.quickAccess.pinGenerator',
-                                path: `${PLATFORM_PREFIX_PATH}/quick-access/pin-generator`,
+                                key: 'nav_platform_mikrotik_management_hotspot_pin_generator',
+                                path: `${DASHBOARDS_PREFIX_PATH}/quick-access/pin-generator`,
                                 title: 'Pin Generator',
                                 translateKey: 'nav.dashboard.dashboardQuickAccess.pinGenerator',
                                 icon: 'pinGenerator',
                                 type: NAV_ITEM_TYPE_ITEM,
-                                authority: [ADMIN, USER],
+                                authority: [],
                                 meta: {
                                     description: {
                                         translateKey: 'nav.dashboard.quickAccess.pinGeneratorDesc',
@@ -271,13 +287,13 @@ const platformNavigationConfig: NavigationTree[] = [
                         ],
                     },
                     {
-                        key: 'dashboards.quickAccess.firewall',
+                        key: 'nav_platform_mikrotik_management_firewall',
                         path: `${PLATFORM_PREFIX_PATH}/quick-access/firewall`,
                         title: 'Firewall',
                         translateKey: 'nav.dashboard.dashboardQuickAccess.firewall',
                         icon: 'firewall',
                         type: NAV_ITEM_TYPE_ITEM,
-                        authority: [ADMIN, USER],
+                        authority: [],
                         meta: {
                             description: {
                                 translateKey: 'nav.dashboard.quickAccess.firewallDesc',
@@ -355,13 +371,13 @@ const platformNavigationConfig: NavigationTree[] = [
             //     ],
             // },
             {
-                key: 'platform.accessControl',
+                key: 'nav_platform_access_control',
                 path: '',
                 title: 'Access Control',
                 translateKey: 'nav.accessControl.accessControl',
                 icon: 'accessControl',
                 type: NAV_ITEM_TYPE_COLLAPSE,
-                authority: [ADMIN, USER],
+                authority: [],
                 meta: {
                     description: {
                         translateKey: 'nav.accessControl.accessControlDesc',
@@ -370,13 +386,13 @@ const platformNavigationConfig: NavigationTree[] = [
                 },
                 subMenu: [
                     {
-                        key: 'platform.accessControl.groupPermissions',
+                        key: 'nav_platform_access_control_group_permissions',
                         path: `${PLATFORM_PREFIX_PATH}/access-control/group-permissions`,
                         title: 'Group Permissions',
                         translateKey: 'nav.accessControl.groupPermissions',
                         icon: 'groupPermissions',
                         type: NAV_ITEM_TYPE_ITEM,
-                        authority: [ADMIN, USER],
+                        authority: [],
                         meta: {
                             description: {
                                 translateKey: 'nav.accessControl.groupPermissionsDesc',
@@ -385,34 +401,67 @@ const platformNavigationConfig: NavigationTree[] = [
                         },
                         subMenu: [],
                     },
+                    // {
+                    //     key: 'nav_platform_access_control_manage_organizations',
+                    //     path: `${PLATFORM_PREFIX_PATH}/access-control/manage-organizations`,
+                    //     title: 'Manage Organizations',
+                    //     translateKey: 'nav.accessControl.manageOrganizations',
+                    //     icon: 'manageOrganizations',
+                    //     type: NAV_ITEM_TYPE_ITEM,
+                    //     authority: [],
+                    //     meta: {
+                    //         description: {
+                    //             translateKey: 'nav.accessControl.manageOrganizationsDesc',
+                    //             label: 'Manage organizations and their permissions',
+                    //         },
+                    //     },
+                    //     subMenu: [],
+                    // },
                     {
-                        key: 'platform.accessControl.manageOrganizations',
-                        path: `${PLATFORM_PREFIX_PATH}/access-control/manage-organizations`,
-                        title: 'Manage Organizations',
-                        translateKey: 'nav.accessControl.manageOrganizations',
-                        icon: 'manageOrganizations',
-                        type: NAV_ITEM_TYPE_ITEM,
-                        authority: [ADMIN, USER],
-                        meta: {
-                            description: {
-                                translateKey: 'nav.accessControl.manageOrganizationsDesc',
-                                label: 'Manage organizations and their permissions',
-                            },
-                        },
-                        subMenu: [],
-                    },
-                    {
-                        key: 'platform.accessControl.permissionManagement',
+                        key: 'nav_platform_access_control_permission_management',
                         path: `${PLATFORM_PREFIX_PATH}/access-control/permission-management`,
                         title: 'Permission Management',
                         translateKey: 'nav.accessControl.permissionManagement',
                         icon: 'permissionManagement',
                         type: NAV_ITEM_TYPE_ITEM,
-                        authority: [ADMIN, USER],
+                        authority: [],
                         meta: {
                             description: {
                                 translateKey: 'nav.accessControl.permissionManagementDesc',
                                 label: 'Manage permissions for your application',
+                            },
+                        },
+                        subMenu: [],
+                    },
+                ],
+            },
+            {
+                key: 'nav_platform_organization_management',
+                path: '',
+                title: 'Organization',
+                translateKey: 'nav.organizationManagement.organizationManagement',
+                icon: 'organizationManagement',
+                type: NAV_ITEM_TYPE_COLLAPSE,
+                authority: [],
+                meta: {
+                    description: {
+                        translateKey: 'nav.organizationManagement.organizationManagementDesc',
+                        label: 'Manage organizations',
+                    },
+                },
+                subMenu: [
+                    {
+                        key: 'nav_platform_organization_management_organization_overview',
+                        path: `${PLATFORM_PREFIX_PATH}/access-control/manage-organizations`,
+                        title: 'Manage Organizations',
+                        translateKey: 'nav.organizationManagement.organizationOverview',
+                        icon: 'organizationOverview',
+                        type: NAV_ITEM_TYPE_ITEM,
+                        authority: [],
+                        meta: {
+                            description: {
+                                translateKey: 'nav.organizationManagement.organizationOverviewDesc',
+                                label: 'Manage organization overview',
                             },
                         },
                         subMenu: [],

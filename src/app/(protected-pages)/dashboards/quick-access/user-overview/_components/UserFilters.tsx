@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect, useMemo } from 'react'
 import { Input, Select, Button } from '@/components/ui'
 import { HiSearch, HiX } from 'react-icons/hi'
 
@@ -9,34 +9,88 @@ type SelectOption = {
     label: string
 }
 
-const UserFilters = () => {
-    const [searchValue, setSearchValue] = useState('')
+interface UserFilters {
+    page: number
+    pageSize: number
+    search?: string
+    roleId?: number
+    isActive?: boolean
+}
+
+interface UserFiltersProps {
+    filters: UserFilters
+    onFiltersChange: (filters: Partial<UserFilters>) => void
+}
+
+const UserFilters = ({ filters, onFiltersChange }: UserFiltersProps) => {
+    const [searchValue, setSearchValue] = useState(filters.search || '')
     const [selectedRole, setSelectedRole] = useState<SelectOption | null>(null)
     const [selectedOrganization, setSelectedOrganization] = useState<SelectOption | null>(null)
     const [selectedStatus, setSelectedStatus] = useState<SelectOption | null>(null)
 
-    // Mock options for UI demonstration
-    const roleOptions: SelectOption[] = [
+    // Options arrays - memoized to prevent re-creation on every render
+    const roleOptions = useMemo<SelectOption[]>(() => [
         { value: '', label: 'All Roles' },
-        { value: 'admin', label: 'Administrator' },
-        { value: 'team', label: 'Team Member' },
-        { value: 'dmt', label: 'DMT' },
-    ]
+        { value: '1', label: 'Team Member' },
+        { value: '2', label: 'Manager' },
+        { value: '4', label: 'Administrator' },
+    ], [])
 
-    const organizationOptions: SelectOption[] = [
+    const organizationOptions = useMemo<SelectOption[]>(() => [
         { value: '', label: 'All Organizations' },
         { value: 'space-vision', label: 'Space Vision' },
         { value: 'subsidiary', label: 'Subsidiary' },
-    ]
+    ], [])
 
-    const statusOptions: SelectOption[] = [
+    const statusOptions = useMemo<SelectOption[]>(() => [
         { value: '', label: 'All Status' },
         { value: 'active', label: 'Active Users' },
         { value: 'inactive', label: 'Inactive Users' },
-    ]
+    ], [])
+
+    // Update local state when filters change
+    useEffect(() => {
+        setSearchValue(filters.search || '')
+        
+        // Update role selection
+        if (filters.roleId) {
+            const roleOption = roleOptions.find(option => option.value === filters.roleId?.toString())
+            setSelectedRole(roleOption || null)
+        } else {
+            setSelectedRole(null)
+        }
+
+        // Update status selection
+        if (filters.isActive !== undefined) {
+            const statusOption = statusOptions.find(option => {
+                if (filters.isActive === true) return option.value === 'active'
+                if (filters.isActive === false) return option.value === 'inactive'
+                return option.value === ''
+            })
+            setSelectedStatus(statusOption || null)
+        } else {
+            setSelectedStatus(null)
+        }
+    }, [filters, roleOptions, statusOptions])
 
     const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-        setSearchValue(e.target.value)
+        const value = e.target.value
+        setSearchValue(value)
+        onFiltersChange({ search: value, page: 1 })
+    }
+
+    const handleRoleChange = (option: SelectOption | null) => {
+        setSelectedRole(option)
+        const roleId = option?.value && option.value !== '' ? parseInt(option.value) : undefined
+        onFiltersChange({ roleId, page: 1 })
+    }
+
+    const handleStatusChange = (option: SelectOption | null) => {
+        setSelectedStatus(option)
+        let isActive: boolean | undefined = undefined
+        if (option?.value === 'active') isActive = true
+        else if (option?.value === 'inactive') isActive = false
+        onFiltersChange({ isActive, page: 1 })
     }
 
     const handleClearFilters = () => {
@@ -44,6 +98,12 @@ const UserFilters = () => {
         setSelectedRole(null)
         setSelectedOrganization(null)
         setSelectedStatus(null)
+        onFiltersChange({
+            search: '',
+            roleId: undefined,
+            isActive: undefined,
+            page: 1
+        })
     }
 
     const hasActiveFilters = !!(searchValue || selectedRole?.value || selectedOrganization?.value || selectedStatus?.value)
@@ -77,7 +137,7 @@ const UserFilters = () => {
                         instanceId="role-filter"
                         placeholder="All roles"
                         value={selectedRole}
-                        onChange={setSelectedRole}
+                        onChange={handleRoleChange}
                         options={roleOptions}
                         menuPortalTarget={typeof document !== 'undefined' ? document.body : null}
                         styles={{
@@ -115,7 +175,7 @@ const UserFilters = () => {
                         instanceId="status-filter"
                         placeholder="All status"
                         value={selectedStatus}
-                        onChange={setSelectedStatus}
+                        onChange={handleStatusChange}
                         options={statusOptions}
                         menuPortalTarget={typeof document !== 'undefined' ? document.body : null}
                         styles={{
