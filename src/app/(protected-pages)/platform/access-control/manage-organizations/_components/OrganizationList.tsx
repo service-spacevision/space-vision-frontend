@@ -16,6 +16,7 @@ import { useOrganizations, useDeleteOrganization } from '../_api/useOrganization
 import { useSuperUser } from '@/hooks/useSuperUser'
 import DeleteOrganizationModal from './DeleteOrganizationModal'
 import type { Organization } from '../_services/organizationService'
+import { useComponentPermission } from '@/hooks/usePermissions'
 
 interface OrganizationListProps {
     onCreateNew: () => void
@@ -43,6 +44,9 @@ export default function OrganizationList({
     // Delete modal state
     const [deleteModalOpen, setDeleteModalOpen] = useState(false)
     const [organizationToDelete, setOrganizationToDelete] = useState<Organization | null>(null)
+
+    // Check permissions
+    const { hasPermission: canCreateOrganization, isLoading: createOrganizationPermissionLoading } = useComponentPermission('comp_platform_organization_management_organization_create_new_organization')
 
     // Fetch organizations with API hooks
     const { data: organizationsData, isLoading } = useOrganizations({
@@ -305,14 +309,20 @@ export default function OrganizationList({
                             </div>
 
                             {/* Create New Button */}
-                            <Button
-                                variant="solid"
-                                onClick={onCreateNew}
-                                icon={<HiOutlinePlus />}
-                                className="bg-gradient-to-r from-blue-base to-blue-medium hover:from-blue-medium hover:to-blue-lighter"
-                            >
-                                Create Organization
-                            </Button>
+                            {createOrganizationPermissionLoading ? (
+                                <div className="w-10 h-10 bg-gray-200 text-gray-400 rounded-md animate-pulse"></div>
+                            ) : (
+                                canCreateOrganization && isHydrated && (
+                                    <Button
+                                        variant="solid"
+                                        onClick={onCreateNew}
+                                        icon={<HiOutlinePlus />}
+                                        className="bg-gradient-to-r from-blue-base to-blue-medium hover:from-blue-medium hover:to-blue-lighter"
+                                    >
+                                        Create Organization
+                                    </Button>
+                                )
+                            )}
                         </div>
                     </div>
 

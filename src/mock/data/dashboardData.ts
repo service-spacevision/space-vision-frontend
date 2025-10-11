@@ -1416,3 +1416,101 @@ export const marketingData = {
         },
     ],
 }
+
+
+export const data = {
+    thisMonth: {
+        metrics: {
+            users: { total: 5, active: 3 },
+            groups: { total: 6, active: 4 },
+            vessels: { total: 17, active: 17 },
+        },
+        vesselAnalytic: {
+            totalPriorityUsages: { value: 32124 },
+            totalStandardUsages: { value: 5678 },
+            series: [
+                { name: 'priority', data: [45756, 52543, 38853, 24234, 33654, 26654, 21872, 20124, 65431, 84255, 15354, 10023] },
+                { name: 'standard', data: [35434, 41654, 62396, 42352, 13146, 18653, 29543, 37867, 36810, 51491, 32257, 35542] },
+            ],
+            date: ['01 Jun', '02 Jun', '03 Jun', '04 Jun', '05 Jun', '06 Jun', '07 Jun', '08 Jun', '09 Jun', '10 Jun', '11 Jun', '12 Jun'],
+        },
+        topOrganizations: {
+            totalUsages: 79328,
+            organizations: [{ id: '1', name: 'Org Name', img: '/img/others/google.png', total: 3173 }],
+        },
+        topVessels: [
+            { name: 'vessel_name', totalpriorityDataUsages: { usages: 6465 }, totalStandardDataUsages: { usages: 1078 } },
+        ],
+    },
+
+    thisYear: {
+        metrics: {
+            users: { total: 1749853, active: 1420000 },
+            groups: { total: 214987, active: 200000 },
+            vessels: { total: 12345, active: 12000 },
+        },
+        vesselAnalytic: {
+            totalPriorityUsages: { value: 420354 },
+            totalStandardUsages: { value: 320000 },
+            series: [
+                { name: 'Natural', data: [50234, 46231, 54322, 61234, 48231, 52312, 57234, 51234, 46234, 54312, 61231, 57234] },
+                { name: 'Referral', data: [42312, 41234, 45321, 53212, 48234, 45312, 49234, 42321, 51234, 48231, 45312, 50234] },
+                { name: 'Direct', data: [57312, 65234, 61231, 54312, 59234, 64321, 67234, 61231, 55234, 59234, 64312, 67231] },
+            ],
+            date: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+        },
+        topOrganizations: {
+            totalUsages: 930540,
+            organizations: [
+                { id: 'google', name: 'Google', img: '/img/others/google.png', total: 372216 },
+                { id: 'instagram', name: 'Instagram', img: '/img/thumbs/instagram.png', total: 279162 },
+                { id: 'facebook', name: 'Facebook', img: '/img/thumbs/facebook.png', total: 139581 },
+                { id: 'x', name: 'X', img: '/img/thumbs/x.png', total: 120970 },
+            ],
+        },
+        topVessels: [
+            { name: '/dashboard', totalpriorityDataUsages: { usages: 77580 }, totalStandardDataUsages: { usages: 12936 } },
+            { name: '/affiliate', totalpriorityDataUsages: { usages: 44244 }, totalStandardDataUsages: { usages: 9612 } },
+            { name: '/contract', totalpriorityDataUsages: { usages: 35016 }, totalStandardDataUsages: { usages: 7860 } },
+            { name: '/products', totalpriorityDataUsages: { usages: 58584 }, totalStandardDataUsages: { usages: 11232 } },
+            { name: '/sign-in', totalpriorityDataUsages: { usages: 18324 }, totalStandardDataUsages: { usages: 4668 } },
+            { name: '/about', totalpriorityDataUsages: { usages: 25236 }, totalStandardDataUsages: { usages: 5412 } },
+        ],
+    },
+
+    thisWeek: {
+        metrics: {
+            users: { total: 35200, active: 29000 },
+            groups: { total: 4120, active: 3700 },
+            vessels: { total: 123, active: 120 },
+        },
+        vesselAnalytic: {
+            totalPriorityUsages: { value: 7450 },
+            totalStandardUsages: { value: 3200 },
+            series: [
+                { name: 'Natural', data: [6543, 5234, 7432, 8123, 6032, 7456, 8223] },
+                { name: 'Referral', data: [5423, 6123, 4832, 5421, 6832, 7221, 6645] },
+                { name: 'Direct', data: [8321, 7564, 9234, 10234, 9345, 8732, 9434] },
+            ],
+            date: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'],
+        },
+        topOrganizations: {
+            totalUsages: 18090,
+            organizations: [
+                { id: 'google', name: 'Google', img: '/img/others/google.png', total: 7236 },
+                { id: 'instagram', name: 'Instagram', img: '/img/thumbs/instagram.png', total: 5427 },
+                { id: 'facebook', name: 'Facebook', img: '/img/thumbs/facebook.png', total: 2714 },
+                { id: 'x', name: 'X', img: '/img/thumbs/x.png', total: 2353 },
+            ],
+        },
+        topVessels: [
+            { name: '/dashboard', totalpriorityDataUsages: { usages: 1452 }, totalStandardDataUsages: { usages: 236 } },
+            { name: '/affiliate', totalpriorityDataUsages: { usages: 879 }, totalStandardDataUsages: { usages: 191 } },
+            { name: '/contract', totalpriorityDataUsages: { usages: 698 }, totalStandardDataUsages: { usages: 157 } },
+            { name: '/products', totalpriorityDataUsages: { usages: 1165 }, totalStandardDataUsages: { usages: 223 } },
+            { name: '/sign-in', totalpriorityDataUsages: { usages: 364 }, totalStandardDataUsages: { usages: 93 } },
+            { name: '/about', totalpriorityDataUsages: { usages: 501 }, totalStandardDataUsages: { usages: 107 } },
+        ],
+    }
+}
+

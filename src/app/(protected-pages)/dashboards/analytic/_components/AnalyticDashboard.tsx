@@ -4,9 +4,9 @@ import { useState } from 'react'
 import AnalyticHeader from './AnalyticHeader'
 import Metrics from './Metrics'
 import WebAnalytic from './AnalyticChart'
-import Traffic from './Traffic'
+// import Traffic from './Traffic'
 import TopChannel from './TopChannel'
-import DeviceSession from './DeviceSession'
+// import DeviceSession from './DeviceSession'
 import TopPerformingPages from './TopPerformingPages'
 import type { AnalyticDashboardData, Period } from '../types'
 
@@ -35,18 +35,18 @@ const AnalyticDashboard = ({ data }: AnalyticDashboardProps) => {
                 </div>
             </div>
             <div className="grid grid-cols-12 gap-4">
-                <div className="col-span-12 md:col-span-6 xl:col-span-4">
+                <div className="col-span-12 md:col-span-6 xl:col-span-6">
                     <TopPerformingPages data={data[selectedPeriod].topPages} />
                 </div>
-                <div className="col-span-12 md:col-span-6 xl:col-span-4">
+                {/* <div className="col-span-12 md:col-span-6 xl:col-span-4">
                     <DeviceSession data={data[selectedPeriod].deviceSession} />
-                </div>
-                <div className="col-span-12 xl:col-span-4">
+                </div> */}
+                <div className="col-span-12 xl:col-span-6">
                     <TopChannel data={data[selectedPeriod].topChannel} />
                 </div>
-                <div className="col-span-12">
+                {/* <div className="col-span-12">
                     <Traffic data={data[selectedPeriod].traffic} />
-                </div>
+                </div> */}
             </div>
         </div>
     )
