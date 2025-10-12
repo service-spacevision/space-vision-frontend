@@ -52,7 +52,7 @@ export const useSignIn = () => {
                     queryClient.invalidateQueries()
 
                     // Redirect to callback URL or dashboard
-                    const redirectUrl = callbackUrl || '/dashboards/analytic'
+                    const redirectUrl = callbackUrl || '/dashboards/quick-access/vessel-status'
                     router.push(redirectUrl)
                     showSuccessToast('Sign in successful!', 'Welcome Back')
                 }
@@ -149,7 +149,7 @@ export const useMfaVerification = () => {
             queryClient.invalidateQueries()
 
             // Redirect to callback URL or dashboard
-            const redirectUrl = pendingAuthData?.callbackUrl || '/dashboards/analytic'
+            const redirectUrl = pendingAuthData?.callbackUrl || '/dashboards/quick-access/vessel-status'
             router.push(redirectUrl)
             showSuccessToast('MFA verification successful! You are now signed in.', 'Welcome Back')
         },

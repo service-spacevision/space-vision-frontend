@@ -27,10 +27,10 @@ const SignIn = ({
         <>
             <div className="mb-8">
                 <Logo
-                    type="streamline"
+                    type="full"
                     mode={mode}
-                    logoWidth={60}
-                    logoHeight={60}
+                    logoWidth={120}
+                    logoHeight={120}
                 />
             </div>
             <div className="mb-10">
