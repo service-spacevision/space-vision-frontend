@@ -19,9 +19,9 @@ const SignInClient = () => {
         setSubmitting(true)
 
         signInMutation.mutate(
-            { 
-                credentials: values, 
-                callbackUrl: callbackUrl || undefined 
+            {
+                credentials: values,
+                callbackUrl: callbackUrl || undefined,
             },
             {
                 onError: (error) => {
@@ -30,11 +30,8 @@ const SignInClient = () => {
                 },
                 onSuccess: () => {
                     setSubmitting(false)
-                    // Success handling is done in the useSignIn hook
-                    // If MFA is required, user will be redirected to MFA verification
-                    // If no MFA, user will be redirected to dashboard
-                }
-            }
+                },
+            },
         )
     }
 
