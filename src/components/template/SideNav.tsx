@@ -72,15 +72,18 @@ const SideNav = ({
         >
             <Link
                 href={appConfig.authenticatedEntryPath}
-                className="side-nav-header flex flex-col justify-center"
-                style={{ height: HEADER_HEIGHT }}
+                className="side-nav-header flex items-center "
+                style={{ height: HEADER_HEIGHT + 20 }}
             >
                 <Logo
-                    imgClass="max-h-10"
+                    imgClass="transition-all duration-200"
+                    logoHeight={sideNavCollapse ? 48 : 120}
+                    logoWidth={sideNavCollapse ? 48 : 120}
                     mode={mode || defaultMode}
                     type={sideNavCollapse ? 'streamline' : 'full'}
                     className={classNames(
-                        sideNavCollapse && 'ltr:ml-[11.5px] ltr:mr-[11.5px]',
+                        'transition-all duration-200',
+                        sideNavCollapse && 'ltr:ml-[16px] ltr:mr-[16px]',
                         sideNavCollapse
                             ? SIDE_NAV_CONTENT_GUTTER
                             : LOGO_X_GUTTER,
