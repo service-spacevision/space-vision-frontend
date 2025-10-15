@@ -15,15 +15,19 @@ const ForgotPasswordClient = () => {
     }: OnForgotPasswordSubmitPayload) => {
         try {
             setSubmitting(true)
-            await apiForgotPassword(values)
-            toast.push(
-                <Notification title="Email sent!" type="success">
-                    We have sent you an email to reset your password
-                </Notification>,
-            )
-            setEmailSent(true)
+            const response = await apiForgotPassword(values)
+            
+            if (response.success) {
+                toast.push(
+                    <Notification title="Email sent!" type="success">
+                        {response.message}
+                    </Notification>,
+                )
+                setEmailSent(true)
+            }
         } catch (error) {
-            setMessage(error as string)
+            const errorMessage = error instanceof Error ? error.message : 'An error occurred'
+            setMessage(errorMessage)
         } finally {
             setSubmitting(false)
         }

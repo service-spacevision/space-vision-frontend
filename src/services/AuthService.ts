@@ -8,7 +8,9 @@ import type {
     SignInResponse,
     SignUpCredential,
     ForgotPassword,
+    ForgotPasswordResponse,
     ResetPassword,
+    ResetPasswordResponse,
     SignUpResponse,
     MfaVerificationRequest,
     MfaVerificationResponse,
@@ -63,9 +65,14 @@ export async function apiSignUp(data: SignUpCredential) {
     }
 }
 
-export async function apiForgotPassword<T = unknown>(data: ForgotPassword) {
+export async function apiForgotPassword(data: ForgotPassword): Promise<ForgotPasswordResponse> {
     try {
-        const response = await AxiosBase.post<T>('/api/auth/forgot-password', data)
+        const response = await AxiosBase.post<ForgotPasswordResponse>('/api/auth/forgot-password', data)
+        
+        if (!response.data.success) {
+            throw new Error(response.data.message || 'Failed to send password reset email')
+        }
+        
         return response.data
     } catch (error) {
         if (error instanceof AxiosError && error.response?.data?.message) {
@@ -75,9 +82,17 @@ export async function apiForgotPassword<T = unknown>(data: ForgotPassword) {
     }
 }
 
-export async function apiResetPassword<T = unknown>(data: ResetPassword) {
+export async function apiResetPassword(data: ResetPassword): Promise<ResetPasswordResponse> {
     try {
-        const response = await AxiosBase.post<T>('/api/auth/reset-password', data)
+        const response = await AxiosBase.post<ResetPasswordResponse>('/api/auth/reset-password', {
+            token: data.token,
+            newPassword: data.newPassword
+        })
+        
+        if (!response.data.success) {
+            throw new Error(response.data.message || 'Failed to reset password')
+        }
+        
         return response.data
     } catch (error) {
         if (error instanceof AxiosError && error.response?.data?.message) {
