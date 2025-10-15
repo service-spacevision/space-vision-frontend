@@ -7,6 +7,9 @@ import { useAuthStore } from '@/store/authStore'
 import { usePreLoginCleanup } from '@/hooks/usePreLoginCleanup'
 import type { SignInCredential, SignUpCredential, ForgotPassword, ResetPassword, MfaVerificationRequest } from '@/@types/auth'
 import { showErrorToast, showSuccessToast } from '@/utils/errorHandler'
+import { getFirstAccessibleRoute } from '@/utils/routePermissions'
+import navigationConfig from '@/configs/navigation.config'
+import appConfig from '@/configs/app.config'
 
 interface SignInParams {
     credentials: SignInCredential
@@ -51,8 +54,20 @@ export const useSignIn = () => {
                     setAuth(data.user, { accessToken: data.token })
                     queryClient.invalidateQueries()
 
-                    // Redirect to callback URL or dashboard
-                    const redirectUrl = callbackUrl || '/dashboards/quick-access/vessel-status'
+                    // Determine redirect URL based on permissions
+                    let redirectUrl = callbackUrl
+
+                    if (!redirectUrl) {
+                        // Get user's navigation permissions
+                        const navigationPermissions = data.user?.permissions?.navigation_permissions || []
+                        
+                        // Find the first accessible route based on permissions
+                        const firstAccessibleRoute = getFirstAccessibleRoute(navigationConfig, navigationPermissions)
+                        
+                        // Use first accessible route or fallback to default
+                        redirectUrl = firstAccessibleRoute || appConfig.authenticatedEntryPath
+                    }
+
                     router.push(redirectUrl)
                     showSuccessToast('Sign in successful!', 'Welcome Back')
                 }
@@ -106,9 +121,9 @@ export const useSignUp = () => {
 }
 
 // Forgot Password Mutation
-export const useForgotPassword = <T = unknown>() => {
+export const useForgotPassword = () => {
     return useMutation({
-        mutationFn: (data: ForgotPassword) => apiForgotPassword<T>(data),
+        mutationFn: (data: ForgotPassword) => apiForgotPassword(data),
         onError: (error) => {
             console.error('Forgot password failed:', error)
             showErrorToast(error, 'There was an error sending the password reset email.')
@@ -117,9 +132,9 @@ export const useForgotPassword = <T = unknown>() => {
 }
 
 // Reset Password Mutation
-export const useResetPassword = <T = unknown>() => {
+export const useResetPassword = () => {
     return useMutation({
-        mutationFn: (data: ResetPassword) => apiResetPassword<T>(data),
+        mutationFn: (data: ResetPassword) => apiResetPassword(data),
         onError: (error) => {
             console.error('Reset password failed:', error)
             showErrorToast(error, 'There was an error resetting the password.')
@@ -148,8 +163,21 @@ export const useMfaVerification = () => {
             completeMfaAuth()
             queryClient.invalidateQueries()
 
-            // Redirect to callback URL or dashboard
-            const redirectUrl = pendingAuthData?.callbackUrl || '/dashboards/quick-access/vessel-status'
+            // Determine redirect URL based on permissions
+            let redirectUrl = pendingAuthData?.callbackUrl
+
+            if (!redirectUrl) {
+                // Get user's navigation permissions from the auth store after completion
+                const currentUser = useAuthStore.getState().user
+                const navigationPermissions = currentUser?.permissions?.navigation_permissions || []
+                
+                // Find the first accessible route based on permissions
+                const firstAccessibleRoute = getFirstAccessibleRoute(navigationConfig, navigationPermissions)
+                
+                // Use first accessible route or fallback to default
+                redirectUrl = firstAccessibleRoute || appConfig.authenticatedEntryPath
+            }
+
             router.push(redirectUrl)
             showSuccessToast('MFA verification successful! You are now signed in.', 'Welcome Back')
         },

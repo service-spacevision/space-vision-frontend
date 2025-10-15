@@ -1,5 +1,3 @@
-"use client"
-
 import ApiService from './ApiService'
 import type { 
     StarlinkUsageResponse, 

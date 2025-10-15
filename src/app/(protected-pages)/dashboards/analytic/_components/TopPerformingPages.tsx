@@ -3,12 +3,12 @@
 import Button from '@/components/ui/Button'
 import Card from '@/components/ui/Card'
 import Table from '@/components/ui/Table'
-import GrowShrinkValue from '@/components/shared/GrowShrinkValue'
+import { NumericFormat } from 'react-number-format'
 import dynamic from 'next/dynamic'
-import type { TopPageData } from '../types'
+import type { TopVesselData } from '../types'
 
-type TopPerformingPagesProps = {
-    data: TopPageData[]
+type TopVesselsProps = {
+    data: TopVesselData[]
 }
 
 const { Tr, Td, TBody, THead, Th } = Table
@@ -17,79 +17,82 @@ const CSVLink = dynamic(() => import('react-csv').then((mod) => mod.CSVLink), {
     ssr: false,
 })
 
-const TopPerformingPages = ({ data }: TopPerformingPagesProps) => {
+const TopVessels = ({ data }: TopVesselsProps) => {
     return (
-        <Card>
-            <div className="flex items-center justify-between">
-                <h4>Top pages</h4>
+        <Card className="shadow-sm hover:shadow-md transition-shadow duration-300">
+            <div className="flex items-center justify-between pb-4 border-b border-gray-200 dark:border-gray-700">
+                <h4 className="font-bold text-lg">Top Vessels</h4>
                 <CSVLink
-                    filename="top-page.csv"
-                    data={data.map((row) => {
-                        return {
-                            pageUrl: row.pageUrl,
-                            views: row.views.amount,
-                            'View growth': `${row.views.growth}%`,
-                            'Unique visitors': row.uniqueVisitor.amount,
-                            'Unique visitors growth': `${row.uniqueVisitor.growth}%`,
-                        }
-                    })}
+                    filename="top-vessels.csv"
+                    data={data.map((vessel) => ({
+                        'Vessel Name': vessel.name,
+                        'Priority Usage (GB)': vessel.totalpriorityDataUsages.usages,
+                        'Standard Usage (GB)': vessel.totalStandardDataUsages.usages,
+                        'Total Usage (GB)': (
+                            vessel.totalpriorityDataUsages.usages +
+                            vessel.totalStandardDataUsages.usages
+                        ).toFixed(2),
+                    }))}
                 >
-                    <Button size="sm">Export data</Button>
+                    <Button size="sm" className="shadow-sm hover:shadow transition-shadow">
+                        Export data
+                    </Button>
                 </CSVLink>
             </div>
             <div className="mt-6">
                 <Table hoverable={false}>
                     <THead>
-                        <Tr>
-                            <Th className="px-0!">Page url</Th>
-                            <Th className="text-right! max-w-[100px]">Views</Th>
-                            <Th className="px-0! text-right! max-w-[100px]">
-                                Unique visitors
-                            </Th>
+                        <Tr className="bg-gray-50 dark:bg-gray-800/50">
+                            <Th className="px-0! font-semibold">Vessel Name</Th>
+                            <Th className="text-right! max-w-[120px] font-semibold">Priority (GB)</Th>
+                            <Th className="text-right! max-w-[120px] font-semibold">Standard (GB)</Th>
+                            <Th className="px-0! text-right! max-w-[120px] font-semibold">Total (GB)</Th>
                         </Tr>
                     </THead>
                     <TBody>
-                        {data.map((row) => {
+                        {data.map((vessel, index) => {
+                            const totalUsage = 
+                                vessel.totalpriorityDataUsages.usages +
+                                vessel.totalStandardDataUsages.usages
+                            
                             return (
-                                <Tr key={row.pageUrl}>
+                                <Tr key={vessel.name} className="hover:bg-gray-50 dark:hover:bg-gray-800/30 transition-colors">
                                     <Td className="px-0!">
-                                        <div className="heading-text font-bold">
-                                            {row.pageUrl}
+                                        <div className="flex items-center gap-3">
+                                            <div className="flex items-center justify-center w-8 h-8 rounded-lg bg-gradient-to-br from-blue-100 to-indigo-100 dark:from-blue-900/30 dark:to-indigo-900/30 text-blue-700 dark:text-blue-400 font-bold text-sm">
+                                                #{index + 1}
+                                            </div>
+                                            <div className="heading-text font-semibold">
+                                                {vessel.name}
+                                            </div>
                                         </div>
                                     </Td>
-                                    <Td>
-                                        <div className="flex items-center justify-end gap-2">
-                                            <span>{row.views.amount}</span>
-                                            <GrowShrinkValue
-                                                className="font-bold"
-                                                value={row.views.growth}
-                                                suffix="%"
-                                                positiveIcon="+"
-                                                negativeIcon=""
-                                            />
-                                        </div>
+                                    <Td className="text-right! text-gray-700 dark:text-gray-300">
+                                        <NumericFormat
+                                            displayType="text"
+                                            value={vessel.totalpriorityDataUsages.usages}
+                                            thousandSeparator={true}
+                                            decimalScale={2}
+                                            fixedDecimalScale
+                                        />
                                     </Td>
-                                    <Td className="px-0!">
-                                        <div className="flex items-center justify-end gap-2">
-                                            {/* <ApexChart 
-                                                options={{...apexSparklineChartDefaultOption, ...{colors: row.growth > 0 ? [COLORS[1]] : [COLORS[2]]}}} 
-                                                series={[{
-                                                    data: row.activity
-                                                }]} 
-                                                height={25} 
-                                                width={50}
-                                            /> */}
-                                            <span>
-                                                {row.uniqueVisitor.amount}
-                                            </span>
-                                            <GrowShrinkValue
-                                                className="font-bold"
-                                                value={row.uniqueVisitor.growth}
-                                                suffix="%"
-                                                positiveIcon="+"
-                                                negativeIcon=""
-                                            />
-                                        </div>
+                                    <Td className="text-right! text-gray-700 dark:text-gray-300">
+                                        <NumericFormat
+                                            displayType="text"
+                                            value={vessel.totalStandardDataUsages.usages}
+                                            thousandSeparator={true}
+                                            decimalScale={2}
+                                            fixedDecimalScale
+                                        />
+                                    </Td>
+                                    <Td className="px-0! text-right! font-semibold text-gray-900 dark:text-gray-100">
+                                        <NumericFormat
+                                            displayType="text"
+                                            value={totalUsage}
+                                            thousandSeparator={true}
+                                            decimalScale={2}
+                                            fixedDecimalScale
+                                        />
                                     </Td>
                                 </Tr>
                             )
@@ -101,4 +104,4 @@ const TopPerformingPages = ({ data }: TopPerformingPagesProps) => {
     )
 }
 
-export default TopPerformingPages
+export default TopVessels

@@ -1,64 +1,29 @@
 export type Period = 'thisMonth' | 'thisWeek' | 'thisYear'
 
-export type PageViewData = {
-    pageUrl: string
-    views: number
-}
+// API Query Parameter Type
+export type AnalyticsPeriodParam = 'week' | 'month' | 'year'
 
-export type DeviceSessionData = {
-    labels: string[]
-    series: number[]
-    percentage: number[]
-}
-
-export type TopChannelData = {
-    visitors: number
-    channels: {
-        id: string
-        name: string
-        img: string
+export type MetricsData = {
+    users: {
         total: number
-        percentage: number
-    }[]
-}
-
-export type TopPageData = {
-    pageUrl: string
-    views: {
-        amount: number
-        growth: number
+        active: number
     }
-    uniqueVisitor: {
-        amount: number
-        growth: number
+    groups: {
+        total: number
+        active: number
+    }
+    vessels: {
+        total: number
+        active: number
     }
 }
 
-export type TrafficData = {
-    source: string
-    visits: number
-    uniqueVisitors: number
-    bounceRate: string
-    avgSessionDuration: string
-    progress: number
-}
-
-export type MetricsData = Record<
-    'visitors' | 'conversionRate' | 'adCampaignClicks',
-    {
+export type VesselAnalyticData = {
+    totalPriorityUsages: {
         value: number
-        growShrink: number
     }
->
-
-export type WebAnalyticData = {
-    pageView: {
+    totalStandardUsages: {
         value: number
-        growShrink: number
-    }
-    avgTimeOnPage: {
-        value: string
-        growShrink: number
     }
     series: {
         name: string
@@ -67,14 +32,42 @@ export type WebAnalyticData = {
     date: string[]
 }
 
-export type AnalyticDashboardData = Record<
-    Period,
-    {
-        metrics: MetricsData
-        webAnalytic: WebAnalyticData
-        traffic: TrafficData[]
-        topChannel: TopChannelData
-        deviceSession: DeviceSessionData
-        topPages: TopPageData[]
+export type TopOrganizationData = {
+    totalUsages: number
+    organizations: {
+        id: string
+        name: string
+        img: string
+        total: number
+    }[]
+}
+
+export type TopVesselData = {
+    name: string
+    totalpriorityDataUsages: {
+        usages: number
     }
->
+    totalStandardDataUsages: {
+        usages: number
+    }
+}
+
+export type PeriodAnalyticData = {
+    metrics: MetricsData
+    vesselAnalytic: VesselAnalyticData
+    topOrganizations: TopOrganizationData
+    topVessels: TopVesselData[]
+}
+
+export type AnalyticDashboardData = Record<Period, PeriodAnalyticData>
+
+// API Response Type
+export type AnalyticsApiResponse = {
+    success: boolean
+    message: string
+    data: {
+        thisWeek: PeriodAnalyticData
+        thisMonth: PeriodAnalyticData
+        thisYear: PeriodAnalyticData
+    }
+}
