@@ -15,6 +15,8 @@ import { SiCodeship } from 'react-icons/si'
 import Input from '@/components/ui/Input'
 import DataTable from '@/components/shared/DataTable'
 import StatusBadge from '../../../../ui-components/status/_components/StatusBadge'
+import Switcher from '@/components/ui/Switcher/Switcher'
+import { useSystemUser } from '@/hooks/useSystemUser'
 import type { Vessel, VesselFilterOptions } from '../types'
 import type { ColumnDef } from '@/components/shared/DataTable'
 
@@ -28,6 +30,7 @@ interface VesselTableProps {
     onSort: () => void
     onEdit: (vessel: Vessel) => void
     onDelete: (vessel: Vessel) => void
+    onToggleActive?: (vessel: Vessel, isActive: boolean) => void
 }
 
 export default function VesselTable({
@@ -39,7 +42,8 @@ export default function VesselTable({
     onSearchChange,
     onSort,
     onEdit,
-    onDelete
+    onDelete,
+    onToggleActive
 }: VesselTableProps) {
     // Local state for search input to prevent API calls on every keystroke
     const [searchInput, setSearchInput] = useState(filters.name || '')
@@ -88,9 +92,20 @@ export default function VesselTable({
         }
     }, [debouncedSearch])
 
-    const getStatusBadge = (status: Vessel['status']) => {
+    // Add system user check
+    const isSystemUser = useSystemUser()
+    
+    const getStatusBadge = (vessel: Vessel) => {
+        // Determine status based on isActive flag
+        const status = vessel.isActive ? 'active' : 'inactive'
         return <StatusBadge status={status} size="md" />
     }
+    
+    const handleToggleActive = useCallback((vessel: Vessel, isActive: boolean) => {
+        if (onToggleActive) {
+            onToggleActive(vessel, isActive)
+        }
+    }, [onToggleActive])
 
     const ActionDropdown = useCallback(({ vessel }: { vessel: Vessel }) => (
         <Dropdown
@@ -168,7 +183,19 @@ export default function VesselTable({
             header: 'Status',
             accessorKey: 'status',
             enableSorting: true,
-            cell: ({ row }) => getStatusBadge(row.original.status || 'active')
+            cell: ({ row }) => (
+                <div className="flex items-center space-x-2">
+                    {getStatusBadge(row.original)}
+                    {isSystemUser && (
+                        <Switcher
+                            checked={row.original.isActive}
+                            onChange={(checked) => handleToggleActive(row.original, checked)}
+                            disabled={loading}
+                            className="ml-2"
+                        />
+                    )}
+                </div>
+            )
         },
         {
             header: () => <div className="text-right">Actions</div>,
@@ -181,7 +208,7 @@ export default function VesselTable({
                 </div>
             )
         }
-    ], [ActionDropdown])
+    ], [ActionDropdown, handleToggleActive, isSystemUser, loading])
 
     const handlePaginationChange = (page: number) => {
         onPaginationChange(page, filters.pageSize)

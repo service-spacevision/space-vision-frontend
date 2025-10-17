@@ -16,6 +16,7 @@ import EditGroupModal from './EditGroupModal'
 import DeleteGroupModal from './DeleteGroupModal'
 import type { VesselGroup, AddGroupFormData, GroupWithVessels } from '../types'
 import { useComponentPermission } from '@/hooks/usePermissions'
+import { useSystemUser } from '@/hooks/useSystemUser'
 
 
 
@@ -43,6 +44,9 @@ export default function GroupOverviewContainer() {
 
     // Check permissions
     const { hasPermission: canCreateGroup, isLoading: createGroupPermissionLoading } = useComponentPermission('comp_platform_vessel_management_group_overview_add_group')
+    
+    // Check if user is system user (can toggle group active status)
+    const isSystemUser = useSystemUser()
 
     // API hooks
     const { data: vesselGroupsData, isLoading, error: fetchError } = useVesselGroups({
@@ -136,7 +140,8 @@ export default function GroupOverviewContainer() {
             activeVessels: group.vessels.length, // Assume all are active for now
             inactiveVessels: 0,
             maintenanceVessels: 0,
-            totalDataUsage: 0 // This would need to be calculated if available
+            totalDataUsage: 0, // This would need to be calculated if available
+            isActive: true // Default to active since it's not in the API response
         }
         openEditModal(vesselGroup)
     }
@@ -266,6 +271,37 @@ export default function GroupOverviewContainer() {
     const handleDelete = (group: VesselGroup) => {
         openDeleteModal(group)
     }
+    
+    const handleToggleActive = async (group: VesselGroup, isActive: boolean) => {
+        if (!isSystemUser) return
+        
+        try {
+            await updateGroupMutation.mutateAsync({
+                id: group.id,
+                data: {
+                    isActive
+                }
+            })
+            
+            // Show success toast
+            toast.push(
+                <Notification type="success">
+                    Group &ldquo;{group.name || group.groupName}&rdquo; is now {isActive ? 'active' : 'inactive'}
+                </Notification>,
+                { placement: 'top-center' }
+            )
+        } catch (error) {
+            console.error('Failed to update group status:', error)
+            
+            // Show error toast
+            toast.push(
+                <Notification type="danger">
+                    Failed to update group status. Please try again.
+                </Notification>,
+                { placement: 'top-center' }
+            )
+        }
+    }
 
     const handleDeleteGroupFromTree = (group: GroupWithVessels) => {
         // Convert GroupWithVessels to VesselGroup format for the modal
@@ -280,7 +316,8 @@ export default function GroupOverviewContainer() {
             activeVessels: group.vessels.length, // Assume all are active for now
             inactiveVessels: 0,
             maintenanceVessels: 0,
-            totalDataUsage: 0 // This would need to be calculated if available
+            totalDataUsage: 0, // This would need to be calculated if available
+            isActive: true // Default to active since it's not in the API response
         }
         openDeleteModal(vesselGroup)
     }
@@ -372,6 +409,7 @@ export default function GroupOverviewContainer() {
                     }}
                     onEdit={handleEdit}
                     onDelete={handleDelete}
+                    onToggleActive={handleToggleActive}
                 />
             ) : (
                 <GroupedVesselsTreeView

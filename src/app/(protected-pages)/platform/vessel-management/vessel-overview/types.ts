@@ -8,6 +8,8 @@ export interface Vessel {
     createdAt: string
     updatedAt: string
     groupName: string
+    // From API field that determines if vessel is active
+    isActive: boolean
     // Optional fields that might not come from API but used in UI
     status?: 'active' | 'inactive' | 'maintenance'
 }
@@ -46,6 +48,7 @@ export interface UpdateVesselFormData {
     subscriptionPlan: string
     groupId: number
     deviceId: string
+    isActive?: boolean
 }
 
 // API Types

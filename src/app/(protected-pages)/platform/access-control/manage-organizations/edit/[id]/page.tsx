@@ -6,9 +6,10 @@ import { Button } from '@/components/ui/Button'
 import Input from '@/components/ui/Input'
 import { Checkbox } from '@/components/ui'
 import { HiOutlineOfficeBuilding, HiX, HiSearch, HiArrowLeft } from 'react-icons/hi'
-import { useUpdateOrganization, useOrganization } from '../../_api/useOrganization'
+import { useOrganization, useUpdateOrganization } from '../../_api/useOrganization'
 import { useAllVesselGroups } from '../../../../vessel-management/group-overview/_api/useGroup'
 import type { VesselGroup } from '../../../../vessel-management/group-overview/types'
+import ImageUploader from '@/components/ui/image-uploader'
 
 // Interface for the organization edit form
 interface OrganizationFormData {
@@ -114,13 +115,7 @@ export default function EditOrganizationPage() {
             newErrors.description = 'Description must be less than 500 characters'
         }
 
-        if (formData.logo && formData.logo.trim()) {
-            try {
-                new URL(formData.logo.trim())
-            } catch {
-                newErrors.logo = 'Please enter a valid URL for the logo'
-            }
-        }
+        // Logo validation is now handled by the ImageUploader component
 
         setErrors(newErrors)
         return Object.keys(newErrors).length === 0
@@ -134,7 +129,7 @@ export default function EditOrganizationPage() {
                 const submitData = {
                     name: organizationName, // Use the original organization name for the API call
                     description: formData.description,
-                    logo: formData.logo?.trim() || undefined,
+                    logo: formData.logo || undefined, // The logo is already in the correct format (URL or base64)
                     permittedVesselGroups: formData.permittedVesselGroups
                 }
 
@@ -311,20 +306,18 @@ export default function EditOrganizationPage() {
                                         </p>
                                     </div>
 
-                                    {/* Logo URL */}
+                                    {/* Logo Upload */}
                                     <div className="space-y-3">
                                         <label className="text-sm font-medium text-gray-700 dark:text-gray-300 flex items-center gap-2">
                                             <span className="w-2 h-2 bg-blue-base rounded-full"></span>
-                                            Logo URL <span className="text-gray-400 font-normal">(Optional)</span>
+                                            Organization Logo <span className="text-gray-400 font-normal">(Optional)</span>
                                         </label>
-                                        <Input
-                                            type="url"
-                                            placeholder="https://example.com/logo.png"
+                                        <ImageUploader
                                             value={formData.logo}
-                                            onChange={(e) => handleInputChange('logo', e.target.value)}
-                                            invalid={!!errors.logo}
+                                            onChange={(value) => handleInputChange('logo', value)}
                                             disabled={isSubmitting}
-                                            className="h-12 text-base"
+                                            onError={(errorMessage) => setErrors(prev => ({ ...prev, logo: errorMessage }))}
+                                            maxSizeMB={2}
                                         />
                                         {errors.logo && (
                                             <p className="text-red-500 text-sm flex items-center gap-2">
@@ -332,39 +325,23 @@ export default function EditOrganizationPage() {
                                                 {errors.logo}
                                             </p>
                                         )}
-                                        <p className="text-xs text-gray-500 dark:text-gray-400">
-                                            Enter a direct URL to the organization logo
-                                        </p>
                                     </div>
                                 </div>
 
-                                {/* Right Column - Logo Preview */}
+                                {/* Right Column - Instructions */}
                                 <div className="flex items-center justify-center">
-                                    {formData.logo ? (
-                                        <div className="text-center space-y-4">
-                                            <div className="inline-block p-6 bg-gradient-to-br from-gray-50 to-gray-100 dark:from-gray-700 dark:to-gray-800 rounded-2xl border-2 border-dashed border-gray-300 dark:border-gray-600">
-                                                <img
-                                                    src={formData.logo}
-                                                    alt="Organization logo preview"
-                                                    className="h-24 w-24 object-contain rounded-xl"
-                                                    onError={(e) => {
-                                                        const target = e.target as HTMLImageElement
-                                                        target.style.display = 'none'
-                                                        const parent = target.parentElement!
-                                                        parent.innerHTML = '<div class="text-red-500 text-sm">Failed to load image</div>'
-                                                    }}
-                                                />
-                                            </div>
-                                            <p className="text-sm font-medium text-gray-700 dark:text-gray-300">Logo Preview</p>
+                                    <div className="text-center space-y-4 bg-blue-50 dark:bg-blue-900/20 p-6 rounded-xl border border-blue-100 dark:border-blue-800/50">
+                                        <div className="inline-flex items-center justify-center w-12 h-12 bg-blue-100 dark:bg-blue-800/30 rounded-full mb-2">
+                                            <HiOutlineOfficeBuilding className="w-6 h-6 text-blue-base dark:text-blue-lighter" />
                                         </div>
-                                    ) : (
-                                        <div className="text-center space-y-4">
-                                            <div className="inline-block p-8 bg-gradient-to-br from-gray-50 to-gray-100 dark:from-gray-700 dark:to-gray-800 rounded-2xl border-2 border-dashed border-gray-300 dark:border-gray-600">
-                                                <HiOutlineOfficeBuilding className="h-16 w-16 text-gray-400 mx-auto" />
-                                            </div>
-                                            <p className="text-sm text-gray-500 dark:text-gray-400">Logo preview will appear here</p>
-                                        </div>
-                                    )}
+                                        <h3 className="text-lg font-medium text-blue-700 dark:text-blue-300">Logo Requirements</h3>
+                                        <ul className="text-sm text-blue-600 dark:text-blue-400 text-left space-y-2">
+                                            <li>• Maximum file size: 2MB</li>
+                                            <li>• Accepted formats: PNG, JPG, GIF</li>
+                                            <li>• Square aspect ratio recommended</li>
+                                            <li>• Will be displayed in various sizes</li>
+                                        </ul>
+                                    </div>
                                 </div>
                             </div>
                         </div>
@@ -403,7 +380,11 @@ export default function EditOrganizationPage() {
                                             type="button"
                                             size="sm"
                                             variant="solid"
-                                            onClick={handleSelectAll}
+                                            onClick={(e) => {
+                                                e.preventDefault();
+                                                e.stopPropagation();
+                                                handleSelectAll();
+                                            }}
                                             disabled={isSubmitting || filteredVesselGroups.length === 0}
                                             className="text-xs px-3 py-1.5 bg-blue-base hover:bg-blue-medium rounded-lg"
                                         >
@@ -413,7 +394,11 @@ export default function EditOrganizationPage() {
                                             type="button"
                                             size="sm"
                                             variant="plain"
-                                            onClick={handleClearAllSelections}
+                                            onClick={(e) => {
+                                                e.preventDefault();
+                                                e.stopPropagation();
+                                                handleClearAllSelections();
+                                            }}
                                             disabled={isSubmitting || formData.permittedVesselGroups.length === 0}
                                             className="text-xs px-3 py-1.5 text-red-600 hover:text-red-700 rounded-lg"
                                         >
@@ -444,7 +429,11 @@ export default function EditOrganizationPage() {
                                                 type="button"
                                                 size="sm"
                                                 variant="plain"
-                                                onClick={handleClearAllSelections}
+                                                onClick={(e) => {
+                                                    e.preventDefault();
+                                                    e.stopPropagation();
+                                                    handleClearAllSelections();
+                                                }}
                                                 disabled={isSubmitting}
                                                 className="text-xs text-blue-base hover:text-blue-medium dark:text-blue-lighter dark:hover:text-blue-base"
                                             >
@@ -464,7 +453,9 @@ export default function EditOrganizationPage() {
                                                         </span>
                                                         <button
                                                             type="button"
-                                                            onClick={() => {
+                                                            onClick={(e) => {
+                                                                e.preventDefault();
+                                                                e.stopPropagation();
                                                                 const newGroups = formData.permittedVesselGroups.filter(id => id !== groupId)
                                                                 handleInputChange('permittedVesselGroups', newGroups)
                                                             }}
@@ -518,7 +509,11 @@ export default function EditOrganizationPage() {
                                                         type="button"
                                                         size="sm"
                                                         variant="plain"
-                                                        onClick={() => setSearchTerm('')}
+                                                        onClick={(e) => {
+                                                            e.preventDefault();
+                                                            e.stopPropagation();
+                                                            setSearchTerm('');
+                                                        }}
                                                         className="text-xs text-orange-600 hover:text-orange-800"
                                                     >
                                                         Clear search
@@ -537,7 +532,9 @@ export default function EditOrganizationPage() {
                                                                     ? 'border-orange-300 bg-orange-50 dark:bg-orange-900/20 dark:border-orange-600 shadow-sm'
                                                                     : 'border-gray-200 dark:border-gray-600 hover:border-gray-300 dark:hover:border-gray-500 hover:bg-white dark:hover:bg-gray-700/30'
                                                             }`}
-                                                            onClick={() => {
+                                                            onClick={(e) => {
+                                                                e.preventDefault();
+                                                                e.stopPropagation();
                                                                 if (!isSubmitting) {
                                                                     const newGroups = isSelected
                                                                         ? formData.permittedVesselGroups.filter(id => id !== group.id)

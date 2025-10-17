@@ -43,7 +43,7 @@ export async function apiUpdateVesselGroup(
     data: Partial<CreateVesselGroupRequest>
 ): Promise<CreateVesselGroupResponse> {
     return ApiService.fetchDataWithAxios<CreateVesselGroupResponse, Partial<CreateVesselGroupRequest>>({
-        url: `/api/vessel-groups/${id}`,
+        url: `/api/vessel-groups?id=${id}`,
         method: 'put',
         data,
     })
