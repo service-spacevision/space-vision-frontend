@@ -149,31 +149,12 @@ export default function GroupOverviewContainer() {
     const handleAddGroup = async (data: AddGroupFormData) => {
         try {
             await createGroupMutation.mutateAsync({
-                groupName: data.name
+                groupName: data.name,
+                isActive: true
             })
             closeAddModal()
-
-            // Show success toast
-            toast.push(
-                <Notification type="success">
-                    Group &ldquo;{data.name}&rdquo; created successfully!
-                </Notification>,
-                {
-                    placement: 'top-center',
-                }
-            )
         } catch (error) {
             console.error('Failed to create group:', error)
-
-            // Show error toast
-            toast.push(
-                <Notification type="danger">
-                    Failed to create group. Please try again.
-                </Notification>,
-                {
-                    placement: 'top-center',
-                }
-            )
         }
     }
 
@@ -183,7 +164,10 @@ export default function GroupOverviewContainer() {
         try {
             await updateGroupMutation.mutateAsync({
                 id: selectedGroup.id,
-                data: { groupName: data.name }
+                data: { 
+                    groupName: data.name,
+                    isActive: true 
+                }
             })
             closeEditModal()
 
