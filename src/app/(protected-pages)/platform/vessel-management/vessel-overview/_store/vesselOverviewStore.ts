@@ -133,6 +133,7 @@ export const useVesselOverviewStore = create<VesselOverviewState>()(
                     status: 'active',
                     createdAt: new Date().toISOString(),
                     updatedAt: new Date().toISOString(),
+                    isActive: true,
                 }
                 
                 set((state) => ({

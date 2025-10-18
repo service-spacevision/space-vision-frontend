@@ -107,10 +107,20 @@ export type ForgotPassword = {
     email: string
 }
 
+export type ForgotPasswordResponse = {
+    success: boolean
+    message: string
+}
+
 export type ResetPassword = {
     newPassword: string
     confirmPassword: string
     token: string
+}
+
+export type ResetPasswordResponse = {
+    success: boolean
+    message: string
 }
 
 export type MfaVerificationRequest = {

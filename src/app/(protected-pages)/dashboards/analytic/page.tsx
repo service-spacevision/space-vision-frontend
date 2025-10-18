@@ -1,8 +1,11 @@
+import { PageAccessGuard } from '@/components/shared/PageAccessGuard'
+import { PAGE_PERMISSIONS } from '@/constants/page-permissions.constant'
 import AnalyticDashboard from './_components/AnalyticDashboard'
-import getAnalyticDashboard from '@/server/actions/getAnalyticDashboard'
 
-export default async function Page() {
-    const data = await getAnalyticDashboard()
-
-    return <AnalyticDashboard data={data} />
+export default function Page() {
+    return (
+        <PageAccessGuard pageKey={PAGE_PERMISSIONS.DASHBOARD.ANALYTIC}>
+            <AnalyticDashboard />
+        </PageAccessGuard>
+    )
 }

@@ -8,6 +8,7 @@ import Select from '@/components/ui/Select'
 import { HiOutlinePencil } from 'react-icons/hi'
 import type { Vessel, UpdateVesselFormData } from '../types'
 import { useAllVesselGroups } from '../../group-overview/_api/useGroup'
+import SubscriptionPlanInput from './SubscriptionPlanInput'
 
 interface EditVesselModalProps {
     isOpen: boolean
@@ -22,17 +23,7 @@ type GroupOption = {
     label: string
 }
 
-type PlanOption = {
-    value: string
-    label: string
-}
 
-const mockPlans: PlanOption[] = [
-    { value: 'basic', label: 'Basic Plan - 100GB' },
-    { value: 'standard', label: 'Standard Plan - 500GB' },
-    { value: 'premium', label: 'Premium Plan - 1TB' },
-    { value: 'unlimited', label: 'Unlimited Plan' },
-]
 
 export default function EditVesselModal({
     isOpen,
@@ -112,12 +103,16 @@ export default function EditVesselModal({
 
         if (!formData.vesselsKitNumber.trim()) {
             newErrors.vesselsKitNumber = 'KITP number is required'
-        } else if (!/^[A-Z0-9]{6,12}$/.test(formData.vesselsKitNumber.trim())) {
-            newErrors.vesselsKitNumber = 'KITP number must be 6-12 alphanumeric characters'
         }
 
         if (!formData.subscriptionPlan) {
             newErrors.subscriptionPlan = 'Subscription plan is required'
+        } else {
+            // Verify format follows the pattern like "500 GB" or "1 TB" - numeric value followed by unit
+            const validPlanFormat = /^[\d.]+\s*[A-Za-z]+$/i.test(formData.subscriptionPlan)
+            if (!validPlanFormat) {
+                newErrors.subscriptionPlan = 'Invalid format. Please enter a number followed by GB, TB, etc.'
+            }
         }
 
         if (!formData.groupId) {
@@ -145,8 +140,8 @@ export default function EditVesselModal({
         handleInputChange('groupId', Number(option?.value) || 1)
     }
 
-    const handlePlanChange = (option: PlanOption | null) => {
-        handleInputChange('subscriptionPlan', option?.value || '')
+    const handlePlanChange = (value: string) => {
+        handleInputChange('subscriptionPlan', value)
     }
 
     if (!vessel) return null
@@ -201,7 +196,7 @@ export default function EditVesselModal({
                         </label>
                         <Input
                             type="text"
-                            placeholder="Enter KITP number (e.g., KIT123ABC)"
+                            placeholder="Enter KITP number"
                             value={formData.vesselsKitNumber}
                             onChange={(e) => handleInputChange('vesselsKitNumber', e.target.value.toUpperCase())}
                             invalid={!!errors.vesselsKitNumber}
@@ -210,9 +205,6 @@ export default function EditVesselModal({
                         {errors.vesselsKitNumber && (
                             <p className="text-red-500 text-xs mt-1">{errors.vesselsKitNumber}</p>
                         )}
-                        <p className="text-xs text-gray-500 mt-1">
-                            6-12 alphanumeric characters
-                        </p>
                     </div>
 
                     {/* Subscription Plan */}
@@ -220,16 +212,16 @@ export default function EditVesselModal({
                         <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
                             Subscription Plan *
                         </label>
-                        <Select<PlanOption>
-                            placeholder="Select subscription plan"
-                            options={mockPlans}
-                            value={mockPlans.filter(plan => plan.value === formData.subscriptionPlan)}
+                        <SubscriptionPlanInput
+                            value={formData.subscriptionPlan}
                             onChange={handlePlanChange}
-                            isDisabled={loading}
+                            disabled={loading}
+                            invalid={!!errors.subscriptionPlan}
+                            errorMessage={errors.subscriptionPlan?.toString()}
                         />
-                        {errors.subscriptionPlan && (
-                            <p className="text-red-500 text-xs mt-1">{errors.subscriptionPlan}</p>
-                        )}
+                        <p className="text-xs text-gray-500 mt-1">
+                            Enter storage capacity (e.g. 500 GB, 1 TB)
+                        </p>
                     </div>
 
                     {/* Group */}

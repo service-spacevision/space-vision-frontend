@@ -11,6 +11,7 @@ export interface VesselGroup {
     maintenanceVessels: number
     totalDataUsage: number // in GB
     lastActivity?: string
+    isActive: boolean // Whether the group is active or not
 }
 
 export interface GroupFilterOptions {
@@ -26,6 +27,7 @@ export interface AddGroupFormData {
 // API Types
 export interface CreateVesselGroupRequest {
     groupName: string
+    isActive?: boolean
 }
 
 export interface CreateVesselGroupResponse {

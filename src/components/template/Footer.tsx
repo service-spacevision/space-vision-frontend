@@ -22,18 +22,16 @@ const FooterContent = () => {
             <div className="">
                 <Link
                     className="text-gray"
-                    href="/#"
-                    onClick={(e) => e.preventDefault()}
+                    href="/terms-conditions"
                 >
-                    Term & Conditions
+                    Terms & Conditions
                 </Link>
                 <span className="mx-2 text-muted"> | </span>
                 <Link
                     className="text-gray"
-                    href="/#"
-                    onClick={(e) => e.preventDefault()}
+                    href="/privacy-policy"
                 >
-                    Privacy & Policy
+                    Privacy Policy
                 </Link>
             </div>
         </div>

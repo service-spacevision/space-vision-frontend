@@ -15,6 +15,7 @@ import FilterModal from './FilterModal'
 import DeleteVesselModal from './DeleteVesselModal'
 import type { Vessel, GetVesselsParams, AddVesselFormData, UpdateVesselFormData, VesselFilterOptions } from '../types'
 import { useComponentPermission } from '@/hooks/usePermissions'
+import { useSystemUser } from '@/hooks/useSystemUser'
 
 export default function VesselOverviewContainer() {
     const {
@@ -39,6 +40,9 @@ export default function VesselOverviewContainer() {
 
     // Check permissions
     const { hasPermission: canCreateVessel, isLoading: createVesselPermissionLoading } = useComponentPermission('comp_platform_vessel_management_vessel_overview_add_vessel')
+    
+    // Check if user is system user (can toggle vessel active status)
+    const isSystemUser = useSystemUser()
 
     // Prepare API params from filters
     const apiParams: GetVesselsParams = useMemo(() => ({
@@ -105,6 +109,29 @@ export default function VesselOverviewContainer() {
 
     const handleDeleteVessel = (vessel: Vessel) => {
         openDeleteModal(vessel)
+    }
+    
+    const handleToggleActive = async (vessel: Vessel, isActive: boolean) => {
+        if (!isSystemUser) return
+        
+        try {
+            await updateVesselMutation.mutateAsync({
+                id: vessel.id,
+                data: {
+                    isActive
+                }
+            })
+            
+            // Could add a toast notification here
+            // toast.push(
+            //     <Notification type="success">
+            //         Vessel {vessel.name} is now {isActive ? 'active' : 'inactive'}
+            //     </Notification>,
+            //     { placement: 'top-center' }
+            // )
+        } catch (error) {
+            console.error('Failed to update vessel status:', error)
+        }
     }
 
     const handleConfirmDelete = async () => {
@@ -215,6 +242,7 @@ export default function VesselOverviewContainer() {
                 }}
                 onEdit={handleEditVessel}
                 onDelete={handleDeleteVessel}
+                onToggleActive={handleToggleActive}
             />
 
             {/* Add Vessel Modal */}

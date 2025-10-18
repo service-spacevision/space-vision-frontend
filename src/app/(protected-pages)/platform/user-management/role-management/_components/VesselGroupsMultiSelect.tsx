@@ -71,6 +71,7 @@ const VesselGroupsMultiSelect = ({ selectedVesselGroups, onVesselGroupsChange }:
                     </p>
                 </div>
                 <Button
+                    type='button'
                     size="sm"
                     onClick={() => setShowVesselGroupDialog(true)}
                     icon={<HiOutlineCollection />}
@@ -162,6 +163,7 @@ const VesselGroupsMultiSelect = ({ selectedVesselGroups, onVesselGroupsChange }:
                                         This role currently has no vessel group access. Click Manage Access to assign vessel groups.
                                     </p>
                                         <Button
+                                            type='button'
                                             size="sm"
                                             onClick={() => setShowVesselGroupDialog(true)}
                                             icon={<HiOutlineShieldCheck />}

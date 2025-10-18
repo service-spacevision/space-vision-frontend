@@ -9,6 +9,7 @@ import { HiOutlineOfficeBuilding, HiX, HiSearch, HiArrowLeft } from 'react-icons
 import { useCreateOrganization } from '../_api/useOrganization'
 import { useAllVesselGroups } from '../../../vessel-management/group-overview/_api/useGroup'
 import type { VesselGroup } from '../../../vessel-management/group-overview/types'
+import ImageUploader from '@/components/ui/image-uploader'
 
 interface OrganizationFormData {
     name: string
@@ -84,13 +85,7 @@ export default function CreateOrganizationPage() {
             newErrors.description = 'Description must be less than 500 characters'
         }
 
-        if (formData.logo && formData.logo.trim()) {
-            try {
-                new URL(formData.logo.trim())
-            } catch {
-                newErrors.logo = 'Please enter a valid URL for the logo'
-            }
-        }
+        // Logo validation is now handled by the ImageUploader component
 
         setErrors(newErrors)
         return Object.keys(newErrors).length === 0
@@ -103,7 +98,8 @@ export default function CreateOrganizationPage() {
             try {
                 const submitData = {
                     ...formData,
-                    logo: formData.logo?.trim() || undefined
+                    // The logo is already in the correct format (URL or base64)
+                    logo: formData.logo || undefined
                 }
 
                 // @ts-expect-error - Type mismatch due to updated request structure
@@ -241,20 +237,18 @@ export default function CreateOrganizationPage() {
                                         </p>
                                     </div>
 
-                                    {/* Logo URL */}
+                                    {/* Logo Upload */}
                                     <div className="space-y-3">
                                         <label className="text-sm font-medium text-gray-700 dark:text-gray-300 flex items-center gap-2">
                                             <span className="w-2 h-2 bg-blue-base rounded-full"></span>
-                                            Logo URL <span className="text-gray-400 font-normal">(Optional)</span>
+                                            Organization Logo <span className="text-gray-400 font-normal">(Optional)</span>
                                         </label>
-                                        <Input
-                                            type="url"
-                                            placeholder="https://example.com/logo.png"
+                                        <ImageUploader
                                             value={formData.logo}
-                                            onChange={(e) => handleInputChange('logo', e.target.value)}
-                                            invalid={!!errors.logo}
+                                            onChange={(value) => handleInputChange('logo', value)}
                                             disabled={isSubmitting}
-                                            className="h-12 text-base"
+                                            onError={(errorMessage) => setErrors(prev => ({ ...prev, logo: errorMessage }))}
+                                            maxSizeMB={2}
                                         />
                                         {errors.logo && (
                                             <p className="text-red-500 text-sm flex items-center gap-2">
@@ -262,39 +256,23 @@ export default function CreateOrganizationPage() {
                                                 {errors.logo}
                                             </p>
                                         )}
-                                        <p className="text-xs text-gray-500 dark:text-gray-400">
-                                            Enter a direct URL to the organization logo
-                                        </p>
                                     </div>
                                 </div>
 
-                                {/* Right Column - Logo Preview */}
+                                {/* Right Column - Instructions */}
                                 <div className="flex items-center justify-center">
-                                    {formData.logo ? (
-                                        <div className="text-center space-y-4">
-                                            <div className="inline-block p-6 bg-gradient-to-br from-gray-50 to-gray-100 dark:from-gray-700 dark:to-gray-800 rounded-2xl border-2 border-dashed border-gray-300 dark:border-gray-600">
-                                                <img
-                                                    src={formData.logo}
-                                                    alt="Organization logo preview"
-                                                    className="h-24 w-24 object-contain rounded-xl"
-                                                    onError={(e) => {
-                                                        const target = e.target as HTMLImageElement
-                                                        target.style.display = 'none'
-                                                        const parent = target.parentElement!
-                                                        parent.innerHTML = '<div class="text-red-500 text-sm">Failed to load image</div>'
-                                                    }}
-                                                />
-                                            </div>
-                                            <p className="text-sm font-medium text-gray-700 dark:text-gray-300">Logo Preview</p>
+                                    <div className="text-center space-y-4 bg-blue-50 dark:bg-blue-900/20 p-6 rounded-xl border border-blue-100 dark:border-blue-800/50">
+                                        <div className="inline-flex items-center justify-center w-12 h-12 bg-blue-100 dark:bg-blue-800/30 rounded-full mb-2">
+                                            <HiOutlineOfficeBuilding className="w-6 h-6 text-blue-base dark:text-blue-lighter" />
                                         </div>
-                                    ) : (
-                                        <div className="text-center space-y-4">
-                                            <div className="inline-block p-8 bg-gradient-to-br from-gray-50 to-gray-100 dark:from-gray-700 dark:to-gray-800 rounded-2xl border-2 border-dashed border-gray-300 dark:border-gray-600">
-                                                <HiOutlineOfficeBuilding className="h-16 w-16 text-gray-400 mx-auto" />
-                                            </div>
-                                            <p className="text-sm text-gray-500 dark:text-gray-400">Logo preview will appear here</p>
-                                        </div>
-                                    )}
+                                        <h3 className="text-lg font-medium text-blue-700 dark:text-blue-300">Logo Requirements</h3>
+                                        <ul className="text-sm text-blue-600 dark:text-blue-400 text-left space-y-2">
+                                            <li>• Maximum file size: 2MB</li>
+                                            <li>• Accepted formats: PNG, JPG, GIF</li>
+                                            <li>• Square aspect ratio recommended</li>
+                                            <li>• Will be displayed in various sizes</li>
+                                        </ul>
+                                    </div>
                                 </div>
                             </div>
                         </div>

@@ -546,6 +546,7 @@ const PermissionsMultiSelect = ({ selectedPermissions, onPermissionsChange }: Pe
                     </p>
                 </div>
                 <Button
+                    type='button'
                     size="sm"
                     onClick={handleDialogOpen}
                     icon={<HiOutlineShieldCheck />}
@@ -600,6 +601,7 @@ const PermissionsMultiSelect = ({ selectedPermissions, onPermissionsChange }: Pe
                             This role currently has no access permissions. Click the button below to configure access rights.
                         </p>
                             <Button
+                                type='button'
                                 size="sm"
                                 onClick={handleDialogOpen}
                                 icon={<HiOutlineShieldCheck />}

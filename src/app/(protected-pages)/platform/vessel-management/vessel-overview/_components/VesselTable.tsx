@@ -16,6 +16,8 @@ import { SiCodeship } from 'react-icons/si'
 import Input from '@/components/ui/Input'
 import DataTable from '@/components/shared/DataTable'
 import StatusBadge from '../../../../ui-components/status/_components/StatusBadge'
+import Switcher from '@/components/ui/Switcher/Switcher'
+import { useSystemUser } from '@/hooks/useSystemUser'
 import type { Vessel, VesselFilterOptions } from '../types'
 import type { ColumnDef } from '@/components/shared/DataTable'
 
@@ -29,6 +31,7 @@ interface VesselTableProps {
     onSort: () => void
     onEdit: (vessel: Vessel) => void
     onDelete: (vessel: Vessel) => void
+    onToggleActive?: (vessel: Vessel, isActive: boolean) => void
 }
 
 export default function VesselTable({
@@ -41,6 +44,7 @@ export default function VesselTable({
     onSort,
     onEdit,
     onDelete,
+    onToggleActive
 }: VesselTableProps) {
     // Local state for search input to prevent API calls on every keystroke
     const [searchInput, setSearchInput] = useState(filters.name || '')
@@ -119,9 +123,20 @@ export default function VesselTable({
         }
     }, [debouncedSearch])
 
-    const getStatusBadge = (status: Vessel['status']) => {
+    // Add system user check
+    const isSystemUser = useSystemUser()
+    
+    const getStatusBadge = (vessel: Vessel) => {
+        // Determine status based on isActive flag
+        const status = vessel.isActive ? 'active' : 'inactive'
         return <StatusBadge status={status} size="md" />
     }
+    
+    const handleToggleActive = useCallback((vessel: Vessel, isActive: boolean) => {
+        if (onToggleActive) {
+            onToggleActive(vessel, isActive)
+        }
+    }, [onToggleActive])
 
     const ActionDropdown = useCallback(({ vessel }: { vessel: Vessel }) => (
         <Dropdown
@@ -149,74 +164,82 @@ export default function VesselTable({
         </Dropdown>
     ), [onEdit, onDelete])
 
-    const columns = useMemo<ColumnDef<Vessel>[]>(
-        () => [
-            {
-                header: 'Vessel Details',
-                accessorKey: 'name',
-                enableSorting: true,
-                cell: ({ row }) => {
-                    const vessel = row.original
-                    return (
-                        <div className="flex items-start space-x-3">
-                            <div className="flex-shrink-0">
-                                <div className="w-10 h-10 bg-blue-100 dark:bg-blue-900/20 rounded-lg flex items-center justify-center">
-                                    <SiCodeship className="w-5 h-5 text-blue-600 dark:text-blue-400" />
-                                </div>
-                            </div>
-                            <div className="flex-1 min-w-0">
-                                <div className="text-sm font-medium text-gray-900 dark:text-gray-100 truncate">
-                                    {vessel.name}
-                                </div>
-                                <div className="text-xs text-gray-500 dark:text-gray-400 font-mono">
-                                    {vessel.vesselsKitNumber}
-                                </div>
+    const columns = useMemo<ColumnDef<Vessel>[]>(() => [
+        {
+            header: 'Vessel Details',
+            accessorKey: 'name',
+            enableSorting: true,
+            cell: ({ row }) => {
+                const vessel = row.original
+                return (
+                    <div className="flex items-start space-x-3">
+                        <div className="flex-shrink-0">
+                            <div className="w-10 h-10 bg-blue-100 dark:bg-blue-900/20 rounded-lg flex items-center justify-center">
+                                <SiCodeship className="w-5 h-5 text-blue-600 dark:text-blue-400" />
                             </div>
                         </div>
-                    )
-                },
-            },
-            {
-                header: 'Subscription Plan',
-                accessorKey: 'subscriptionPlan',
-                enableSorting: true,
-                cell: ({ row }) => (
-                    <div className="text-sm text-gray-900 dark:text-gray-100">
-                        {row.original.subscriptionPlan}
+                        <div className="flex-1 min-w-0">
+                            <div className="text-sm font-medium text-gray-900 dark:text-gray-100 truncate">
+                                {vessel.name}
+                            </div>
+                            <div className="text-xs text-gray-500 dark:text-gray-400 font-mono">
+                                {vessel.vesselsKitNumber}
+                            </div>
+                        </div>
                     </div>
-                ),
-            },
-            {
-                header: 'Group',
-                accessorKey: 'groupName',
-                enableSorting: true,
-                cell: ({ row }) => (
-                    <div className="text-sm text-gray-700 dark:text-gray-300">
-                        {row.original.groupName}
-                    </div>
-                ),
-            },
-            {
-                header: 'Status',
-                accessorKey: 'status',
-                enableSorting: true,
-                cell: ({ row }) =>
-                    getStatusBadge(row.original.status || 'active'),
-            },
-            {
-                header: () => <div className="text-right">Actions</div>,
-                id: 'actions',
-                enableSorting: false,
-                maxSize: 100,
-                cell: ({ row }) => (
-                    <div className="flex justify-end">
-                        <ActionDropdown vessel={row.original} />
-                    </div>
-                ),
-            },
-        ],
-        [],
-    )
+                )
+            }
+        },
+        {
+            header: 'Subscription Plan',
+            accessorKey: 'subscriptionPlan',
+            enableSorting: true,
+            cell: ({ row }) => (
+                <div className="text-sm text-gray-900 dark:text-gray-100">
+                    {row.original.subscriptionPlan}
+                </div>
+            )
+        },
+        {
+            header: 'Group',
+            accessorKey: 'groupName',
+            enableSorting: true,
+            cell: ({ row }) => (
+                <div className="text-sm text-gray-700 dark:text-gray-300">
+                    {row.original.groupName}
+                </div>
+            )
+        },
+        {
+            header: 'Status',
+            accessorKey: 'status',
+            enableSorting: true,
+            cell: ({ row }) => (
+                <div className="flex items-center space-x-2">
+                    {getStatusBadge(row.original)}
+                    {isSystemUser && (
+                        <Switcher
+                            checked={row.original.isActive}
+                            onChange={(checked) => handleToggleActive(row.original, checked)}
+                            disabled={loading}
+                            className="ml-2"
+                        />
+                    )}
+                </div>
+            )
+        },
+        {
+            header: () => <div className="text-right">Actions</div>,
+            id: 'actions',
+            enableSorting: false,
+            maxSize: 100,
+            cell: ({ row }) => (
+                <div className="flex justify-end">
+                    <ActionDropdown vessel={row.original} />
+                </div>
+            )
+        }
+    ], [ActionDropdown, handleToggleActive, isSystemUser, loading])
 
     const handlePaginationChange = (page: number) => {
         onPaginationChange(page, filters.pageSize)

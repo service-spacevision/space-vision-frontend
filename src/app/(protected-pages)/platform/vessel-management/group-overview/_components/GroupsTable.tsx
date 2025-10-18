@@ -17,6 +17,8 @@ import DataTable from '@/components/shared/DataTable'
 import type { VesselGroup, GroupFilterOptions } from '../types'
 import type { ColumnDef } from '@/components/shared/DataTable'
 import StatusBadge from '../../../../ui-components/status/_components/StatusBadge'
+import Switcher from '@/components/ui/Switcher/Switcher'
+import { useSystemUser } from '@/hooks/useSystemUser'
 
 interface GroupsTableProps {
     groups: VesselGroup[]
@@ -28,6 +30,7 @@ interface GroupsTableProps {
     onSort: () => void
     onEdit: (group: VesselGroup) => void
     onDelete: (group: VesselGroup) => void
+    onToggleActive?: (group: VesselGroup, isActive: boolean) => void
 }
 
 export default function GroupsTable({
@@ -39,7 +42,8 @@ export default function GroupsTable({
     onSearchChange,
     onSort,
     onEdit,
-    onDelete
+    onDelete,
+    onToggleActive
 }: GroupsTableProps) {
     // Local state for search input to prevent API calls on every keystroke
     const [searchInput, setSearchInput] = useState(filters.search)
@@ -89,9 +93,20 @@ export default function GroupsTable({
     }, [debouncedSearch])
 
 
-    const getStatusBadge = (status: VesselGroup['status']) => {
+    // Add system user check
+    const isSystemUser = useSystemUser()
+    
+    const getStatusBadge = (group: VesselGroup) => {
+        // Determine status based on isActive flag
+        const status = group.isActive ? 'active' : 'inactive'
         return <StatusBadge status={status} size="md" />
     }
+    
+    const handleToggleActive = useCallback((group: VesselGroup, isActive: boolean) => {
+        if (onToggleActive) {
+            onToggleActive(group, isActive)
+        }
+    }, [onToggleActive])
 
     const ActionDropdown = useCallback(({ group }: { group: VesselGroup }) => (
         <Dropdown
@@ -146,7 +161,19 @@ export default function GroupsTable({
             header: 'Status',
             accessorKey: 'status',
             enableSorting: true,
-            cell: ({ row }) => getStatusBadge(row.original.status)
+            cell: ({ row }) => (
+                <div className="flex items-center space-x-2">
+                    {getStatusBadge(row.original)}
+                    {isSystemUser && (
+                        <Switcher
+                            checked={row.original.isActive}
+                            onChange={(checked) => handleToggleActive(row.original, checked)}
+                            disabled={loading}
+                            className="ml-2"
+                        />
+                    )}
+                </div>
+            )
         },
         {
             header: () => <div className="text-right">Actions</div>,
@@ -159,7 +186,7 @@ export default function GroupsTable({
                 </div>
             )
         }
-    ], [ActionDropdown])
+    ], [ActionDropdown, handleToggleActive, isSystemUser, loading])
 
     const handlePaginationChange = (page: number) => {
         onPaginationChange(page, filters.pageSize)

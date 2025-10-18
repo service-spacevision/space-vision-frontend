@@ -15,15 +15,26 @@ const ResetPasswordClient = () => {
         payload: OnResetPasswordSubmitPayload,
     ) => {
         const { values, setSubmitting, setMessage, setResetComplete } = payload
+        
+        if (!token) {
+            setMessage('Invalid or missing reset token')
+            return
+        }
+        
         try {
             setSubmitting(true)
-            await apiResetPassword({
-                ...values,
-                token: token as string,
+            const response = await apiResetPassword({
+                newPassword: values.newPassword,
+                confirmPassword: values.confirmPassword,
+                token: token,
             })
-            setResetComplete?.(true)
+            
+            if (response.success) {
+                setResetComplete?.(true)
+            }
         } catch (error) {
-            setMessage(error as string)
+            const errorMessage = error instanceof Error ? error.message : 'An error occurred'
+            setMessage(errorMessage)
         } finally {
             setSubmitting(false)
         }

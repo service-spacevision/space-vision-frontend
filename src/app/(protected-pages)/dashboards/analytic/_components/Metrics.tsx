@@ -1,61 +1,56 @@
 'use client'
 
 import Card from '@/components/ui/Card'
-import GrowShrinkValue from '@/components/shared/GrowShrinkValue'
 import classNames from '@/utils/classNames'
 import { NumericFormat } from 'react-number-format'
-import { TbUsers, TbCoins, TbClick } from 'react-icons/tb'
-import { MetricsData, Period } from '../types'
+import { TbUsers, TbUsersGroup, TbShip } from 'react-icons/tb'
+import { MetricsData } from '../types'
 import type { ReactNode } from 'react'
 
 type WidgetProps = {
     title: string
     value: string | number | ReactNode
-    growShrink: number
-    compareFrom: string
+    totalValue: number
     icon: ReactNode
     iconClass: string
 }
 
 type MetricsProps = {
     data: MetricsData
-    selectedPeriod: Period
-}
-
-const vsPeriod: Record<Period, string> = {
-    thisMonth: 'vs last month',
-    thisWeek: 'vs last week',
-    thisYear: 'vs last year',
 }
 
 const Widget = ({
     title,
-    growShrink,
     value,
-    compareFrom,
+    totalValue,
     icon,
     iconClass,
 }: WidgetProps) => {
     return (
-        <Card className="flex-1">
+        <Card className="flex-1 border border-gray-200 dark:border-gray-700 hover:shadow-lg transition-all duration-300 hover:border-blue-400 dark:hover:border-blue-500 group">
             <div className="flex justify-between gap-2 relative">
-                <div>
-                    <div className="mb-10 text-base">{title}</div>
-                    <h3 className="mb-1">{value}</h3>
+                <div className="flex-1">
+                    <div className="mb-8 text-sm font-semibold text-gray-600 dark:text-gray-400 uppercase tracking-wide">
+                        {title}
+                    </div>
+                    <h2 className="mb-2 font-bold text-3xl bg-gradient-to-r from-gray-900 to-gray-700 dark:from-gray-100 dark:to-gray-300 bg-clip-text text-transparent">
+                        {value}
+                    </h2>
                     <div className="inline-flex items-center flex-wrap gap-1">
-                        <GrowShrinkValue
-                            className="font-bold"
-                            value={growShrink}
-                            suffix="%"
-                            positiveIcon="+"
-                            negativeIcon=""
-                        />
-                        <span>{compareFrom}</span>
+                        <span className="text-xs font-medium text-gray-500 dark:text-gray-400">
+                            Total: <span className="text-gray-700 dark:text-gray-300 font-semibold">
+                                <NumericFormat
+                                    displayType="text"
+                                    value={totalValue}
+                                    thousandSeparator={true}
+                                />
+                            </span>
+                        </span>
                     </div>
                 </div>
                 <div
                     className={classNames(
-                        'flex items-center justify-center min-h-12 min-w-12 max-h-12 max-w-12 text-gray-900 rounded-full text-2xl',
+                        'flex items-center justify-center min-h-14 min-w-14 max-h-14 max-w-14 text-gray-900 rounded-2xl text-2xl shadow-md group-hover:scale-110 transition-transform duration-300',
                         iconClass,
                     )}
                 >
@@ -66,44 +61,47 @@ const Widget = ({
     )
 }
 
-const Metrics = ({ data, selectedPeriod }: MetricsProps) => {
+const Metrics = ({ data }: MetricsProps) => {
     return (
         <div className="flex flex-col 2xl:flex-col xl:flex-row gap-4">
             <Widget
-                title="Users"
+                title="Active Users"
                 value={
                     <NumericFormat
                         displayType="text"
-                        value={data.visitors.value}
+                        value={data.users.active}
                         thousandSeparator={true}
                     />
                 }
-                growShrink={data.visitors.growShrink}
-                compareFrom={vsPeriod[selectedPeriod]}
+                totalValue={data.users.total}
                 icon={<TbUsers />}
-                iconClass="bg-orange-200"
+                iconClass="bg-gradient-to-br from-orange-200 to-orange-300 dark:from-orange-400/30 dark:to-orange-500/30"
             />
             <Widget
-                title="Groups"
-                value={`${data.conversionRate.value}%`}
-                growShrink={data.conversionRate.growShrink}
-                compareFrom={vsPeriod[selectedPeriod]}
-                icon={<TbCoins />}
-                iconClass="bg-emerald-200"
-            />
-            <Widget
-                title="Vessels"
+                title="Active Groups"
                 value={
                     <NumericFormat
                         displayType="text"
-                        value={data.adCampaignClicks.value}
+                        value={data.groups.active}
                         thousandSeparator={true}
                     />
                 }
-                growShrink={data.adCampaignClicks.growShrink}
-                compareFrom={vsPeriod[selectedPeriod]}
-                icon={<TbClick />}
-                iconClass="bg-purple-200"
+                totalValue={data.groups.total}
+                icon={<TbUsersGroup />}
+                iconClass="bg-gradient-to-br from-emerald-200 to-emerald-300 dark:from-emerald-400/30 dark:to-emerald-500/30"
+            />
+            <Widget
+                title="Active Vessels"
+                value={
+                    <NumericFormat
+                        displayType="text"
+                        value={data.vessels.active}
+                        thousandSeparator={true}
+                    />
+                }
+                totalValue={data.vessels.total}
+                icon={<TbShip />}
+                iconClass="bg-gradient-to-br from-purple-200 to-purple-300 dark:from-purple-400/30 dark:to-purple-500/30"
             />
         </div>
     )

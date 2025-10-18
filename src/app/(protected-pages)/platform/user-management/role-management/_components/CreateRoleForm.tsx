@@ -169,7 +169,7 @@ const RoleForm = () => {
             >
                 <Card className="overflow-hidden bg-white dark:bg-gray-900 border-gray-200 dark:border-gray-700 shadow-xl">
                     {/* Header Section */}
-                    <div className="bg-gradient-to-r from-blue-base to-blue-medium px-8 py-6">
+                    <div className="bg-gradient-to-r from-blue-base to-blue-medium px-8 py-6 rounded-2xl">
                         <div className="flex items-center gap-4">
                             <div className="w-14 h-14 bg-white/20 backdrop-blur-sm rounded-xl flex items-center justify-center shadow-lg">
                                 <HiOutlineUserAdd className="w-7 h-7 text-white" />
