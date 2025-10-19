@@ -26,43 +26,59 @@ export function usePageAccess(pageKey?: string): UsePageAccessReturn {
     const [isChecking, setIsChecking] = useState(true)
 
     useEffect(() => {
-        // Wait for permissions to load
+        // Always start with checking state when permissions are loading
         if (isPermissionsLoading) {
             setIsChecking(true)
             return
         }
 
-        // Determine the navigation key for this page
-        const navKey = pageKey || getNavigationKeyFromPath(navigationConfig, pathname)
-
-        if (!navKey) {
-            // If we can't find a navigation key, allow access (might be a public or special page)
-            setHasAccess(true)
-            setIsChecking(false)
-            return
-        }
-
-        // Check if user has permission for this page
-        const userHasAccess = navigationPermissions.includes(navKey)
-
-        if (!userHasAccess) {
-            // User doesn't have access, find first accessible route
-            const firstAccessibleRoute = getFirstAccessibleRoute(navigationConfig, navigationPermissions)
+        // Use a small delay to ensure permissions are fully processed
+        // This helps with race conditions during page reload
+        const permissionCheckTimeout = setTimeout(() => {
+            // Determine the navigation key for this page
+            const navKey = pageKey || getNavigationKeyFromPath(navigationConfig, pathname)
             
-            if (firstAccessibleRoute) {
-                // Redirect to first accessible route
-                router.replace(firstAccessibleRoute)
-            } else {
-                // No accessible routes found, redirect to access denied or sign out
-                router.replace('/access-denied')
+            // Log for debugging
+            console.log('Checking page access for:', pathname, 'with navigation key:', navKey)
+
+            if (!navKey) {
+                // If we can't find a navigation key, allow access (might be a public or special page)
+                console.log('No navigation key found for path, allowing access:', pathname)
+                setHasAccess(true)
+                setIsChecking(false)
+                return
             }
-            
-            setHasAccess(false)
-        } else {
-            setHasAccess(true)
-        }
 
-        setIsChecking(false)
+            // Check if user has permission for this page
+            const userHasAccess = navigationPermissions.includes(navKey)
+            
+            // Log for debugging
+            console.log('User has access to', navKey, ':', userHasAccess, 
+                        'Navigation permissions:', navigationPermissions.length)
+
+            if (!userHasAccess) {
+                // User doesn't have access, find first accessible route
+                const firstAccessibleRoute = getFirstAccessibleRoute(navigationConfig, navigationPermissions)
+                
+                if (firstAccessibleRoute) {
+                    // Redirect to first accessible route
+                    console.log('Redirecting to first accessible route:', firstAccessibleRoute)
+                    router.replace(firstAccessibleRoute)
+                } else {
+                    // No accessible routes found, redirect to access denied or sign out
+                    console.log('No accessible routes found, redirecting to access denied')
+                    router.replace('/access-denied')
+                }
+                
+                setHasAccess(false)
+            } else {
+                setHasAccess(true)
+            }
+
+            setIsChecking(false)
+        }, 100) // Small delay to ensure permissions state is stable
+
+        return () => clearTimeout(permissionCheckTimeout)
     }, [pathname, pageKey, navigationPermissions, isPermissionsLoading, router])
 
     return {
