@@ -82,13 +82,27 @@ export function getNavigationKeyFromPath(
     navigationItems: NavigationTree[],
     path: string
 ): string | null {
+    // Normalize paths for comparison (remove trailing slashes)
+    const normalizedPath = path.endsWith('/') ? path.slice(0, -1) : path
+    
     for (const item of navigationItems) {
-        if (item.path === path) {
+        // Also normalize the item path
+        const itemPath = item.path?.endsWith('/') ? item.path.slice(0, -1) : item.path
+        
+        // Check for exact path match
+        if (itemPath === normalizedPath) {
+            return item.key
+        }
+        
+        // Check if path starts with item path (for nested routes)
+        // Only if itemPath is not empty or undefined
+        if (itemPath && normalizedPath.startsWith(itemPath + '/')) {
             return item.key
         }
 
+        // Recursively check subMenu
         if (item.subMenu && item.subMenu.length > 0) {
-            const foundKey = getNavigationKeyFromPath(item.subMenu, path)
+            const foundKey = getNavigationKeyFromPath(item.subMenu, normalizedPath)
             if (foundKey) {
                 return foundKey
             }

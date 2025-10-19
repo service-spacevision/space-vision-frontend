@@ -1,4 +1,5 @@
 import AuthProvider from '@/components/auth/AuthProvider'
+import PermissionInitializer from '@/components/auth/PermissionInitializer'
 import ThemeProvider from '@/components/template/Theme/ThemeProvider'
 import pageMetaConfig from '@/configs/page-meta.config'
 import LocaleProvider from '@/components/template/LocaleProvider'
@@ -48,6 +49,8 @@ export default async function RootLayout({
                                         easing="ease"
                                         speed={500}
                                     />
+                                    {/* This component ensures permissions are validated on app initialization */}
+                                    <PermissionInitializer />
                                     {children}
                                 </NavigationProvider>
                             </ThemeProvider>
