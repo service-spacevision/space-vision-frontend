@@ -10,6 +10,30 @@ import type { KitDataItem, FilterOptions } from '../types'
 import type { ColumnDef } from '@/components/shared/DataTable'
 import { FaShip } from 'react-icons/fa';
 
+// Utility function to parse subscription plan to GB
+const parseSubscriptionPlanToGB = (plan: string | null): number => {
+    if (!plan) return 0;
+    
+    // Convert to lowercase and remove spaces for consistent parsing
+    const normalizedPlan = plan.toLowerCase().replace(/\s+/g, '');
+    
+    // Extract the number and unit using regex
+    const match = normalizedPlan.match(/^(\d+(?:\.\d+)?)(tb|gb|mb)$/);
+    
+    if (!match) return 0;
+    
+    const [, valueStr, unit] = match;
+    const value = parseFloat(valueStr);
+    
+    // Convert to GB based on unit
+    switch (unit) {
+        case 'tb': return value * 1000; // 1 TB = 1000 GB
+        case 'gb': return value;
+        case 'mb': return value / 1000; // 1000 MB = 1 GB
+        default: return value;
+    }
+};
+
 interface UsageSummaryTableFilters {
     currentPage: number
     pageSize: number
@@ -197,8 +221,27 @@ export default function UsageSummaryTable({
             enableSorting: false,
             cell: ({ row }) => {
                 const item = row.original
-                const percentage = item.usageLimitGB > 0 ? (item.currentMonthUsage / item.usageLimitGB) * 100 : 0
-                const displayPercentage = Math.round(percentage * 100) / 100
+                
+                // Prioritize subscription_plan over usageLimitGB
+                let limitGB: number;
+                let displayLimit: string;
+                
+                if (item.subscription_plan) {
+                    // Use the subscription plan if available
+                    limitGB = parseSubscriptionPlanToGB(item.subscription_plan);
+                    displayLimit = item.subscription_plan;
+                } else if (item.usageLimitGB) {
+                    // Fall back to usageLimitGB if subscription_plan is not available
+                    limitGB = item.usageLimitGB;
+                    displayLimit = `${item.usageLimitGB} GB`;
+                } else {
+                    // No limit information available
+                    limitGB = 0;
+                    displayLimit = 'N/A';
+                }
+                
+                const percentage = limitGB > 0 ? (item.currentMonthUsage / limitGB) * 100 : 0;
+                const displayPercentage = Math.round(percentage * 100) / 100;
                 
                 return (
                     <div className="flex flex-col space-y-2 min-w-0">
@@ -221,7 +264,7 @@ export default function UsageSummaryTable({
                             )}
                         />
                         <div className="text-xs text-gray-500 dark:text-gray-400 text-center">
-                            Limit: {item.usageLimitGB} GB
+                            Limit: {displayLimit}
                         </div>
                     </div>
                 )

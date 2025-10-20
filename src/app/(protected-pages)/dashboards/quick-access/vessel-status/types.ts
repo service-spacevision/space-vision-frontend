@@ -49,10 +49,11 @@ export interface KitDataItem {
     totalStandardGB: number
     currentMonthUsage: number
     chargebeeSubscriptionId: string
-    usageLimitGB: number
-    publicIP_Enabled: boolean
-    createdAt: string
-    updatedAt: string
+    usageLimitGB: number | null
+    subscription_plan: string | null
+    publicIP_Enabled: boolean | null
+    createdAt: string | null
+    updatedAt: string | null
     combinedGB: number
     series: KitDataSeries[]
     range: string[]
