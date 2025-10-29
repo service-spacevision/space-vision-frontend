@@ -237,22 +237,22 @@ const platformNavigationConfig: NavigationTree[] = [
                         },
                         subMenu: [],
                     },
-                    {
-                        key: 'nav_platform_mikrotik_management_mikrotik_vessels',
-                        path: `${PLATFORM_PREFIX_PATH}/mikrotik-management/mikrotik-vessels`,
-                        title: 'Mikrotik Vessels',
-                        translateKey: 'nav.mikrotikManagement.mikrotikVessels',
-                        icon: 'mikrotikVessels',
-                        type: NAV_ITEM_TYPE_ITEM,
-                        authority: [],
-                        meta: {
-                            description: {
-                                translateKey: 'nav.mikrotikManagement.mikrotikVesselsDesc',
-                                label: 'Manage Mikrotik vessels',
-                            },
-                        },
-                        subMenu: [],
-                    },
+                    // {
+                    //     key: 'nav_platform_mikrotik_management_mikrotik_vessels',
+                    //     path: `${PLATFORM_PREFIX_PATH}/mikrotik-management/mikrotik-vessels`,
+                    //     title: 'Mikrotik Vessels',
+                    //     translateKey: 'nav.mikrotikManagement.mikrotikVessels',
+                    //     icon: 'mikrotikVessels',
+                    //     type: NAV_ITEM_TYPE_ITEM,
+                    //     authority: [],
+                    //     meta: {
+                    //         description: {
+                    //             translateKey: 'nav.mikrotikManagement.mikrotikVesselsDesc',
+                    //             label: 'Manage Mikrotik vessels',
+                    //         },
+                    //     },
+                    //     subMenu: [],
+                    // },
                     {
                         key: 'nav_platform_mikrotik_management_hotspot',
                         path: `${PLATFORM_PREFIX_PATH}/quick-access/hotspot`,
@@ -404,15 +404,15 @@ const platformNavigationConfig: NavigationTree[] = [
                      {
                         key: 'nav_platform_access_control_mikrotik_permissions',
                         path: `${PLATFORM_PREFIX_PATH}/access-control/mikrotik-permissions`,
-                        title: 'Mikrotik Permissions',
-                        translateKey: 'nav.accessControl.mikrotikPermissions',
+                        title: 'Sandbox Permissions',
+                        translateKey: 'nav.accessControl.sandboxPermissions',
                         icon: 'mikrotikPermissions',
                         type: NAV_ITEM_TYPE_ITEM,
                         authority: [],
                         meta: {
                             description: {
-                                translateKey: 'nav.accessControl.mikrotikPermissionsDesc',
-                                label: 'Manage Mikrotik permissions',
+                                translateKey: 'nav.accessControl.sandboxPermissionsDesc',
+                                label: 'Manage Sandbox permissions',
                             },
                         },
                         subMenu: [],

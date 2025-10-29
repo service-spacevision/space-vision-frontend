@@ -384,7 +384,7 @@ const RoutesData: RouteItem[] = [
           },
           {
             id: "nav_platform_access_control_mikrotik_permissions",
-            name: "Mikrotik Permissions",
+            name: "Smartbox Permissions",
             path: "/platform/access-control/mikrotik-permissions",
           },
           {

@@ -85,8 +85,8 @@
             "manageOrganizationDesc": "Organization management settings",
             "permissionManagement": "Permission Management",
             "permissionManagementDesc": "Manage user permissions",
-            "mikrotikPermissions": "Mikrotik Permissions",
-            "mikrotikPermissionsDesc": "Manage permissions for Mikrotik devices"
+            "sandboxPermissions": "Sandbox Permissions",
+            "sandboxPermissionsDesc": "Manage permissions for Sandbox devices"
         },
         "organizationManagement": {
             "organizationManagement": "Organization",
