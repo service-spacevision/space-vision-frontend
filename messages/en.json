@@ -55,15 +55,15 @@
         "telephony" : {
             "telephony" : "Telephony"
         },
-        "mikrotikManagement" : {
-            "mikrotikManagement" : "Mikrotik Management",
-            "mikrotikStatus" : "Mikrotik Status",
-            "addmikrotikVessel" : "Add Mikrotik Vessel",
-            "mikrotikManagementDesc" : "Mikrotik management",
-            "mikrotikStatusDesc" : "Monitor Mikrotik status",
-            "addmikrotikVesselDesc" : "Add a new Mikrotik vessel",
-            "mikrotikVessels" : "Mikrotik Vessels",
-            "mikrotikVesselsDesc" : "List of all Mikrotik vessels"
+        "smartboxManagement" : {
+            "smartboxManagement" : "Smartbox Management",
+            "smartboxStatus" : "Smartbox Status",
+            "addsmartboxVessel" : "Add Smartbox Vessel",
+            "smartboxManagementDesc" : "Smartbox management",
+            "smartboxStatusDesc" : "Monitor Smartbox status",
+            "addsmartboxVesselDesc" : "Add a new Smartbox vessel",
+            "smartboxVessels" : "Smartbox Vessels",
+            "smartboxVesselsDesc" : "List of all Smartbox vessels"
         },
         "emailManagement" : {
             "emailManagement" : "Email Management",
@@ -84,7 +84,9 @@
             "manageOrganizations": "Manage Organization",
             "manageOrganizationDesc": "Organization management settings",
             "permissionManagement": "Permission Management",
-            "permissionManagementDesc": "Manage user permissions"
+            "permissionManagementDesc": "Manage user permissions",
+            "mikrotikPermissions": "Mikrotik Permissions",
+            "mikrotikPermissionsDesc": "Manage permissions for Mikrotik devices"
         },
         "organizationManagement": {
             "organizationManagement": "Organization",
