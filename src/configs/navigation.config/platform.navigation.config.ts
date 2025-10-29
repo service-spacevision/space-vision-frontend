@@ -404,15 +404,15 @@ const platformNavigationConfig: NavigationTree[] = [
                      {
                         key: 'nav_platform_access_control_mikrotik_permissions',
                         path: `${PLATFORM_PREFIX_PATH}/access-control/mikrotik-permissions`,
-                        title: 'Mikrotik Permissions',
-                        translateKey: 'nav.accessControl.mikrotikPermissions',
+                        title: 'Sandbox Permissions',
+                        translateKey: 'nav.accessControl.sandboxPermissions',
                         icon: 'mikrotikPermissions',
                         type: NAV_ITEM_TYPE_ITEM,
                         authority: [],
                         meta: {
                             description: {
-                                translateKey: 'nav.accessControl.mikrotikPermissionsDesc',
-                                label: 'Manage Mikrotik permissions',
+                                translateKey: 'nav.accessControl.sandboxPermissionsDesc',
+                                label: 'Manage Sandbox permissions',
                             },
                         },
                         subMenu: [],
