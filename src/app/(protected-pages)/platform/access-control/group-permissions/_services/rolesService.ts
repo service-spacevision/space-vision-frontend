@@ -14,6 +14,7 @@ export const apiGetUserRoles = async (): Promise<GetUserRolesResponse> => {
         const response = await ApiService.fetchDataWithAxios<GetUserRolesResponse>({
             url: BASE_URL,
             method: 'GET',
+            params: { all: true },
         })
         return response
     } catch (error) {

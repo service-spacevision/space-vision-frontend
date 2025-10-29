@@ -318,37 +318,37 @@ const RoutesData: RouteItem[] = [
       },
       {
         id: "nav_platform_mikrotik_management",
-        name: "Mikrotik Management",
+        name: "Smartbox Management",
         path: "",
         children: [
           {
             id: "nav_platform_mikrotik_management_mikrotik_status",
-            name: "Mikrotik Status",
+            name: "Smartbox Status",
             path: "/platform/mikrotik-management/mikrotik-status",
           },
           {
             id: "nav_platform_mikrotik_management_add_mikrotik_vessel",
-            name: "Add Mikrotik Vessel",
+            name: "Add Smartbox Vessel",
             path: "/platform/mikrotik-management/add-mikrotik-vessel",
           },
           {
             id: "nav_platform_mikrotik_management_mikrotik_vessels",
-            name: "Mikrotik Vessel",
+            name: "Smartbox Vessel",
             path: "/platform/mikrotik-management/mikrotik-vessel",
             components: [
               {
                 id: "comp_platform_mikrotik_management_mikrotik_vessels_container",
-                name: "Mikrotik Vessel Container",
+                name: "Smartbox Vessel Container",
                 type: "container",
               },
               {
                 id: "comp_platform_mikrotik_management_mikrotik_vessels_add_vessel",
-                name: "Add Mikrotik Vessel",
+                name: "Add Smartbox Vessel",
                 type: "display",
               },
               {
                 id: "comp_platform_mikrotik_management_mikrotik_vessels_table",
-                name: "Mikrotik Vessel Table",
+                name: "Smartbox Vessel Table",
                 type: "display",
               },
             ],
@@ -381,6 +381,11 @@ const RoutesData: RouteItem[] = [
             id: "nav_platform_access_control_group_permissions",
             name: "Group Permissions",
             path: "/platform/access-control/group-permissions",
+          },
+          {
+            id: "nav_platform_access_control_mikrotik_permissions",
+            name: "Mikrotik Permissions",
+            path: "/platform/access-control/mikrotik-permissions",
           },
           {
             id: "nav_platform_access_control_manage_organizations",

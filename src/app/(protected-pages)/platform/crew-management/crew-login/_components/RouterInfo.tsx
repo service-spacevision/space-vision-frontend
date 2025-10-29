@@ -87,7 +87,7 @@ const RouterInfo = ({ routerInfo }: RouterInfoProps) => {
                             </div>
                             <div>
                                 <h3 className="text-lg font-semibold text-white">Connection Details</h3>
-                                <p className="text-blue-200 text-sm">MikroTik Router Configuration</p>
+                                <p className="text-blue-200 text-sm">Smartbox Router Configuration</p>
                             </div>
                         </div>
 

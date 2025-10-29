@@ -207,6 +207,15 @@ export const data = [
         description: 'Group permissions page under access control navigation',
     },
     {
+        name: 'nav_platform_access_control_mikrotik_permissions',
+        resource: 'Mikrotik Permissions',
+        action: 'view',
+        scope: 'organization',
+        category: 'navigation',
+        section: 'organization',
+        description: 'Mikrotik permissions page under access control navigation',
+    },
+    {
         name: 'nav_platform_access_control_manage_organizations',
         resource: 'Manage Organizations',
         action: 'view',
