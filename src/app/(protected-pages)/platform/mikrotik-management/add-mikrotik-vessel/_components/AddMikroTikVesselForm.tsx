@@ -10,7 +10,7 @@ import type { MikroTikVesselFormData, FormErrors, MikroTikVesselFormProps } from
 const defaultFormData: MikroTikVesselFormData = {
     vesselName: '',
     routerIp: '',
-    apiPort: 8728 // Default MikroTik API port
+    apiPort: 8728, // Default Smartbox API port
 }
 
 export function AddMikroTikVesselForm({ 
@@ -105,11 +105,12 @@ export function AddMikroTikVesselForm({
                     <HiOutlineServer className="text-primary text-2xl" />
                 </div>
                 <h2 className="text-2xl font-bold text-gray-900 dark:text-gray-100 mb-2">
-                    MikroTik Router Configuration
+                    Smartbox Router Configuration
                 </h2>
                 <p className="text-gray-600 dark:text-gray-400 max-w-2xl mx-auto">
-                    Configure your vessel&apos;s MikroTik router for remote management and monitoring. 
-                    Ensure the router is accessible via the internet and API access is enabled.
+                    Configure your vessel&apos;s Smartbox router for remote
+                    management and monitoring. Ensure the router is accessible
+                    via the internet and API access is enabled.
                 </p>
             </div>
 
@@ -119,9 +120,14 @@ export function AddMikroTikVesselForm({
                     Before you begin:
                 </h3>
                 <ul className="text-sm text-blue-800 dark:text-blue-200 space-y-1">
-                    <li>• Ensure the MikroTik router has a public IP address</li>
+                    <li>
+                        • Ensure the Smartbox router has a public IP address
+                    </li>
                     <li>• API service must be enabled on the router</li>
-                    <li>• Configure firewall rules to allow API access from our servers</li>
+                    <li>
+                        • Configure firewall rules to allow API access from our
+                        servers
+                    </li>
                     <li>• Default API port is 8728 (can be customized)</li>
                 </ul>
             </div>
@@ -137,7 +143,7 @@ export function AddMikroTikVesselForm({
                                 Vessel Information
                             </h3>
                         </div>
-                        
+
                         <div className="space-y-4">
                             <div>
                                 <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
@@ -147,16 +153,24 @@ export function AddMikroTikVesselForm({
                                     type="text"
                                     placeholder="Enter vessel name (e.g., Atlantic Voyager)"
                                     value={formData.vesselName}
-                                    onChange={(e) => handleInputChange('vesselName', e.target.value)}
+                                    onChange={(e) =>
+                                        handleInputChange(
+                                            'vesselName',
+                                            e.target.value,
+                                        )
+                                    }
                                     invalid={!!errors.vesselName}
                                     disabled={loading}
                                     className="w-full"
                                 />
                                 {errors.vesselName && (
-                                    <p className="text-red-500 text-xs mt-1">{errors.vesselName}</p>
+                                    <p className="text-red-500 text-xs mt-1">
+                                        {errors.vesselName}
+                                    </p>
                                 )}
                                 <p className="text-xs text-gray-500 mt-1">
-                                    This will be used to identify the vessel in the system
+                                    This will be used to identify the vessel in
+                                    the system
                                 </p>
                             </div>
                         </div>
@@ -172,7 +186,7 @@ export function AddMikroTikVesselForm({
                                 Network Configuration
                             </h3>
                         </div>
-                        
+
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                             <div>
                                 <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
@@ -182,16 +196,23 @@ export function AddMikroTikVesselForm({
                                     type="text"
                                     placeholder="192.168.1.1"
                                     value={formData.routerIp}
-                                    onChange={(e) => handleInputChange('routerIp', e.target.value)}
+                                    onChange={(e) =>
+                                        handleInputChange(
+                                            'routerIp',
+                                            e.target.value,
+                                        )
+                                    }
                                     invalid={!!errors.routerIp}
                                     disabled={loading}
                                     className="w-full"
                                 />
                                 {errors.routerIp && (
-                                    <p className="text-red-500 text-xs mt-1">{errors.routerIp}</p>
+                                    <p className="text-red-500 text-xs mt-1">
+                                        {errors.routerIp}
+                                    </p>
                                 )}
                                 <p className="text-xs text-gray-500 mt-1">
-                                    The IP address of the MikroTik router
+                                    The IP address of the Smartbox router
                                 </p>
                             </div>
 
@@ -203,7 +224,12 @@ export function AddMikroTikVesselForm({
                                     type="number"
                                     placeholder="8728"
                                     value={formData.apiPort.toString()}
-                                    onChange={(e) => handleInputChange('apiPort', e.target.value)}
+                                    onChange={(e) =>
+                                        handleInputChange(
+                                            'apiPort',
+                                            e.target.value,
+                                        )
+                                    }
                                     invalid={!!errors.apiPort}
                                     disabled={loading}
                                     className="w-full"
@@ -211,10 +237,12 @@ export function AddMikroTikVesselForm({
                                     max="65535"
                                 />
                                 {errors.apiPort && (
-                                    <p className="text-red-500 text-xs mt-1">{errors.apiPort}</p>
+                                    <p className="text-red-500 text-xs mt-1">
+                                        {errors.apiPort}
+                                    </p>
                                 )}
                                 <p className="text-xs text-gray-500 mt-1">
-                                    Port for MikroTik API (default: 8728)
+                                    Port for Smartbox API (default: 8728)
                                 </p>
                             </div>
                         </div>
@@ -230,14 +258,18 @@ export function AddMikroTikVesselForm({
                                 Connection Test
                             </h3>
                         </div>
-                        
+
                         <div className="bg-gray-50 dark:bg-gray-800 rounded-lg p-4">
                             <p className="text-sm text-gray-600 dark:text-gray-400 mb-3">
-                                After submitting the form, we&apos;ll test the connection to your MikroTik router to ensure everything is configured correctly.
+                                After submitting the form, we&apos;ll test the
+                                connection to your Smartbox router to ensure
+                                everything is configured correctly.
                             </p>
                             <div className="flex items-center gap-2 text-sm text-gray-500">
                                 <div className="w-2 h-2 bg-gray-300 rounded-full"></div>
-                                <span>Connection test will run automatically</span>
+                                <span>
+                                    Connection test will run automatically
+                                </span>
                             </div>
                         </div>
                     </div>
@@ -254,7 +286,7 @@ export function AddMikroTikVesselForm({
                     >
                         Reset Form
                     </Button>
-                    
+
                     <div className="flex items-center gap-3">
                         <Button
                             type="submit"

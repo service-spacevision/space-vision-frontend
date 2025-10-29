@@ -193,15 +193,15 @@ const platformNavigationConfig: NavigationTree[] = [
             {
                 key: 'nav_platform_mikrotik_management',
                 path: '',
-                title: 'Mikrotik Management',
-                translateKey: 'nav.mikrotikManagement.mikrotikManagement',
+                title: 'Smartbox Management',
+                translateKey: 'nav.smartboxManagement.smartboxManagement',
                 icon: 'mikrotikManagement',
                 type: NAV_ITEM_TYPE_COLLAPSE,
                 authority: [],
                 meta: {
                     description: {
-                        translateKey: 'nav.mikrotikManagement.mikrotikManagementDesc',
-                        label: 'Mikrotik management',
+                        translateKey: 'nav.smartboxManagement.smartboxManagementDesc',
+                        label: 'Smartbox management',
                     },
                 },
                 subMenu: [
@@ -209,14 +209,14 @@ const platformNavigationConfig: NavigationTree[] = [
                         key: 'nav_platform_mikrotik_management_mikrotik_status',
                         path: `${PLATFORM_PREFIX_PATH}/mikrotik-management/mikrotik-status`,
                         title: 'Mikrotik Status',
-                        translateKey: 'nav.mikrotikManagement.mikrotikStatus',
+                        translateKey: 'nav.smartboxManagement.smartboxStatus',
                         icon: 'mikrotikStatus',
                         type: NAV_ITEM_TYPE_ITEM,
                         authority: [],
                         meta: {
                             description: {
-                                translateKey: 'nav.mikrotikManagement.mikrotikStatusDesc',
-                                label: 'Monitor Mikrotik status',
+                                translateKey: 'nav.smartboxManagement.smartboxStatusDesc',
+                                label: 'Monitor Smartbox status',
                             },
                         },
                         subMenu: [],
@@ -224,15 +224,15 @@ const platformNavigationConfig: NavigationTree[] = [
                     {
                         key: 'nav_platform_mikrotik_management_add_mikrotik_vessel',
                         path: `${PLATFORM_PREFIX_PATH}/mikrotik-management/add-mikrotik-vessel`,
-                        title: 'Add Mikrotik Vessel',
-                        translateKey: 'nav.mikrotikManagement.addmikrotikVessel',
+                        title: 'Add Smartbox Vessel',
+                        translateKey: 'nav.smartboxManagement.addsmartboxVessel',
                         icon: 'addMikrotikVessel',
                         type: NAV_ITEM_TYPE_ITEM,
                         authority: [],
                         meta: {
                             description: {
-                                translateKey: 'nav.mikrotikManagement.addmikrotikVesselDesc',
-                                label: 'Add a new Mikrotik vessel',
+                                translateKey: 'nav.smartboxManagement.addSmartboxVesselDesc',
+                                label: 'Add a new Smartbox vessel',
                             },
                         },
                         subMenu: [],
@@ -397,6 +397,22 @@ const platformNavigationConfig: NavigationTree[] = [
                             description: {
                                 translateKey: 'nav.accessControl.groupPermissionsDesc',
                                 label: 'Manage group permissions',
+                            },
+                        },
+                        subMenu: [],
+                    },
+                     {
+                        key: 'nav_platform_access_control_mikrotik_permissions',
+                        path: `${PLATFORM_PREFIX_PATH}/access-control/mikrotik-permissions`,
+                        title: 'Mikrotik Permissions',
+                        translateKey: 'nav.accessControl.mikrotikPermissions',
+                        icon: 'mikrotikPermissions',
+                        type: NAV_ITEM_TYPE_ITEM,
+                        authority: [],
+                        meta: {
+                            description: {
+                                translateKey: 'nav.accessControl.mikrotikPermissionsDesc',
+                                label: 'Manage Mikrotik permissions',
                             },
                         },
                         subMenu: [],

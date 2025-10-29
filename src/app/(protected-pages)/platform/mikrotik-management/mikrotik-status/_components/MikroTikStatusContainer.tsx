@@ -272,7 +272,7 @@ export default function MikroTikStatusContainer() {
                     <HiOutlineWifi className="w-8 h-8 text-white" />
                 </div>
                 <h1 className="text-3xl font-bold bg-gradient-to-r from-blue-base to-blue-medium bg-clip-text text-transparent mb-2">
-                    MikroTik Usage Status
+                    Smartbox Usage Status
                 </h1>
                 <p className="text-gray-600 dark:text-gray-400">
                     Monitor real-time bandwidth usage and session details for your vessels
@@ -293,7 +293,7 @@ export default function MikroTikStatusContainer() {
                                     Vessel Configuration
                                 </h2>
                                 <p className="text-white/90 text-sm">
-                                    Configure your vessel and monitoring preferences to view real-time MikroTik usage statistics
+                                    Configure your vessel and monitoring preferences to view real-time Smartbox usage statistics
                                 </p>
                             </div>
                             <div className="hidden md:block">

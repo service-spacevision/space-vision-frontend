@@ -82,10 +82,10 @@ export default function AddMikroTikVesselContainer() {
                                 </div>
                                 <div>
                                     <h1 className="text-xl font-semibold text-gray-900 dark:text-gray-100">
-                                        Add MikroTik Vessel
+                                        Add Smartbox Vessel
                                     </h1>
                                     <p className="text-sm text-gray-600 dark:text-gray-400">
-                                        Configure a new MikroTik router for vessel connectivity
+                                        Configure a new Smartbox router for vessel connectivity
                                     </p>
                                 </div>
                             </div>

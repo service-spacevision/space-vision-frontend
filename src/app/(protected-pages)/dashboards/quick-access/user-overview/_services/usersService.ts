@@ -133,7 +133,7 @@ export const apiUpdateUser = async (userId: number, userData: UpdateUserRequest)
 // Delete user
 export const apiDeleteUser = async (userId: number): Promise<{ success: boolean; message?: string }> => {
   const response = await ApiService.fetchDataWithAxios<{ success: boolean; message?: string }>({
-    url: `/api/users?id=${userId}`,
+    url: `/api/users/account?id=${userId}`,
     method: 'DELETE',
   })
   return response
