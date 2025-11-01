@@ -50,6 +50,7 @@ export default function VesselOverviewContainer() {
         subscriptionPlan: filters.subscriptionPlan || undefined,
         groupId: filters.groupId || undefined,
         deviceId: filters.deviceId || undefined,
+        mikrotikFilter: filters.mikrotikFilter || undefined,
         currentPage: filters.currentPage,
         pageSize: filters.pageSize,
     }), [filters])

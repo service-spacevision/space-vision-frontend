@@ -9,6 +9,7 @@ import Dialog from '@/components/ui/Dialog'
 import { HiOutlineFilter, HiOutlineRefresh } from 'react-icons/hi'
 import type { VesselFilterOptions } from '../types'
 import { useAllVesselGroups } from '../../group-overview/_api/useGroup'
+import SubscriptionPlanInput from './SubscriptionPlanInput'
 
 interface FilterModalProps {
     isOpen: boolean
@@ -29,8 +30,8 @@ type GroupOption = {
     label: string
 }
 
-type PlanOption = {
-    value: string
+type MikrotikFilterOption = {
+    value: 'all' | 'mikrotik' | 'non-mikrotik'
     label: string
 }
 
@@ -41,13 +42,10 @@ const statusOptions: StatusOption[] = [
     { value: 'maintenance', label: 'Maintenance', color: 'yellow' },
 ]
 
-// Mock subscription plans - these should come from API in real implementation
-const planOptions: PlanOption[] = [
-    { value: '', label: 'All Plans' },
-    { value: 'basic', label: 'Basic Plan - 100GB' },
-    { value: 'standard', label: 'Standard Plan - 500GB' },
-    { value: 'premium', label: 'Premium Plan - 1TB' },
-    { value: 'unlimited', label: 'Unlimited Plan' },
+const mikrotikFilterOptions: MikrotikFilterOption[] = [
+    { value: 'all', label: 'All Routers' },
+    { value: 'mikrotik', label: 'Mikrotik Only' },
+    { value: 'non-mikrotik', label: 'Non-Mikrotik' },
 ]
 
 export default function FilterModal({
@@ -119,6 +117,7 @@ export default function FilterModal({
             currentPage: 1,
             pageSize: 10,
             status: 'all',
+            mikrotikFilter: 'all',
         }
         setTempFilters(resetFilters)
         onResetFilters()
@@ -130,6 +129,7 @@ export default function FilterModal({
             (tempFilters.subscriptionPlan && tempFilters.subscriptionPlan !== '') ||
             (tempFilters.deviceId && tempFilters.deviceId !== '') ||
             (tempFilters.status && tempFilters.status !== 'all') ||
+            (tempFilters.mikrotikFilter && tempFilters.mikrotikFilter !== 'all') ||
             (tempFilters.groupId !== undefined)
     }
 
@@ -140,6 +140,7 @@ export default function FilterModal({
         if (tempFilters.subscriptionPlan && tempFilters.subscriptionPlan !== '') count++
         if (tempFilters.deviceId && tempFilters.deviceId !== '') count++
         if (tempFilters.status && tempFilters.status !== 'all') count++
+        if (tempFilters.mikrotikFilter && tempFilters.mikrotikFilter !== 'all') count++
         if (tempFilters.groupId !== undefined) count++
         return count
     }
@@ -148,6 +149,7 @@ export default function FilterModal({
         <Dialog
             isOpen={isOpen}
             onRequestClose={onClose}
+            onClose={onClose}
             width={800}
             closable={true}
         >
@@ -304,10 +306,25 @@ export default function FilterModal({
                                 <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
                                     Subscription Plan
                                 </label>
-                                <Select<PlanOption>
-                                    options={planOptions}
-                                    value={planOptions.filter(option => option.value === (tempFilters.subscriptionPlan || ''))}
-                                    onChange={(option) => handleFilterChange('subscriptionPlan', option?.value || '')}
+                                <SubscriptionPlanInput
+                                    value={tempFilters.subscriptionPlan || ''}
+                                    onChange={(value) => handleFilterChange('subscriptionPlan', value)}
+                                    disabled={false}
+                                />
+                                <p className="text-xs text-gray-500 mt-1">
+                                    Leave empty to show all plans
+                                </p>
+                            </div>
+
+                            {/* Mikrotik Filter */}
+                            <div>
+                                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                                    Router Type
+                                </label>
+                                <Select<MikrotikFilterOption>
+                                    options={mikrotikFilterOptions}
+                                    value={mikrotikFilterOptions.filter(option => option.value === (tempFilters.mikrotikFilter || 'all'))}
+                                    onChange={(option) => handleFilterChange('mikrotikFilter', option?.value || 'all')}
                                     isSearchable={false}
                                     menuPosition="fixed"
                                     menuPlacement="auto"

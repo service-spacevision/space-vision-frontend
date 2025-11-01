@@ -180,6 +180,38 @@ export default function VesselTable({
             )
         },
         {
+            header: 'Router Type',
+            accessorKey: 'isMikrotik',
+            enableSorting: true,
+            cell: ({ row }) => (
+                <div className="flex items-center">
+                    {row.original.isMikrotik ? (
+                        <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-400">
+                            Mikrotik
+                        </span>
+                    ) : (
+                        <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300">
+                            Other
+                        </span>
+                    )}
+                </div>
+            )
+        },
+        {
+            header: 'API Port',
+            accessorKey: 'apiPort',
+            enableSorting: true,
+            cell: ({ row }) => (
+                <div className="text-sm text-gray-700 dark:text-gray-300">
+                    {row.original.isMikrotik ? (
+                        <span className="font-mono">{row.original.apiPort}</span>
+                    ) : (
+                        <span className="text-gray-400 dark:text-gray-500">-</span>
+                    )}
+                </div>
+            )
+        },
+        {
             header: 'Status',
             accessorKey: 'status',
             enableSorting: true,
