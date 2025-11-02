@@ -10,6 +10,9 @@ export interface Vessel {
     groupName: string
     // From API field that determines if vessel is active
     isActive: boolean
+    apiPort: number
+    routerIp: string
+    isMikrotik: boolean
     // Optional fields that might not come from API but used in UI
     status?: 'active' | 'inactive' | 'maintenance'
 }
@@ -24,6 +27,7 @@ export interface VesselFilterOptions {
     pageSize: number
     // UI-only filters (not sent to API)
     status?: string
+    mikrotikFilter?: 'all' | 'mikrotik' | 'non-mikrotik'
 }
 
 export interface VesselTableData {
@@ -39,7 +43,11 @@ export interface AddVesselFormData {
     vesselsKitNumber: string
     subscriptionPlan: string
     groupId: number
-    deviceId?: string
+    isActive: boolean
+    deviceId: string
+    apiPort: number
+    routerIp: string
+    isMikrotik: boolean
 }
 
 export interface UpdateVesselFormData {
@@ -47,8 +55,11 @@ export interface UpdateVesselFormData {
     name: string
     subscriptionPlan: string
     groupId: number
+    isActive: boolean
     deviceId: string
-    isActive?: boolean
+    apiPort: number
+    routerIp: string
+    isMikrotik: boolean
 }
 
 // API Types
@@ -60,6 +71,7 @@ export interface GetVesselsParams {
     deviceId?: string
     currentPage?: number
     pageSize?: number
+    mikrotikFilter?: 'all' | 'mikrotik' | 'non-mikrotik'
 }
 
 export interface GetVesselsResponse {
