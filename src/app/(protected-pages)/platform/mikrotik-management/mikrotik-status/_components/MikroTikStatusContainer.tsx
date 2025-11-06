@@ -202,24 +202,24 @@ export default function MikroTikStatusContainer() {
         },
         {
             header: 'Upload (MB)',
-            accessorKey: 'txMb',
-            enableSorting: true,
-            cell: ({ row }) => (
-                <div className="text-center">
-                    <span className="text-sm font-medium text-gray-900 dark:text-gray-100">
-                        {row.original.txMb.toLocaleString()}
-                    </span>
-                </div>
-            )
-        },
-        {
-            header: 'Download (MB)',
             accessorKey: 'rxMb',
             enableSorting: true,
             cell: ({ row }) => (
                 <div className="text-center">
                     <span className="text-sm font-medium text-gray-900 dark:text-gray-100">
                         {row.original.rxMb.toLocaleString()}
+                    </span>
+                </div>
+            )
+        },
+        {
+            header: 'Download (MB)',
+            accessorKey: 'txMb',
+            enableSorting: true,
+            cell: ({ row }) => (
+                <div className="text-center">
+                    <span className="text-sm font-medium text-gray-900 dark:text-gray-100">
+                        {row.original.txMb.toLocaleString()}
                     </span>
                 </div>
             )
