@@ -7,6 +7,7 @@ import Card from '@/components/ui/Card'
 import Input from '@/components/ui/Input'
 import Button from '@/components/ui/Button'
 import { FormItem, Form } from '@/components/ui/Form'
+import Radio from '@/components/ui/Radio'
 import type { PinGeneratorFormData } from '../types'
 import { useAllVessels } from '@/app/(protected-pages)/platform/vessel-management/vessel-overview/_api/useVessels'
 import { useMikrotikVessels } from '../_api/usePins'
@@ -23,7 +24,10 @@ const validationSchema = z.object({
     numberOfPins: z
         .number()
         .min(1, 'Must generate at least 1 PIN')
-        .max(50, 'Maximum 50 PINs allowed')
+        .max(50, 'Maximum 50 PINs allowed'),
+    accessType: z.enum(['crew', 'system'], {
+        required_error: 'Access type is required',
+    })
 }).refine((data) => {
     // KITP is required only for 'other' type
     if (data.type === 'other' && !data.kitpNumber) {
@@ -57,7 +61,8 @@ const PinGeneratorForm = ({ onGenerate, onTogglePinsList, showTable, isGeneratin
             vesselName: '',
             vesselId: undefined,
             kitpNumber: '',
-            numberOfPins: 1
+            numberOfPins: 1,
+            accessType: 'crew'
         }
     })
 
@@ -188,6 +193,44 @@ const PinGeneratorForm = ({ onGenerate, onTogglePinsList, showTable, isGeneratin
             </div>
 
             <Form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
+                {/* Access Type Selection */}
+                <FormItem
+                    label="Access Type"
+                    invalid={Boolean(errors.accessType)}
+                    errorMessage={errors.accessType?.message}
+                >
+                    <Controller
+                        name="accessType"
+                        control={control}
+                        render={({ field }) => (
+                            <div className="flex gap-4">
+                                <Radio
+                                    value="crew"
+                                    checked={field.value === 'crew'}
+                                    onChange={() => field.onChange('crew')}
+                                    className="cursor-pointer"
+                                >
+                                    <span className="flex items-center gap-2">
+                                        <span>👥</span>
+                                        <span>Crew</span>
+                                    </span>
+                                </Radio>
+                                <Radio
+                                    value="system"
+                                    checked={field.value === 'system'}
+                                    onChange={() => field.onChange('system')}
+                                    className="cursor-pointer"
+                                >
+                                    <span className="flex items-center gap-2">
+                                        <span>⚙️</span>
+                                        <span>System</span>
+                                    </span>
+                                </Radio>
+                            </div>
+                        )}
+                    />
+                </FormItem>
+
                 {/* Type Selection */}
                 <FormItem
                     label="Type"

@@ -71,7 +71,8 @@ export default function Page() {
                 vessel_id: data.vesselId,
                 vessel_name: data.vesselName,
                 kitp: data.type === 'other' ? data.kitpNumber : undefined,
-                number_of_pins_to_generate: data.numberOfPins
+                number_of_pins_to_generate: data.numberOfPins,
+                access_type: data.accessType
             }
 
             const response = await generatePinsMutation.mutateAsync(generateRequest)

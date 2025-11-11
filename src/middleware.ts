@@ -12,6 +12,11 @@ const authRoutes = Object.entries(_authRoutes).map(([key]) => key)
 export default function middleware(request: NextRequest) {
     const { nextUrl } = request
     
+    // Bypass middleware for standalone routes (like crew-login)
+    if (nextUrl.pathname.startsWith('/crew-login')) {
+        return NextResponse.next()
+    }
+    
     // Get token from cookies or localStorage (Note: localStorage not available in middleware)
     // You can use cookies to store authentication state
     const token = request.cookies.get('auth-token')?.value

@@ -4,6 +4,7 @@ export interface PinGeneratorFormData {
     vesselId?: number // Add vessel ID for unique identification
     kitpNumber: string
     numberOfPins: number
+    accessType: 'crew' | 'system'
 }
 
 // API Types
@@ -13,6 +14,7 @@ export interface GeneratePinRequest {
     vessel_name: string
     kitp?: string // Optional for mikrotik type
     number_of_pins_to_generate: number
+    access_type: 'crew' | 'system'
 }
 
 export interface PinData {
