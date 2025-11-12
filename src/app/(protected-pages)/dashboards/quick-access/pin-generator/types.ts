@@ -1,5 +1,5 @@
 export interface PinGeneratorFormData {
-    type: 'mikrotik' | 'other'
+    type: 'crew' | 'system'
     vesselName: string
     vesselId?: number // Add vessel ID for unique identification
     kitpNumber: string
@@ -9,17 +9,17 @@ export interface PinGeneratorFormData {
 
 // API Types
 export interface GeneratePinRequest {
-    type: 'mikrotik' | 'other'
+    type: 'crew' | 'system'
     vessel_id: number
     vessel_name: string
-    kitp?: string // Optional for mikrotik type
+    kitp?: string // Optional for crew type
     number_of_pins_to_generate: number
     access_type: 'crew' | 'system'
 }
 
 export interface PinData {
     id?: number
-    type: 'mikrotik' | 'other'
+    type: 'crew' | 'system'
     username: string
     password: string
     kitp: string | null
@@ -52,11 +52,11 @@ export interface GetPinsResponse {
 export interface GetPinsParams {
     page?: number
     pageSize?: number
-    type?: 'mikrotik' | 'other'
+    type?: 'crew' | 'system'
     vessel_id?: number
     username?: string
     vessel_name?: string
-    generated_by?: string
+    // generated_by?: string
 }
 
 // Mikrotik Vessels Types
@@ -83,7 +83,7 @@ export interface MikrotikVesselsResponse {
 // UI Types
 export interface StoredPin {
     id: string
-    type: 'mikrotik' | 'other'
+    type: 'crew' | 'system'
     vesselName: string
     vesselKITP: string | null
     username: string

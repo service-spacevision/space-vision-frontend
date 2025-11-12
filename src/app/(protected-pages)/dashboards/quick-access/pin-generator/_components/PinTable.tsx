@@ -90,16 +90,16 @@ const PinTable = ({
             cell: ({ row }) => (
                 <Badge 
                     className={`text-xs font-medium ${
-                        row.original.type === 'mikrotik' 
+                        row.original.type === 'crew' 
                             ? 'border-blue-300' 
                             : 'border-green-300'
                     }`}
                     innerClass={
-                        row.original.type === 'mikrotik' 
+                        row.original.type === 'crew' 
                             ? 'bg-blue-50 text-blue-800' 
                             : 'bg-green-50 text-green-800'
                     }
-                    content={row.original.type === 'mikrotik' ? 'Mikrotik' : 'Other'}
+                    content={row.original.type === 'crew' ? 'Crew' : 'System'}
                 />
             ),
         },

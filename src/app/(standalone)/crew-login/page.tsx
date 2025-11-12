@@ -62,6 +62,7 @@ const CrewLoginPage = () => {
             
         } catch (error) {
             console.error('Login failed:', error)
+            // Error is already handled in the mutation's onError
         }
     }
 
@@ -121,21 +122,21 @@ const CrewLoginPage = () => {
 
                 {/* Floating Satellites and Elements */}
                 <motion.div
-                    className="absolute top-20 left-10 text-blue-300 opacity-30"
+                    className="absolute top-20 left-10 text-blue-300 opacity-30 hidden md:block"
                     animate={satelliteAnimation}
                 >
                     <TbSatellite size={40} />
                 </motion.div>
 
                 <motion.div
-                    className="absolute top-32 right-20 text-purple-300 opacity-40"
+                    className="absolute top-32 right-20 text-purple-300 opacity-40 hidden lg:block"
                     animate={floatingAnimation}
                 >
                     <TbSatellite size={35} />
                 </motion.div>
 
                 <motion.div
-                    className="absolute bottom-32 left-20 text-cyan-300 opacity-25"
+                    className="absolute bottom-32 left-20 text-cyan-300 opacity-25 hidden lg:block"
                     animate={{
                         ...floatingAnimation,
                         transition: { ...floatingAnimation.transition, delay: 1 }
@@ -145,7 +146,7 @@ const CrewLoginPage = () => {
                 </motion.div>
 
                 <motion.div
-                    className="absolute top-1/2 right-10 text-blue-400 opacity-20"
+                    className="absolute top-1/2 right-10 text-blue-400 opacity-20 hidden xl:block"
                     animate={{
                         ...floatingAnimation,
                         transition: { ...floatingAnimation.transition, delay: 2 }
@@ -166,7 +167,7 @@ const CrewLoginPage = () => {
             </div>
 
             {/* Main Content */}
-            <div className="relative z-10 flex items-center justify-center min-h-screen p-4">
+            <div className="relative z-10 flex items-center justify-center min-h-screen p-4 sm:p-6 md:p-8">
                 <motion.div
                     initial={{ opacity: 0, y: 50 }}
                     animate={{ opacity: 1, y: 0 }}
@@ -174,15 +175,15 @@ const CrewLoginPage = () => {
                     className="w-full max-w-md"
                 >
                     {/* Login Card */}
-                    <div className="bg-white/10 backdrop-blur-xl border border-white/20 rounded-3xl shadow-2xl p-8 space-y-8">
+                    <div className="bg-white/10 backdrop-blur-xl border border-white/20 rounded-2xl sm:rounded-3xl shadow-2xl p-6 sm:p-8 space-y-6 sm:space-y-8">
                         {/* Logo and Header */}
                         <motion.div
                             initial={{ opacity: 0, scale: 0.8 }}
                             animate={{ opacity: 1, scale: 1 }}
                             transition={{ duration: 0.6, delay: 0.2 }}
-                            className="text-center space-y-4"
+                            className="text-center space-y-3 sm:space-y-4"
                         >
-                            <div className="flex justify-center mb-4">
+                            <div className="flex justify-center mb-3 sm:mb-4">
                                 <div className="relative">
                                     <motion.div
                                         animate={{
@@ -194,7 +195,7 @@ const CrewLoginPage = () => {
                                             ease: "easeInOut"
                                         }}
                                     >
-                                        <Logo type="streamline" mode="light" logoWidth={60} logoHeight={60} />
+                                        <Logo type="streamline" mode="light" logoWidth={50} logoHeight={50} className="sm:w-[60px] sm:h-[60px]" />
                                     </motion.div>
                                     
                                     {/* Orbital Ring */}
@@ -214,7 +215,7 @@ const CrewLoginPage = () => {
                             </div>
 
                             <motion.h1 
-                                className="text-3xl font-bold text-white mb-2"
+                                className="text-2xl sm:text-3xl font-bold text-white mb-2"
                                 initial={{ opacity: 0 }}
                                 animate={{ opacity: 1 }}
                                 transition={{ delay: 0.4 }}
@@ -228,9 +229,9 @@ const CrewLoginPage = () => {
                                 animate={{ opacity: 1 }}
                                 transition={{ delay: 0.6 }}
                             >
-                                <RiWifiLine className="text-lg" />
-                                <span className="text-sm font-medium">Secure Hotspot Access</span>
-                                <HiOutlineSparkles className="text-lg" />
+                                <RiWifiLine className="text-base sm:text-lg" />
+                                <span className="text-xs sm:text-sm font-medium">Secure Hotspot Access</span>
+                                <HiOutlineSparkles className="text-base sm:text-lg" />
                             </motion.div>
                         </motion.div>
 
@@ -239,9 +240,9 @@ const CrewLoginPage = () => {
                             <motion.div
                                 initial={{ opacity: 0, y: -10 }}
                                 animate={{ opacity: 1, y: 0 }}
-                                className="bg-red-500/20 border border-red-500/50 rounded-xl p-3 text-red-200 text-sm text-center"
+                                className="bg-red-500/20 border border-red-500/50 rounded-xl p-3 text-red-200 text-xs sm:text-sm text-center"
                             >
-                                Login failed. Please check your credentials and try again.
+                                Invalid username or password. Please check your credentials and try again.
                             </motion.div>
                         )}
 
@@ -251,10 +252,10 @@ const CrewLoginPage = () => {
                             animate={{ opacity: 1, y: 0 }}
                             transition={{ duration: 0.6, delay: 0.8 }}
                         >
-                            <Form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
+                            <Form onSubmit={handleSubmit(onSubmit)} className="space-y-4 sm:space-y-6">
                                 <div className="space-y-2">
-                                    <label className="text-blue-100 font-medium flex items-center space-x-2">
-                                        <HiOutlineUser className="text-lg" />
+                                    <label className="text-blue-100 font-medium flex items-center space-x-2 text-sm sm:text-base">
+                                        <HiOutlineUser className="text-base sm:text-lg" />
                                         <span>Username:</span>
                                     </label>
                                     
@@ -272,8 +273,8 @@ const CrewLoginPage = () => {
                                                         type="text"
                                                         autoComplete="username"
                                                         placeholder="Enter your username"
-                                                        className="bg-white/20 border-white/30 text-white placeholder:text-blue-200 focus:bg-white/30 focus:border-blue-400 rounded-xl h-12 text-lg font-medium backdrop-blur-sm"
-                                                        prefix={<HiOutlineGlobeAlt className="text-blue-300 text-xl" />}
+                                                        className="bg-white/20 border-white/30 text-white placeholder:text-blue-200 focus:bg-white/30 focus:border-blue-400 rounded-xl h-11 sm:h-12 text-base sm:text-lg font-medium backdrop-blur-sm"
+                                                        prefix={<HiOutlineGlobeAlt className="text-blue-300 text-lg sm:text-xl" />}
                                                         disabled={crewLoginMutation.isPending || isSubmitting}
                                                     />
                                                     
@@ -298,8 +299,8 @@ const CrewLoginPage = () => {
                                 </div>
 
                                 <div className="space-y-2">
-                                    <label className="text-blue-100 font-medium flex items-center space-x-2">
-                                        <HiOutlineLockClosed className="text-lg" />
+                                    <label className="text-blue-100 font-medium flex items-center space-x-2 text-sm sm:text-base">
+                                        <HiOutlineLockClosed className="text-base sm:text-lg" />
                                         <span>Password:</span>
                                     </label>
                                     
@@ -317,8 +318,8 @@ const CrewLoginPage = () => {
                                                         type={showPassword ? "text" : "password"}
                                                         autoComplete="current-password"
                                                         placeholder="Enter your password"
-                                                        className="bg-white/20 border-white/30 text-white placeholder:text-blue-200 focus:bg-white/30 focus:border-blue-400 rounded-xl h-12 text-lg font-medium backdrop-blur-sm pr-12"
-                                                        prefix={<HiOutlineLockClosed className="text-blue-300 text-xl" />}
+                                                        className="bg-white/20 border-white/30 text-white placeholder:text-blue-200 focus:bg-white/30 focus:border-blue-400 rounded-xl h-11 sm:h-12 text-base sm:text-lg font-medium backdrop-blur-sm pr-12"
+                                                        prefix={<HiOutlineLockClosed className="text-blue-300 text-lg sm:text-xl" />}
                                                         disabled={crewLoginMutation.isPending || isSubmitting}
                                                     />
                                                     <button
@@ -328,9 +329,9 @@ const CrewLoginPage = () => {
                                                         disabled={crewLoginMutation.isPending || isSubmitting}
                                                     >
                                                         {showPassword ? (
-                                                            <HiOutlineEyeOff className="text-xl" />
+                                                            <HiOutlineEyeOff className="text-lg sm:text-xl" />
                                                         ) : (
-                                                            <HiOutlineEye className="text-xl" />
+                                                            <HiOutlineEye className="text-lg sm:text-xl" />
                                                         )}
                                                     </button>
                                                 </div>
@@ -348,19 +349,19 @@ const CrewLoginPage = () => {
                                         variant="solid"
                                         loading={crewLoginMutation.isPending || isSubmitting}
                                         disabled={crewLoginMutation.isPending || isSubmitting}
-                                        className="w-full h-12 bg-gradient-to-r from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700 text-white font-semibold text-lg rounded-xl shadow-lg transition-all duration-300 transform hover:shadow-xl"
+                                        className="w-full h-11 sm:h-12 bg-gradient-to-r from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700 text-white font-semibold text-base sm:text-lg rounded-xl shadow-lg transition-all duration-300 transform hover:shadow-xl"
                                         icon={
                                             !crewLoginMutation.isPending && !isSubmitting ? (
                                                 <motion.div
                                                     animate={{ x: [0, 5, 0] }}
                                                     transition={{ duration: 1.5, repeat: Infinity }}
                                                 >
-                                                    <RiSpaceShipLine className="text-xl" />
+                                                    <RiSpaceShipLine className="text-lg sm:text-xl" />
                                                 </motion.div>
                                             ) : undefined
                                         }
                                     >
-                                        {crewLoginMutation.isPending || isSubmitting ? 'Connecting to Network...' : 'Login'}
+                                        {crewLoginMutation.isPending || isSubmitting ? 'Connecting...' : 'Login'}
                                     </Button>
                                 </motion.div>
                             </Form>
@@ -373,18 +374,20 @@ const CrewLoginPage = () => {
                             transition={{ delay: 1.2 }}
                             className="text-center space-y-2"
                         >
-                            <div className="flex items-center justify-center space-x-4 text-blue-200 text-sm">
+                            <div className="flex items-center justify-center space-x-3 sm:space-x-4 text-blue-200 text-xs sm:text-sm">
                                 <div className="flex items-center space-x-1">
                                     <div className="w-2 h-2 bg-green-400 rounded-full animate-pulse" />
-                                    <span>Network Online</span>
+                                    <span className="hidden xs:inline">Network Online</span>
+                                    <span className="xs:hidden">Online</span>
                                 </div>
                                 <div className="flex items-center space-x-1">
                                     <TbSatellite className="text-blue-300" />
-                                    <span>Signal Strong</span>
+                                    <span className="hidden xs:inline">Signal Strong</span>
+                                    <span className="xs:hidden">Strong</span>
                                 </div>
                             </div>
                             
-                            <p className="text-blue-300/70 text-xs">
+                            <p className="text-blue-300/70 text-[10px] sm:text-xs">
                                 Secure connection to Space Vision Network
                             </p>
                         </motion.div>
@@ -392,15 +395,15 @@ const CrewLoginPage = () => {
 
                     {/* Additional decorative elements */}
                     <motion.div
-                        className="mt-8 text-center"
+                        className="mt-6 sm:mt-8 text-center"
                         initial={{ opacity: 0 }}
                         animate={{ opacity: 1 }}
                         transition={{ delay: 1.4 }}
                     >
-                        <div className="inline-flex items-center space-x-2 text-blue-300/50 text-sm">
-                            <HiOutlineSparkles />
+                        <div className="inline-flex items-center space-x-2 text-blue-300/50 text-xs sm:text-sm">
+                            <HiOutlineSparkles className="hidden xs:inline" />
                             <span>Powered by Space Vision Technology</span>
-                            <HiOutlineSparkles />
+                            <HiOutlineSparkles className="hidden xs:inline" />
                         </div>
                     </motion.div>
                 </motion.div>

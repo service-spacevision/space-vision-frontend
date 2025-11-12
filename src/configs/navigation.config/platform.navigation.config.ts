@@ -237,22 +237,22 @@ const platformNavigationConfig: NavigationTree[] = [
                         },
                         subMenu: [],
                     },
-                    // {
-                    //     key: 'nav_platform_mikrotik_management_mikrotik_vessels',
-                    //     path: `${PLATFORM_PREFIX_PATH}/mikrotik-management/mikrotik-vessels`,
-                    //     title: 'Mikrotik Vessels',
-                    //     translateKey: 'nav.mikrotikManagement.mikrotikVessels',
-                    //     icon: 'mikrotikVessels',
-                    //     type: NAV_ITEM_TYPE_ITEM,
-                    //     authority: [],
-                    //     meta: {
-                    //         description: {
-                    //             translateKey: 'nav.mikrotikManagement.mikrotikVesselsDesc',
-                    //             label: 'Manage Mikrotik vessels',
-                    //         },
-                    //     },
-                    //     subMenu: [],
-                    // },
+                    {
+                        key: 'nav_platform_mikrotik_management_mikrotik_vessels',
+                        path: `${PLATFORM_PREFIX_PATH}/mikrotik-management/mikrotik-vessels`,
+                        title: 'Mikrotik Vessels',
+                        translateKey: 'nav.smartboxManagement.smartboxVessels',
+                        icon: 'mikrotikVessels',
+                        type: NAV_ITEM_TYPE_ITEM,
+                        authority: [],
+                        meta: {
+                            description: {
+                                translateKey: 'nav.smartboxManagement.smartboxVesselsDesc',
+                                label: 'Manage Smartbox vessels',
+                            },
+                        },
+                        subMenu: [],
+                    },
                     {
                         key: 'nav_platform_mikrotik_management_hotspot',
                         path: `${PLATFORM_PREFIX_PATH}/quick-access/hotspot`,

@@ -28,30 +28,31 @@ const UsageStats = ({ totalSessions, totalUsage }: UsageStatsProps) => {
             initial={{ opacity: 0, scale: 0.9 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ delay: 0.3 }}
+            className="w-full"
         >
-            <Card className="bg-white/10 backdrop-blur-xl border border-white/20 p-4">
-                <div className="flex items-center space-x-4">
+            <Card className="bg-white/10 backdrop-blur-xl border border-white/20 p-3 sm:p-4">
+                <div className="flex items-center justify-between sm:justify-start sm:space-x-4">
                     <div className="flex items-center space-x-2">
-                        <div className="p-2 bg-blue-500/20 rounded-lg">
-                            <RiWifiLine className="text-blue-400 text-lg" />
+                        <div className="p-1.5 sm:p-2 bg-blue-500/20 rounded-lg">
+                            <RiWifiLine className="text-blue-400 text-base sm:text-lg" />
                         </div>
                         <div>
-                            <p className="text-white font-semibold">{totalSessions}</p>
-                            <p className="text-blue-200 text-xs">Active Sessions</p>
+                            <p className="text-white font-semibold text-sm sm:text-base">{totalSessions}</p>
+                            <p className="text-blue-200 text-[10px] sm:text-xs">Active Sessions</p>
                         </div>
                     </div>
                     
                     <div className="h-8 w-px bg-white/20" />
                     
                     <div className="flex items-center space-x-2">
-                        <div className={`p-2 rounded-lg ${getUsageBg(totalUsage)}`}>
-                            <HiOutlineChartBar className={`text-lg ${getUsageColor(totalUsage)}`} />
+                        <div className={`p-1.5 sm:p-2 rounded-lg ${getUsageBg(totalUsage)}`}>
+                            <HiOutlineChartBar className={`text-base sm:text-lg ${getUsageColor(totalUsage)}`} />
                         </div>
                         <div>
-                            <p className={`font-semibold ${getUsageColor(totalUsage)}`}>
+                            <p className={`font-semibold text-sm sm:text-base ${getUsageColor(totalUsage)}`}>
                                 {totalUsage.toFixed(1)}%
                             </p>
-                            <p className="text-blue-200 text-xs">Total Usage</p>
+                            <p className="text-blue-200 text-[10px] sm:text-xs">Total Usage</p>
                         </div>
                     </div>
                 </div>

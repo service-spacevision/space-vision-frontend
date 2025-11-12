@@ -40,9 +40,9 @@ export async function apiGetAllPins(params?: GetPinsParams): Promise<GetPinsResp
     if (params?.vessel_name) {
         queryParams.append('vessel_name', params.vessel_name)
     }
-    if (params?.generated_by) {
-        queryParams.append('generated_by', params.generated_by)
-    }
+    // if (params?.generated_by) {
+    //     queryParams.append('generated_by', params.generated_by)
+    // }
     
     const url = `/api/pin-management/pins${queryParams.toString() ? `?${queryParams.toString()}` : ''}`
     
