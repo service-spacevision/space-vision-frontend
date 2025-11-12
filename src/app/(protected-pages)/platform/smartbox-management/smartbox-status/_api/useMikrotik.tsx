@@ -5,7 +5,7 @@ import { useQuery, useInfiniteQuery, useMutation, useQueryClient } from '@tansta
 import type { 
     MikroTikStatusParams,
     MikroTikVesselsParams 
-} from '@/app/(protected-pages)/platform/mikrotik-management/mikrotik-status/types'
+} from '@/app/(protected-pages)/platform/smartbox-management/smartbox-status/types'
 import { AddMikrotikVesselRequest, apiAddMikrotikVessel, apiDeleteMikrotikVessel, apiGetMikrotikStatus, apiGetMikrotikVessels, apiUpdateMikrotikVessel, UpdateMikrotikVesselRequest } from '../_services/MikrotikService'
 import { showErrorToast, showSuccessToast } from '@/utils/errorHandler'
 

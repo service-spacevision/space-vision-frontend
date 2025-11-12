@@ -207,8 +207,8 @@ const platformNavigationConfig: NavigationTree[] = [
                 subMenu: [
                     {
                         key: 'nav_platform_mikrotik_management_mikrotik_status',
-                        path: `${PLATFORM_PREFIX_PATH}/mikrotik-management/mikrotik-status`,
-                        title: 'Mikrotik Status',
+                        path: `${PLATFORM_PREFIX_PATH}/smartbox-management/smartbox-status`,
+                        title: 'Smartbox Status',
                         translateKey: 'nav.smartboxManagement.smartboxStatus',
                         icon: 'mikrotikStatus',
                         type: NAV_ITEM_TYPE_ITEM,
@@ -223,7 +223,7 @@ const platformNavigationConfig: NavigationTree[] = [
                     },
                     {
                         key: 'nav_platform_mikrotik_management_add_mikrotik_vessel',
-                        path: `${PLATFORM_PREFIX_PATH}/mikrotik-management/add-mikrotik-vessel`,
+                        path: `${PLATFORM_PREFIX_PATH}/smartbox-management/add-smartbox-vessel`,
                         title: 'Add Smartbox Vessel',
                         translateKey: 'nav.smartboxManagement.addsmartboxVessel',
                         icon: 'addMikrotikVessel',
@@ -239,8 +239,8 @@ const platformNavigationConfig: NavigationTree[] = [
                     },
                     {
                         key: 'nav_platform_mikrotik_management_mikrotik_vessels',
-                        path: `${PLATFORM_PREFIX_PATH}/mikrotik-management/mikrotik-vessels`,
-                        title: 'Mikrotik Vessels',
+                        path: `${PLATFORM_PREFIX_PATH}/smartbox-management/smartbox-vessels`,
+                        title: 'Smartbox Vessels',
                         translateKey: 'nav.smartboxManagement.smartboxVessels',
                         icon: 'mikrotikVessels',
                         type: NAV_ITEM_TYPE_ITEM,

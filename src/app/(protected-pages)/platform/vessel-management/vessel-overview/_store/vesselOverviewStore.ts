@@ -86,8 +86,8 @@ export const useVesselOverviewStore = create<VesselOverviewState>()(
                 filters: {
                     ...state.filters,
                     [key]: value,
-                    // Reset page when filtering
-                    ...(key !== 'currentPage' && key !== 'pageSize' ? { currentPage: 1 } : {})
+                    // Reset page when filtering (but not when changing page, pageSize, or sorting)
+                    ...(key !== 'currentPage' && key !== 'pageSize' && key !== 'sortBy' && key !== 'sortOrder' ? { currentPage: 1 } : {})
                 }
             })),
 

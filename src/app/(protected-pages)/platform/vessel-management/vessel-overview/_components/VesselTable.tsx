@@ -18,7 +18,7 @@ import StatusBadge from '../../../../ui-components/status/_components/StatusBadg
 import Switcher from '@/components/ui/Switcher/Switcher'
 import { useSystemUser } from '@/hooks/useSystemUser'
 import type { Vessel, VesselFilterOptions } from '../types'
-import type { ColumnDef } from '@/components/shared/DataTable'
+import type { ColumnDef, OnSortParam } from '@/components/shared/DataTable'
 
 interface VesselTableProps {
     vessels: Vessel[]
@@ -27,7 +27,7 @@ interface VesselTableProps {
     filters: VesselFilterOptions
     onPaginationChange: (page: number, pageSize: number) => void
     onSearchChange: (search: string) => void
-    onSort: () => void
+    onSort: (sort: OnSortParam) => void
     onEdit: (vessel: Vessel) => void
     onDelete: (vessel: Vessel) => void
     onToggleActive?: (vessel: Vessel, isActive: boolean) => void
@@ -250,8 +250,8 @@ export default function VesselTable({
         onPaginationChange(1, pageSize)
     }
 
-    const handleSort = () => {
-        onSort()
+    const handleSort = (sort: OnSortParam) => {
+        onSort(sort)
     }
 
     return (

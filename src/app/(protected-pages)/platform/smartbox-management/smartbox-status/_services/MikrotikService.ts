@@ -6,7 +6,7 @@ import type {
     MikroTikStatusParams,
     MikroTikVesselsResponse,
     MikroTikVesselsParams
-} from '@/app/(protected-pages)/platform/mikrotik-management/mikrotik-status/types'
+} from '@/app/(protected-pages)/platform/smartbox-management/smartbox-status/types'
 import ApiService from '@/services/ApiService'
 
 export async function apiGetMikrotikStatus(

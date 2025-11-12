@@ -5,7 +5,7 @@ import { Card } from '@/components/ui/Card'
 import { HiOutlineWifi } from 'react-icons/hi'
 import { MikroTikVesselFormData } from './types'
 import { AddMikroTikVesselForm } from './AddMikroTikVesselForm'
-import { useAddMikrotikVessel } from '../../mikrotik-status/_api/useMikrotik'
+import { useAddMikrotikVessel } from '../../smartbox-status/_api/useMikrotik'
 
 
 

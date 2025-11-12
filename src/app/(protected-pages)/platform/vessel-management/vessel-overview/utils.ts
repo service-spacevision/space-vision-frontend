@@ -38,6 +38,9 @@ export const defaultFilters: VesselFilterOptions = {
     pageSize: 10,
     // UI-only filters
     status: 'all',
+    // Sorting
+    sortBy: undefined,
+    sortOrder: undefined,
 }
 
 export const filterVessels = (vessels: Vessel[], filters: VesselFilterOptions): Vessel[] => {

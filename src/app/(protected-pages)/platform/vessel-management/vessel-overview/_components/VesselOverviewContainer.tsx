@@ -13,6 +13,7 @@ import EditVesselModal from './EditVesselModal'
 import FilterModal from './FilterModal'
 import DeleteVesselModal from './DeleteVesselModal'
 import type { Vessel, GetVesselsParams, AddVesselFormData, UpdateVesselFormData, VesselFilterOptions } from '../types'
+import type { OnSortParam } from '@/components/shared/DataTable'
 import { useComponentPermission } from '@/hooks/usePermissions'
 import { useSystemUser } from '@/hooks/useSystemUser'
 
@@ -43,7 +44,7 @@ export default function VesselOverviewContainer() {
     // Check if user is system user (can toggle vessel active status)
     const isSystemUser = useSystemUser()
 
-    // Prepare API params from filters
+    // Prepare API params from filters (excluding sort params - we'll sort locally)
     const apiParams: GetVesselsParams = useMemo(() => ({
         name: filters.name || undefined,
         vesselsKitNumber: filters.vesselsKitNumber || undefined,
@@ -66,8 +67,44 @@ export default function VesselOverviewContainer() {
     const updateVesselMutation = useUpdateVessel()
     const deleteVesselMutation = useDeleteVessel()
 
-    // Extract data from API response
-    const vessels = vesselsResponse?.data || []
+    // Extract data from API response and apply local sorting
+    const vessels = useMemo(() => {
+        const rawVessels = vesselsResponse?.data || []
+        
+        if (!filters.sortBy || !filters.sortOrder) {
+            return rawVessels
+        }
+
+        const sorted = [...rawVessels].sort((a, b) => {
+            const key = filters.sortBy as keyof Vessel
+            let aValue = a[key]
+            let bValue = b[key]
+
+            // Handle null/undefined values
+            if (aValue === null || aValue === undefined) return 1
+            if (bValue === null || bValue === undefined) return -1
+
+            // Convert to string for comparison
+            if (typeof aValue === 'string') {
+                aValue = aValue.toLowerCase()
+            }
+            if (typeof bValue === 'string') {
+                bValue = bValue.toLowerCase()
+            }
+
+            // Compare values
+            if (aValue < bValue) {
+                return filters.sortOrder === 'asc' ? -1 : 1
+            }
+            if (aValue > bValue) {
+                return filters.sortOrder === 'asc' ? 1 : -1
+            }
+            return 0
+        })
+
+        return sorted
+    }, [vesselsResponse?.data, filters.sortBy, filters.sortOrder])
+    
     const pagination = vesselsResponse?.pagination || {
         currentPage: 1,
         pageSize: 10,
@@ -82,6 +119,19 @@ export default function VesselOverviewContainer() {
 
     const handleSearchChange = (search: string) => {
         updateFilter('name', search)
+    }
+
+    const handleSort = (sort: OnSortParam) => {
+        // Update the filters with sort parameters for local sorting
+        if (sort.order === '') {
+            // Clear sorting
+            updateFilter('sortBy', undefined)
+            updateFilter('sortOrder', undefined)
+        } else {
+            updateFilter('sortBy', sort.key as string)
+            updateFilter('sortOrder', sort.order)
+        }
+        // Note: No need to reset to first page for local sorting since we're sorting all data
     }
 
     const handleEditVessel = (vessel: Vessel) => {
@@ -237,9 +287,7 @@ export default function VesselOverviewContainer() {
                 filters={filters}
                 onPaginationChange={handlePaginationChange}
                 onSearchChange={handleSearchChange}
-                onSort={() => {
-                    // Client-side sorting only, no API call
-                }}
+                onSort={handleSort}
                 onEdit={handleEditVessel}
                 onDelete={handleDeleteVessel}
                 onToggleActive={handleToggleActive}
