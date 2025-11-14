@@ -28,6 +28,9 @@ export interface VesselFilterOptions {
     // UI-only filters (not sent to API)
     status?: string
     mikrotikFilter?: 'all' | 'mikrotik' | 'non-mikrotik'
+    // Sorting
+    sortBy?: string
+    sortOrder?: 'asc' | 'desc'
 }
 
 export interface VesselTableData {

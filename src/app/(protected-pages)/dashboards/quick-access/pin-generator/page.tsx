@@ -61,17 +61,18 @@ export default function Page() {
                 throw new Error('Please select a vessel')
             }
 
-            // For 'other' type, KITP is required
-            if (data.type === 'other' && !data.kitpNumber) {
-                throw new Error('KITP number is required for other type')
+            // For 'system' type, KITP is required
+            if (data.type === 'system' && !data.kitpNumber) {
+                throw new Error('KITP number is required for system type')
             }
 
             const generateRequest: GeneratePinRequest = {
                 type: data.type,
                 vessel_id: data.vesselId,
                 vessel_name: data.vesselName,
-                kitp: data.type === 'other' ? data.kitpNumber : undefined,
-                number_of_pins_to_generate: data.numberOfPins
+                kitp: data.type === 'system' ? data.kitpNumber : undefined,
+                number_of_pins_to_generate: data.numberOfPins,
+                access_type: data.accessType
             }
 
             const response = await generatePinsMutation.mutateAsync(generateRequest)

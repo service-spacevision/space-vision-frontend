@@ -12,7 +12,7 @@ export interface CrewLoginRequest {
 
 export async function apiCrewLogin(data: CrewLoginRequest): Promise<CrewLoginResponse> {
     return ApiService.fetchDataWithAxios<CrewLoginResponse, CrewLoginRequest>({
-        url: '/api/mikrotik-usage/crew-login',
+        url: '/api/mikrotik-usage/crew-login/system',
         method: 'POST',
         data,
     })
