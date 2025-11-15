@@ -15,7 +15,7 @@ import { useMemo } from 'react'
 import { Select } from '@/components/ui'
 
 const validationSchema = z.object({
-    type: z.enum(['crew', 'system'], {
+    type: z.enum(['mikrotik', 'other'], {
         required_error: 'Type is required',
     }),
     vesselName: z.string().min(1, 'Vessel name is required'),
@@ -29,13 +29,13 @@ const validationSchema = z.object({
         required_error: 'Access type is required',
     })
 }).refine((data) => {
-    // KITP is required only for 'system' type
-    if (data.type === 'system' && !data.kitpNumber) {
+    // KITP is required only for 'other' type
+    if (data.type === 'other' && !data.kitpNumber) {
         return false
     }
     return true
 }, {
-    message: 'KITP number is required for system type',
+    message: 'KITP number is required for other type',
     path: ['kitpNumber']
 })
 
@@ -57,7 +57,7 @@ const PinGeneratorForm = ({ onGenerate, onTogglePinsList, showTable, isGeneratin
     } = useForm<PinGeneratorFormData>({
         resolver: zodResolver(validationSchema),
         defaultValues: {
-            type: 'crew',
+            type: 'mikrotik',
             vesselName: '',
             vesselId: undefined,
             kitpNumber: '',
@@ -79,19 +79,19 @@ const PinGeneratorForm = ({ onGenerate, onTogglePinsList, showTable, isGeneratin
     const {
         data: mikrotikVesselsData,
         isLoading: loadingMikrotikVessels
-    } = useMikrotikVessels(selectedType === 'crew')
+    } = useMikrotikVessels(selectedType === 'mikrotik')
 
     // Type options
     const typeOptions = [
-        { value: 'crew', label: 'Crew' },
-        { value: 'system', label: 'System', isDisabled: true }
+        { value: 'mikrotik', label: 'Mikrotik' },
+        { value: 'other', label: 'Other', isDisabled: true }
     ]
 
     // Memoized vessel options based on type
     const vesselsOptions = useMemo(() => {
         const defaultOptions = [{ value: 'choose-vessel', label: 'Choose Vessel' }]
 
-        if (selectedType === 'crew') {
+        if (selectedType === 'mikrotik') {
             if (!mikrotikVesselsData?.success || !mikrotikVesselsData?.data) {
                 return defaultOptions
             }
@@ -106,7 +106,7 @@ const PinGeneratorForm = ({ onGenerate, onTogglePinsList, showTable, isGeneratin
                     vesselName: vessel.vesselName
                 }))
             ]
-        } else if (selectedType === 'system') {
+        } else if (selectedType === 'other') {
             if (!vesselsData?.success || !vesselsData?.data) {
                 return defaultOptions
             }
@@ -139,7 +139,7 @@ const PinGeneratorForm = ({ onGenerate, onTogglePinsList, showTable, isGeneratin
 
     // Handle type change
     const handleTypeChange = (selectedOption: { value: string; label: string } | null) => {
-        const type = selectedOption?.value as 'crew' | 'system'
+        const type = selectedOption?.value as 'mikrotik' | 'other'
         setValue('type', type)
         // Reset vessel selection when type changes
         setValue('vesselName', '')
@@ -155,12 +155,12 @@ const PinGeneratorForm = ({ onGenerate, onTogglePinsList, showTable, isGeneratin
         setValue('vesselName', vesselName)
 
         if (vesselId && vesselId !== 'choose-vessel') {
-            if (selectedType === 'crew') {
+            if (selectedType === 'mikrotik') {
                 const selectedVessel = mikrotikVesselsData?.data?.find(vessel => vessel.id.toString() === vesselId)
                 if (selectedVessel) {
                     setValue('vesselId', selectedVessel.id)
                 }
-            } else if (selectedType === 'system') {
+            } else if (selectedType === 'other') {
                 const selectedVessel = vesselsData?.data?.find(vessel => vessel.id.toString() === vesselId)
                 if (selectedVessel) {
                     setValue('vesselId', selectedVessel.id)
@@ -178,7 +178,7 @@ const PinGeneratorForm = ({ onGenerate, onTogglePinsList, showTable, isGeneratin
         reset()
     }
 
-    const isLoadingVessels = selectedType === 'crew' ? loadingMikrotikVessels : loadingVessels
+    const isLoadingVessels = selectedType === 'mikrotik' ? loadingMikrotikVessels : loadingVessels
 
     return (
         <Card className="h-fit sticky top-6">
@@ -267,7 +267,7 @@ const PinGeneratorForm = ({ onGenerate, onTogglePinsList, showTable, isGeneratin
                         render={({ field }) => {
                             // Only try to find a vessel if field.value is not empty
                             const selectedVessel = field.value && field.value !== '' 
-                                ? (selectedType === 'crew' 
+                                ? (selectedType === 'mikrotik' 
                                     ? mikrotikVesselsData?.data?.find(vessel => vessel.vesselName === field.value)
                                     : vesselsData?.data?.find(vessel => vessel.name === field.value))
                                 : null
@@ -290,8 +290,8 @@ const PinGeneratorForm = ({ onGenerate, onTogglePinsList, showTable, isGeneratin
                     />
                 </FormItem>
 
-                {/* KITP Number - Only show for 'system' type */}
-                {selectedType === 'system' && (
+                {/* KITP Number - Only show for 'other' type */}
+                {selectedType === 'other' && (
                     <FormItem
                         label="KITP Number"
                         invalid={Boolean(errors.kitpNumber)}
