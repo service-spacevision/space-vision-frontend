@@ -28,8 +28,8 @@ export async function apiGetAllPins(params?: GetPinsParams): Promise<GetPinsResp
     if (params?.pageSize) {
         queryParams.append('pageSize', params.pageSize.toString())
     }
-    if (params?.type) {
-        queryParams.append('type', params.type)
+    if (params?.access_type) {
+        queryParams.append('type', params.access_type)
     }
     if (params?.vessel_id) {
         queryParams.append('vessel_id', params.vessel_id.toString())

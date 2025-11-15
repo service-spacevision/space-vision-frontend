@@ -69,7 +69,7 @@ export default function PinFilterModal({
         const defaultOptions: VesselOption[] = [{ value: '', label: 'All Vessels' }]
 
         // If no type is selected or type is 'crew', show mikrotik vessels
-        if (!tempFilters.type || tempFilters.type === 'crew') {
+        if (!tempFilters.type || tempFilters.access_type === 'crew') {
             if (!mikrotikVesselsData?.success || !mikrotikVesselsData?.data) {
                 return defaultOptions
             }
@@ -84,7 +84,7 @@ export default function PinFilterModal({
                     vesselName: vessel.vesselName
                 }))
             ]
-        } else if (tempFilters.type === 'system') {
+        } else if (tempFilters.access_type === 'system') {
             // For system type, show all vessels
             if (!vesselsData?.success || !vesselsData?.data) {
                 return defaultOptions
@@ -113,7 +113,7 @@ export default function PinFilterModal({
         }
 
         return defaultOptions
-    }, [tempFilters.type, vesselsData, mikrotikVesselsData])
+    }, [tempFilters.access_type, tempFilters.type, vesselsData, mikrotikVesselsData])
 
     const handleFilterChange = <K extends keyof Omit<GetPinsParams, 'page' | 'pageSize'>>(
         key: K,
@@ -157,6 +157,7 @@ export default function PinFilterModal({
     return (
         <Dialog
             isOpen={isOpen}
+            onClose={onClose}
             onRequestClose={onClose}
             width={800}
             closable={true}
@@ -271,8 +272,8 @@ export default function PinFilterModal({
                                 </label>
                                 <Select<TypeOption>
                                     options={typeOptions}
-                                    value={typeOptions.filter(option => option.value === (tempFilters.type || ''))}
-                                    onChange={(option) => handleFilterChange('type', option?.value ? (option.value as 'crew' | 'system') : undefined)}
+                                    value={typeOptions.filter(option => option.value === (tempFilters.access_type || ''))}
+                                    onChange={(option) => handleFilterChange('access_type', option?.value ? (option.value as 'crew' | 'system') : undefined)}
                                     isSearchable={false}
                                     menuPosition="fixed"
                                     menuPlacement="auto"
