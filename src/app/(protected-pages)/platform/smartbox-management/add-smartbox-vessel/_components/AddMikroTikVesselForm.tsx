@@ -9,7 +9,7 @@ import type { MikroTikVesselFormData, FormErrors, MikroTikVesselFormProps } from
 
 const defaultFormData: MikroTikVesselFormData = {
     vesselName: '',
-    routerIp: '',
+    routerIp: '188.40.21.170',
     apiPort: 8728, // Default Smartbox API port
 }
 
