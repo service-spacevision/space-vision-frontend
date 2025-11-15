@@ -3,8 +3,7 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { apiGeneratePins, apiGetAllPins, apiGetMikrotikVessels } from '../_services/pinService'
 import type { GeneratePinRequest, GetPinsParams } from '../types'
-import Notification from '@/components/ui/Notification'
-import toast from '@/components/ui/toast'
+import { showErrorToast, showSuccessToast } from '@/utils/errorHandler'
 
 // Query Keys
 export const pinKeys = {
@@ -47,20 +46,12 @@ export const useGeneratePins = () => {
             // Invalidate and refetch pins to get the latest data
             queryClient.invalidateQueries({ queryKey: pinKeys.lists() })
             // Notification here
-        toast.push(
-            <Notification title="Success" type="success">
-                PINs generated successfully.
-            </Notification>,
-        )
+        showSuccessToast('PINs generated successfully.', 'Success')
 
         },
         onError: (error) => {
             console.error('Error generating PINs:', error)
-            toast.push(
-                <Notification title="Error" type = "danger" >
-                { error.message || 'Failed to generate PINs' }
-                </Notification>
-            )
+            showErrorToast(error || 'Failed to generate PINs', 'Error')
         },
     })
 }
