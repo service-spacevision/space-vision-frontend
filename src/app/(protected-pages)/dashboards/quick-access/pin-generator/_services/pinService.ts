@@ -6,7 +6,8 @@ import type {
     GeneratePinResponse,
     GetPinsResponse,
     GetPinsParams,
-    MikrotikVesselsResponse
+    MikrotikVesselsResponse,
+    MikrotikProfilesAndServersResponse
 } from '../types'
 
 export async function apiGeneratePins(
@@ -55,6 +56,13 @@ export async function apiGetAllPins(params?: GetPinsParams): Promise<GetPinsResp
 export async function apiGetMikrotikVessels(): Promise<MikrotikVesselsResponse> {
     return ApiService.fetchDataWithAxios<MikrotikVesselsResponse>({
         url: '/api/mikrotik-vessels?all=true',
+        method: 'get',
+    })
+}
+
+export async function apiGetMikrotikProfilesAndServers(vesselId: number): Promise<MikrotikProfilesAndServersResponse> {
+    return ApiService.fetchDataWithAxios<MikrotikProfilesAndServersResponse>({
+        url: `/api/mikrotik-vessels/profiles-and-servers?vesselId=${vesselId}`,
         method: 'get',
     })
 }

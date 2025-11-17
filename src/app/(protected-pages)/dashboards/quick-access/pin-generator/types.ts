@@ -5,6 +5,10 @@ export interface PinGeneratorFormData {
     kitpNumber: string
     numberOfPins: number
     accessType: 'crew' | 'system'
+    // Mikrotik-specific fields
+    profile?: string
+    server?: string
+    limitBytesTotal?: number // in GB
 }
 
 // API Types
@@ -15,6 +19,10 @@ export interface GeneratePinRequest {
     kitp?: string // Optional for mikrotik type
     number_of_pins_to_generate: number
     access_type: 'crew' | 'system'
+    // Mikrotik-specific fields
+    profile?: string
+    server?: string
+    limitBytesTotal?: number // in bytes
 }
 
 export interface PinData {
@@ -28,6 +36,9 @@ export interface PinData {
     generated_by?: string
     created_at?: string
     access_type?: 'crew' | 'system'
+    profile?: string
+    server?: string
+    limit_bytes_total?: string // in bytes as string
 }
 
 export interface GeneratePinResponse {
@@ -82,6 +93,26 @@ export interface MikrotikVesselsResponse {
     }
 }
 
+// Mikrotik Profiles and Servers Types
+export interface MikrotikProfile {
+    name: string
+    sharedUsers?: number
+    rateLimit?: string
+}
+
+export interface MikrotikServer {
+    name: string
+}
+
+export interface MikrotikProfilesAndServersResponse {
+    success: boolean
+    message: string
+    data: {
+        profiles: MikrotikProfile[]
+        servers: MikrotikServer[]
+    }
+}
+
 // UI Types
 export interface StoredPin {
     id: string
@@ -94,6 +125,9 @@ export interface StoredPin {
     generatedBy?: string
     vesselId?: number
     accessType?: 'crew' | 'system'
+    profile?: string
+    server?: string
+    limitBytesTotal?: string // in bytes as string
 }
 
 export interface PinGeneratorState {

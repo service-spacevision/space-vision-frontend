@@ -66,13 +66,25 @@ export default function Page() {
                 throw new Error('KITP number is required for other type')
             }
 
+            // For 'mikrotik' type, profile, server, and limit are required
+            if (data.type === 'mikrotik' && (!data.profile || !data.server || !data.limitBytesTotal)) {
+                throw new Error('Profile, server, and data limit are required for Mikrotik type')
+            }
+
             const generateRequest: GeneratePinRequest = {
                 type: data.type,
                 vessel_id: data.vesselId,
                 vessel_name: data.vesselName,
                 kitp: data.type === 'other' ? data.kitpNumber : undefined,
                 number_of_pins_to_generate: data.numberOfPins,
-                access_type: data.accessType
+                access_type: data.accessType,
+                // Mikrotik-specific fields
+                ...(data.type === 'mikrotik' && {
+                    profile: data.profile,
+                    server: data.server,
+                    // Convert GB to bytes (1 GB = 1073741824 bytes)
+                    limitBytesTotal: data.limitBytesTotal ? Math.round(data.limitBytesTotal * 1073741824) : undefined
+                })
             }
 
             const response = await generatePinsMutation.mutateAsync(generateRequest)

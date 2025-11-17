@@ -13,7 +13,10 @@ export const transformPinDataToStoredPin = (pinData: PinData): StoredPin => {
         password: pinData.password,
         createdAt: pinData.created_at ? new Date(pinData.created_at) : new Date(),
         generatedBy: pinData.generated_by,
-        vesselId: pinData.vessel_id
+        vesselId: pinData.vessel_id,
+        profile: pinData.profile,
+        server: pinData.server,
+        limitBytesTotal: pinData.limit_bytes_total
     }
 }
 
