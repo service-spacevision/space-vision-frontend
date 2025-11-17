@@ -10,8 +10,8 @@ import { FormItem, Form } from '@/components/ui/Form'
 import Radio from '@/components/ui/Radio'
 import type { PinGeneratorFormData } from '../types'
 import { useAllVessels } from '@/app/(protected-pages)/platform/vessel-management/vessel-overview/_api/useVessels'
-import { useMikrotikVessels } from '../_api/usePins'
-import { useMemo } from 'react'
+import { useMikrotikVessels, useMikrotikProfilesAndServers } from '../_api/usePins'
+import { useMemo, useState } from 'react'
 import { Select } from '@/components/ui'
 
 const validationSchema = z.object({
@@ -27,7 +27,10 @@ const validationSchema = z.object({
         .max(50, 'Maximum 50 PINs allowed'),
     accessType: z.enum(['crew', 'system'], {
         required_error: 'Access type is required',
-    })
+    }),
+    profile: z.string().optional(),
+    server: z.string().optional(),
+    limitBytesTotal: z.number().optional(),
 }).refine((data) => {
     // KITP is required only for 'other' type
     if (data.type === 'other' && !data.kitpNumber) {
@@ -37,6 +40,15 @@ const validationSchema = z.object({
 }, {
     message: 'KITP number is required for other type',
     path: ['kitpNumber']
+}).refine((data) => {
+    // Profile, server, and limit are required for 'mikrotik' type
+    if (data.type === 'mikrotik' && (!data.profile || !data.server || !data.limitBytesTotal)) {
+        return false
+    }
+    return true
+}, {
+    message: 'Profile, server, and data limit are required for Mikrotik type',
+    path: ['profile']
 })
 
 interface PinGeneratorFormProps {
@@ -47,6 +59,9 @@ interface PinGeneratorFormProps {
 }
 
 const PinGeneratorForm = ({ onGenerate, onTogglePinsList, showTable, isGenerating }: PinGeneratorFormProps) => {
+    const [profilesLoaded, setProfilesLoaded] = useState(false)
+    const [loadingProfiles, setLoadingProfiles] = useState(false)
+
     const {
         control,
         handleSubmit,
@@ -62,13 +77,17 @@ const PinGeneratorForm = ({ onGenerate, onTogglePinsList, showTable, isGeneratin
             vesselId: undefined,
             kitpNumber: '',
             numberOfPins: 1,
-            accessType: 'crew'
+            accessType: 'crew',
+            profile: undefined,
+            server: undefined,
+            limitBytesTotal: undefined,
         }
     })
 
     // Watch form values
     const selectedType = watch('type')
     const selectedVesselName = watch('vesselName')
+    const selectedVesselId = watch('vesselId')
 
     // API hooks
     const {
@@ -80,6 +99,13 @@ const PinGeneratorForm = ({ onGenerate, onTogglePinsList, showTable, isGeneratin
         data: mikrotikVesselsData,
         isLoading: loadingMikrotikVessels
     } = useMikrotikVessels(selectedType === 'mikrotik')
+
+    // Mikrotik profiles and servers - only fetch when explicitly requested
+    const {
+        data: profilesAndServersData,
+        refetch: refetchProfilesAndServers,
+        isFetching: isFetchingProfiles
+    } = useMikrotikProfilesAndServers(selectedVesselId, false)
 
     // Type options
     const typeOptions = [
@@ -145,6 +171,11 @@ const PinGeneratorForm = ({ onGenerate, onTogglePinsList, showTable, isGeneratin
         setValue('vesselName', '')
         setValue('vesselId', undefined)
         setValue('kitpNumber', '')
+        // Reset Mikrotik-specific fields
+        setValue('profile', undefined)
+        setValue('server', undefined)
+        setValue('limitBytesTotal', undefined)
+        setProfilesLoaded(false)
     }
 
     // Handle vessel change
@@ -153,6 +184,11 @@ const PinGeneratorForm = ({ onGenerate, onTogglePinsList, showTable, isGeneratin
         const vesselName = selectedOption?.vesselName || ''
 
         setValue('vesselName', vesselName)
+        // Reset Mikrotik-specific fields when vessel changes
+        setValue('profile', undefined)
+        setValue('server', undefined)
+        setValue('limitBytesTotal', undefined)
+        setProfilesLoaded(false)
 
         if (vesselId && vesselId !== 'choose-vessel') {
             if (selectedType === 'mikrotik') {
@@ -173,12 +209,52 @@ const PinGeneratorForm = ({ onGenerate, onTogglePinsList, showTable, isGeneratin
         }
     }
 
+    // Handle load profiles
+    const handleLoadProfiles = async () => {
+        if (!selectedVesselId) {
+            return
+        }
+        
+        setLoadingProfiles(true)
+        try {
+            await refetchProfilesAndServers()
+            setProfilesLoaded(true)
+        } catch (error) {
+            console.error('Error loading profiles:', error)
+        } finally {
+            setLoadingProfiles(false)
+        }
+    }
+
     const onSubmit = async (data: PinGeneratorFormData) => {
         await onGenerate(data)
         reset()
+        setProfilesLoaded(false)
     }
 
     const isLoadingVessels = selectedType === 'mikrotik' ? loadingMikrotikVessels : loadingVessels
+
+    // Profile options
+    const profileOptions = useMemo(() => {
+        if (!profilesAndServersData?.success || !profilesAndServersData?.data?.profiles) {
+            return []
+        }
+        return profilesAndServersData.data.profiles.map(profile => ({
+            value: profile.name,
+            label: profile.name
+        }))
+    }, [profilesAndServersData])
+
+    // Server options
+    const serverOptions = useMemo(() => {
+        if (!profilesAndServersData?.success || !profilesAndServersData?.data?.servers) {
+            return []
+        }
+        return profilesAndServersData.data.servers.map(server => ({
+            value: server.name,
+            label: server.name
+        }))
+    }, [profilesAndServersData])
 
     return (
         <Card className="h-fit sticky top-6">
@@ -289,6 +365,112 @@ const PinGeneratorForm = ({ onGenerate, onTogglePinsList, showTable, isGeneratin
                         }}
                     />
                 </FormItem>
+
+                {/* Mikrotik-specific fields */}
+                {selectedType === 'mikrotik' && selectedVesselId && (
+                    <>
+                        {/* Load Profiles Button - Always visible */}
+                        <FormItem label=" ">
+                            <Button
+                                type="button"
+                                variant="solid"
+                                block
+                                onClick={handleLoadProfiles}
+                                loading={isFetchingProfiles || loadingProfiles}
+                                disabled={isFetchingProfiles || loadingProfiles}
+                                className="bg-gradient-to-r from-purple-600 to-purple-700 hover:from-purple-700 hover:to-purple-800 text-white font-medium py-2.5 shadow-md hover:shadow-lg transition-all duration-200"
+                            >
+                                {isFetchingProfiles || loadingProfiles ? 'Loading...' : '📡 Load Profiles Under Vessel'}
+                            </Button>
+                        </FormItem>
+
+                        {/* Profile Selection */}
+                        {profilesLoaded && profileOptions.length > 0 && (
+                            <FormItem
+                                label="Profile"
+                                invalid={Boolean(errors.profile)}
+                                errorMessage={errors.profile?.message}
+                            >
+                                <Controller
+                                    name="profile"
+                                    control={control}
+                                    render={({ field }) => {
+                                        const selectedOption = field.value
+                                            ? profileOptions.find(option => option.value === field.value)
+                                            : null
+                                        return (
+                                            <Select
+                                                instanceId="profile-select"
+                                                value={selectedOption}
+                                                onChange={(option) => field.onChange(option?.value)}
+                                                options={profileOptions}
+                                                placeholder="Select profile"
+                                            />
+                                        )
+                                    }}
+                                />
+                            </FormItem>
+                        )}
+
+                        {/* Server Selection */}
+                        {profilesLoaded && serverOptions.length > 0 && (
+                            <FormItem
+                                label="Server"
+                                invalid={Boolean(errors.server)}
+                                errorMessage={errors.server?.message}
+                            >
+                                <Controller
+                                    name="server"
+                                    control={control}
+                                    render={({ field }) => {
+                                        const selectedOption = field.value
+                                            ? serverOptions.find(option => option.value === field.value)
+                                            : null
+                                        return (
+                                            <Select
+                                                instanceId="server-select"
+                                                value={selectedOption}
+                                                onChange={(option) => field.onChange(option?.value)}
+                                                options={serverOptions}
+                                                placeholder="Select server"
+                                            />
+                                        )
+                                    }}
+                                />
+                            </FormItem>
+                        )}
+
+                        {/* Data Limit in GB */}
+                        {profilesLoaded && (
+                            <FormItem
+                                label="Data Limit (GB)"
+                                invalid={Boolean(errors.limitBytesTotal)}
+                                errorMessage={errors.limitBytesTotal?.message}
+                            >
+                                <Controller
+                                    name="limitBytesTotal"
+                                    control={control}
+                                    render={({ field }) => (
+                                        <div className="relative">
+                                            <Input
+                                                {...field}
+                                                type="number"
+                                                min="0.1"
+                                                step="0.1"
+                                                placeholder="e.g., 5"
+                                                className="transition-all duration-200 focus:ring-2 focus:ring-blue-500"
+                                                onChange={(e) => field.onChange(Number(e.target.value))}
+                                            />
+                                            <div className="absolute right-3 top-1/2 transform -translate-y-1/2 text-xs text-gray-400 font-medium">
+                                                GB
+                                            </div>
+                                        </div>
+                                    )}
+                                />
+                            </FormItem>
+                        )}
+                    </>
+                )}
 
                 {/* KITP Number - Only show for 'other' type */}
                 {selectedType === 'other' && (
