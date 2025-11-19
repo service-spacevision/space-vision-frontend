@@ -11,11 +11,12 @@ import Notification from '@/components/ui/Notification'
 import toast from '@/components/ui/toast'
 import DataTable from '@/components/shared/DataTable'
 import { ColumnDef } from '@tanstack/react-table'
-import { useMikrotikVessels, useDeleteMikrotikVessel } from '../_api/useMikrotikVessels'
+import { useMikrotikVessels, useDeleteMikrotikVessel, useSyncMikrotikUsers } from '../_api/useMikrotikVessels'
 import { useMikrotikVesselsStore } from '../_store'
 import { MikrotikVessel, MikrotikVesselFilters } from '../types'
-import { HiOutlineDotsVertical, HiPencil, HiTrash, HiSearch, HiServer } from 'react-icons/hi'
+import { HiOutlineDotsVertical, HiPencil, HiTrash, HiSearch, HiServer, HiRefresh } from 'react-icons/hi'
 import DeleteMikrotikVesselModal from './DeleteMikrotikVesselModal'
+import SyncUsersModal from './SyncUsersModal'
 import debounce from 'lodash/debounce'
 
 const MikrotikVesselsTable = () => {
@@ -39,6 +40,15 @@ const MikrotikVesselsTable = () => {
     const [deleteModalOpen, setDeleteModalOpen] = useState(false)
     const [vesselToDelete, setVesselToDelete] = useState<MikrotikVessel | null>(null)
 
+    // Sync modal state
+    const [syncModalOpen, setSyncModalOpen] = useState(false)
+    const [syncResult, setSyncResult] = useState<{
+        success: boolean
+        message: string
+        vesselName: string
+        syncedCount?: number
+    } | null>(null)
+
     // Store
     const { openEditModal } = useMikrotikVesselsStore()
 
@@ -50,6 +60,7 @@ const MikrotikVesselsTable = () => {
         routerIp: filters.routerIp || undefined,
     })
     const deleteVesselMutation = useDeleteMikrotikVessel()
+    const syncUsersMutation = useSyncMikrotikUsers()
 
     const vessels = vesselsData?.data || []
     const totalItems = vesselsData?.pagination?.total || 0
@@ -194,6 +205,50 @@ const MikrotikVesselsTable = () => {
         }
     }, [deleteVesselMutation.isPending])
 
+    const handleSyncUsers = useCallback(async (vessel: MikrotikVessel) => {
+        const vesselName = vessel.vesselName
+
+        // Open modal with loading state immediately
+        setSyncResult({
+            success: false,
+            message: '',
+            vesselName: vesselName
+        })
+        setSyncModalOpen(true)
+
+        try {
+            const response = await syncUsersMutation.mutateAsync(vessel.id.toString())
+            
+            // Update modal with success result
+            setSyncResult({
+                success: true,
+                message: response.message || 'Users synced successfully!',
+                vesselName: vesselName,
+                syncedCount: response.data?.syncedCount
+            })
+        } catch (error: unknown) {
+            console.error('Failed to sync users:', error)
+
+            // Update modal with error result
+            let errorMessage = 'Failed to sync users. Please try again.'
+            if (error && typeof error === 'object' && 'response' in error) {
+                const response = error.response as { data?: { message?: string } }
+                errorMessage = response.data?.message || errorMessage
+            }
+            
+            setSyncResult({
+                success: false,
+                message: errorMessage,
+                vesselName: vesselName
+            })
+        }
+    }, [syncUsersMutation])
+
+    const handleCloseSyncModal = useCallback(() => {
+        setSyncModalOpen(false)
+        setSyncResult(null)
+    }, [])
+
     const ActionDropdown = useCallback(({ vessel }: { vessel: MikrotikVessel }) => (
         <Dropdown
             trigger="click"
@@ -206,6 +261,10 @@ const MikrotikVesselsTable = () => {
                 />
             }
         >
+            <Dropdown.Item onClick={() => handleSyncUsers(vessel)}>
+                <HiRefresh className="mr-2" />
+                Sync Users
+            </Dropdown.Item>
             <Dropdown.Item onClick={() => handleEditVessel(vessel)}>
                 <HiPencil className="mr-2" />
                 Edit Vessel
@@ -218,7 +277,7 @@ const MikrotikVesselsTable = () => {
                 Delete Vessel
             </Dropdown.Item>
         </Dropdown>
-    ), [handleEditVessel, handleDeleteVessel])
+    ), [handleEditVessel, handleDeleteVessel, handleSyncUsers])
 
     const columns = useMemo<ColumnDef<MikrotikVessel>[]>(() => [
         {
@@ -385,6 +444,19 @@ const MikrotikVesselsTable = () => {
                 vessel={vesselToDelete}
                 loading={deleteVesselMutation.isPending}
             />
+
+            {/* Sync Users Modal */}
+            {syncResult && (
+                <SyncUsersModal
+                    isOpen={syncModalOpen}
+                    onClose={handleCloseSyncModal}
+                    success={syncResult.success}
+                    message={syncResult.message}
+                    vesselName={syncResult.vesselName}
+                    syncedCount={syncResult.syncedCount}
+                    loading={syncUsersMutation.isPending}
+                />
+            )}
         </Card>
     )
 }

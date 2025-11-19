@@ -1,13 +1,14 @@
 'use client'
 
-import { useMemo, useState } from 'react'
+import { useMemo, useState, useCallback } from 'react'
 import Card from '@/components/ui/Card'
 import DataTable from '@/components/shared/DataTable'
 import Button from '@/components/ui/Button'
 import Badge from '@/components/ui/Badge'
 import Notification from '@/components/ui/Notification'
 import toast from '@/components/ui/toast'
-import { HiEye, HiEyeOff, HiClipboard, HiDownload, HiFilter } from 'react-icons/hi'
+import Checkbox from '@/components/ui/Checkbox'
+import { HiEye, HiEyeOff, HiClipboard, HiDownload, HiFilter, HiPrinter } from 'react-icons/hi'
 import type { ColumnDef } from '@/components/shared/DataTable'
 import type { StoredPin, PaginationData } from '../types'
 import PinFilters from './PinFilters'
@@ -30,6 +31,7 @@ const PinTable = ({
     onPageSizeChange
 }: PinTableProps) => {
     const [localFilter, setLocalFilter] = useState<string>('')
+    const [selectedPins, setSelectedPins] = useState<Set<string>>(new Set())
 
     // Convert bytes to GB
     const bytesToGB = (bytes: string | undefined): string => {
@@ -48,6 +50,52 @@ const PinTable = ({
             (pin.generatedBy && pin.generatedBy.toLowerCase().includes(localFilter.toLowerCase()))
         )
     }, [pins, localFilter])
+
+    // Handle select all
+    const handleSelectAll = useCallback((checked: boolean) => {
+        if (checked) {
+            setSelectedPins(new Set(filteredPins.map(pin => pin.id)))
+        } else {
+            setSelectedPins(new Set())
+        }
+    }, [filteredPins])
+
+    // Handle individual pin selection
+    const handleSelectPin = useCallback((pinId: string, checked: boolean) => {
+        setSelectedPins(prev => {
+            const newSelected = new Set(prev)
+            if (checked) {
+                newSelected.add(pinId)
+            } else {
+                newSelected.delete(pinId)
+            }
+            return newSelected
+        })
+    }, [])
+
+    // Check if all pins are selected
+    const isAllSelected = filteredPins.length > 0 && selectedPins.size === filteredPins.length
+
+    // Print selected pins
+    const handlePrintSelected = () => {
+        if (selectedPins.size === 0) {
+            toast.push(
+                <Notification title="Warning" type="warning">
+                    Please select at least one PIN to print
+                </Notification>
+            )
+            return
+        }
+
+        const selectedPinsData = pins.filter(pin => selectedPins.has(pin.id))
+        
+        // Store in sessionStorage
+        sessionStorage.setItem('printPins', JSON.stringify(selectedPinsData))
+        sessionStorage.setItem('printVessel', selectedPinsData[0]?.vesselName || '')
+        
+        // Open in new tab
+        window.open('/dashboards/quick-access/pin-generator/print', '_blank')
+    }
 
     const copyToClipboard = async (text: string, type: string) => {
         try {
@@ -95,6 +143,21 @@ const PinTable = ({
     }
 
     const columns: ColumnDef<StoredPin>[] = useMemo(() => [
+        {
+            header: () => (
+                <Checkbox
+                    checked={isAllSelected}
+                    onChange={handleSelectAll}
+                />
+            ),
+            id: 'select',
+            cell: ({ row }) => (
+                <Checkbox
+                    checked={selectedPins.has(row.original.id)}
+                    onChange={(checked) => handleSelectPin(row.original.id, checked)}
+                />
+            ),
+        },
         {
             header: 'Type',
             accessorKey: 'type',
@@ -256,7 +319,7 @@ const PinTable = ({
                 )
             },
         },
-    ], [onTogglePasswordVisibility, visiblePasswords])
+    ], [onTogglePasswordVisibility, visiblePasswords, selectedPins, isAllSelected, handleSelectAll, handleSelectPin])
 
     return (
         <Card>
@@ -278,6 +341,17 @@ const PinTable = ({
                 </div>
                 
                 <div className="flex gap-2">
+                    {selectedPins.size > 0 && (
+                        <Button
+                            size="sm"
+                            variant="solid"
+                            icon={<HiPrinter />}
+                            onClick={handlePrintSelected}
+                            className="bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white"
+                        >
+                            Print Selected ({selectedPins.size})
+                        </Button>
+                    )}
                     {pins.length > 0 && (
                         <Button
                             size="sm"

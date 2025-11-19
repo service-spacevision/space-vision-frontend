@@ -71,3 +71,21 @@ export const apiDeleteMikrotikVessel = async (vesselName: string): Promise<Delet
     })
     return response
 }
+
+// Sync Mikrotik users for a specific vessel
+export interface SyncMikrotikUsersResponse {
+    success: boolean
+    message: string
+    data?: {
+        syncedCount?: number
+        details?: string
+    }
+}
+
+export const apiSyncMikrotikUsers = async (vesselId: string): Promise<SyncMikrotikUsersResponse> => {
+    const response = await ApiService.fetchDataWithAxios<SyncMikrotikUsersResponse>({
+        url: `/api/pin-management/sync-specific-mikrotik-users?vesselId=${encodeURIComponent(vesselId)}`,
+        method: 'GET',
+    })
+    return response
+}
