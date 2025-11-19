@@ -5,7 +5,8 @@ import {
     apiGetMikrotikVessels,
     apiCreateMikrotikVessel,
     apiUpdateMikrotikVessel,
-    apiDeleteMikrotikVessel
+    apiDeleteMikrotikVessel,
+    apiSyncMikrotikUsers
 } from '../_services/mikrotikVesselsService'
 import {
     type CreateMikrotikVesselRequest,
@@ -82,6 +83,16 @@ export const useDeleteMikrotikVessel = () => {
         },
         onError: (error) => {
             console.error('Error deleting Mikrotik vessel:', error)
+        },
+    })
+}
+
+// Sync Mikrotik Users Mutation
+export const useSyncMikrotikUsers = () => {
+    return useMutation({
+        mutationFn: (vesselId: string) => apiSyncMikrotikUsers(vesselId),
+        onError: (error) => {
+            console.error('Error syncing Mikrotik users:', error)
         },
     })
 }

@@ -8,7 +8,7 @@ import { Button } from '@/components/ui/Button'
 import { Badge } from '@/components/ui/Badge'
 import { RiWifiLine, RiServerLine, RiShutDownLine } from 'react-icons/ri'
 import { HiOutlineDatabase } from 'react-icons/hi'
-import { TbNetwork, TbRouter } from 'react-icons/tb'
+import { TbNetwork } from 'react-icons/tb'
 import type { CrewLoginResponse } from '../types'
 import UsageStats from './UsageStats'
 import SessionCard from './SessionCard'
@@ -24,7 +24,7 @@ const CrewDashboard = ({ loginData, onLogout }: CrewDashboardProps) => {
     const [activeTab, setActiveTab] = useState('current')
 
     const { data } = loginData
-    const { vesselName, vesselId, currentSession, allTime, routerInfo } = data
+    const { vesselName, currentSession, allTime, routerInfo } = data
 
     // Calculate total stats
     const totalCurrentSessions = currentSession.length
@@ -57,15 +57,15 @@ const CrewDashboard = ({ loginData, onLogout }: CrewDashboardProps) => {
                 </div>
             )
         },
-        {
-            value: 'router',
-            label: (
-                <div className="flex items-center space-x-1 sm:space-x-2">
-                    <TbRouter className="text-base sm:text-lg" />
-                    <span className="text-xs sm:text-sm md:text-base">Router</span>
-                </div>
-            )
-        }
+        // {
+        //     value: 'router',
+        //     label: (
+        //         <div className="flex items-center space-x-1 sm:space-x-2">
+        //             <TbRouter className="text-base sm:text-lg" />
+        //             <span className="text-xs sm:text-sm md:text-base">Router</span>
+        //         </div>
+        //     )
+        // }
     ]
 
     return (
@@ -88,7 +88,7 @@ const CrewDashboard = ({ loginData, onLogout }: CrewDashboardProps) => {
                             </div>
                             <div className="flex items-center space-x-1 sm:space-x-2">
                                 <RiServerLine className="text-base sm:text-lg md:text-xl text-purple-400" />
-                                <span>ID: {vesselId}</span>
+                                <span>Username: {routerInfo?.mikrotikUserName}</span>
                             </div>
                         </div>
                     </div>
