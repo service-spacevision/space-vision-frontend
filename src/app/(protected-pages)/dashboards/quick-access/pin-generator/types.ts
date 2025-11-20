@@ -30,7 +30,7 @@ export interface PinData {
     type: 'mikrotik' | 'other'
     username: string
     password: string
-    kitp: string | null
+    kitp?: string | null
     vessel_id: number
     vessel_name?: string | null
     generated_by?: string
@@ -38,7 +38,8 @@ export interface PinData {
     access_type?: 'crew' | 'system'
     profile?: string
     server?: string
-    limit_bytes_total?: string // in bytes as string
+    limit_bytes_total?: string | number // in bytes as string or number
+    mikrotik_user_name?: string
 }
 
 export interface GeneratePinResponse {

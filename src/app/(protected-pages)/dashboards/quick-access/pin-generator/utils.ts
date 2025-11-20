@@ -8,7 +8,7 @@ export const transformPinDataToStoredPin = (pinData: PinData): StoredPin => {
         id: pinData.id?.toString() || `${Date.now()}-${Math.random()}`,
         type: pinData.type,
         vesselName: pinData.vessel_name || 'N/A',
-        vesselKITP: pinData.kitp,
+        vesselKITP: pinData.kitp || null,
         username: pinData.username,
         password: pinData.password,
         createdAt: pinData.created_at ? new Date(pinData.created_at) : new Date(),
@@ -16,7 +16,12 @@ export const transformPinDataToStoredPin = (pinData: PinData): StoredPin => {
         vesselId: pinData.vessel_id,
         profile: pinData.profile,
         server: pinData.server,
-        limitBytesTotal: pinData.limit_bytes_total
+        // Handle both string and number for limit_bytes_total
+        limitBytesTotal: pinData.limit_bytes_total 
+            ? typeof pinData.limit_bytes_total === 'number'
+                ? pinData.limit_bytes_total.toString()
+                : pinData.limit_bytes_total
+            : undefined
     }
 }
 
