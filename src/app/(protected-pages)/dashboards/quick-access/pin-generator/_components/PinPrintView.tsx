@@ -42,7 +42,7 @@ const PinPrintView = ({ pins, vesselName }: PinPrintViewProps) => {
 
     // Get data limit display
     const getDataLimitDisplay = (pin: StoredPin) => {
-        if (!pin.limitBytesTotal) return '1 GiB'
+        if (!pin.limitBytesTotal) return 'N/A'
         const gb = parseInt(pin.limitBytesTotal) / 1073741824
         return `${gb.toFixed(1)} GiB`
     }
@@ -51,18 +51,27 @@ const PinPrintView = ({ pins, vesselName }: PinPrintViewProps) => {
     const getValidityPeriod = (pin: StoredPin) => {
         const profileName = pin.profile?.toLowerCase() || ''
         
+        // If no profile, return N/A
+        if (!profileName) return 'N/A'
+        
+        // Check for specific patterns in the profile name
         if (profileName.includes('monthly')) {
             return 'Monthly'
-        } else if (profileName.includes('30d') || profileName.includes('30 d')) {
-            return '30d'
-        } else if (profileName.includes('weekly') || profileName.includes('7d') || profileName.includes('7 d')) {
-            return '7d'
-        } else if (profileName.includes('daily') || profileName.includes('1d') || profileName.includes('1 d')) {
-            return '1d'
+        } else if (profileName.includes('30d') || profileName.includes('30 d') || profileName.includes('-30d')) {
+            return '30 Days'
+        } else if (profileName.includes('weekly') || profileName.includes('7d') || profileName.includes('7 d') || profileName.includes('-weekly')) {
+            return '7 Days'
+        } else if (profileName.includes('daily') || profileName.includes('1d') || profileName.includes('1 d') || profileName.includes('-daily')) {
+            return 'Daily'
+        } else if (profileName.includes('365d') || profileName.includes('yearly') || profileName.includes('-yearly')) {
+            return '365 Days'
+        } else if (profileName.includes('general') && !profileName.includes('-')) {
+            // "General" profile without any suffix - likely yearly/long term
+            return 'Monthly'
         }
         
-        // Default to Monthly if no match
-        return 'Monthly'
+        // If no pattern matches, return the original profile name
+        return pin.profile || 'N/A'
     }
 
     return (
@@ -170,8 +179,16 @@ const PinPrintView = ({ pins, vesselName }: PinPrintViewProps) => {
                         {/* Plan Details */}
                         <div className="text-center border-t border-black pt-2">
                             <div className="font-bold text-sm text-gray-800">
-                                {getValidityPeriod(pin)}{' '}
-                                {getDataLimitDisplay(pin)}
+                                {pin.profile || pin.server ? (
+                                    <>
+                                        {getValidityPeriod(pin)}
+                                        {pin.limitBytesTotal && (
+                                            <> {getDataLimitDisplay(pin)}</>
+                                        )}
+                                    </>
+                                ) : (
+                                    'Standard Access'
+                                )}
                             </div>
                             <div className="text-xs text-gray-600 mt-0.5">
                                 Login: http://hotspot.info
