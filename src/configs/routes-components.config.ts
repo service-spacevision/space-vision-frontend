@@ -361,8 +361,20 @@ const RoutesData: RouteItem[] = [
               {
                 id: "nav_platform_mikrotik_management_hotspot_pin_generator",
                 name: "Pin Generator",
-                path: "/platform/quick-access/pin-generator",
+                path: "/platform/smartbox-management/hotspot/pin-generator",
               },
+              {
+                id: "nav_platform_mikrotik_management_hotspot_pin_list",
+                name: "All Generated Pins",
+                path: "/platform/smartbox-management/hotspot/pin-list",
+              
+              },
+              {
+                // pin printing page is not in the sidebar navigation
+                id: "nav_platform_mikrotik_management_hotspot_pin_print",
+                name: "Print Generated Pins",
+                path: "/platform/smartbox-management/hotspot/pin-generator/print",
+              }
             ],
           },
           {

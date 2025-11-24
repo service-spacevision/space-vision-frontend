@@ -270,7 +270,7 @@ const platformNavigationConfig: NavigationTree[] = [
                         subMenu: [
                             {
                                 key: 'nav_platform_mikrotik_management_hotspot_pin_generator',
-                                path: `${DASHBOARDS_PREFIX_PATH}/quick-access/pin-generator`,
+                                path: `${PLATFORM_PREFIX_PATH}/smartbox-management/hotspot/pin-generator`,
                                 title: 'Pin Generator',
                                 translateKey: 'nav.dashboard.dashboardQuickAccess.pinGenerator',
                                 icon: 'pinGenerator',
@@ -284,6 +284,23 @@ const platformNavigationConfig: NavigationTree[] = [
                                 },
                                 subMenu: [],
                             },
+                            {
+                                // All pin list navigation
+                                key: 'nav_platform_mikrotik_management_hotspot_pin_list',
+                                path: `${PLATFORM_PREFIX_PATH}/smartbox-management/hotspot/pin-list`,
+                                title: 'Pin List',
+                                translateKey: 'nav.pinGenerator.pinList',
+                                icon: 'pinList',
+                                type: NAV_ITEM_TYPE_ITEM,
+                                authority: [],
+                                meta: {
+                                    description: {
+                                        translateKey: 'nav.dashboard.quickAccess.pinListDesc',
+                                        label: 'View and manage your pin list',
+                                    },
+                                },
+                                subMenu: [],
+                            }
                         ],
                     },
                     {

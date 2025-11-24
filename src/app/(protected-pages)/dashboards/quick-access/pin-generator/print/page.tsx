@@ -95,7 +95,7 @@ function PrintPageContent() {
     }
 
     return (
-        <div className="min-h-screen bg-gray-50">
+        <div className="min-h-screen print:bg-white print:min-h-0 bg-gray-50">
             {/* Print Controls - Hidden on print */}
             <div className="print:hidden sticky top-0 z-50 bg-white border-b border-gray-200 shadow-sm">
                 <div className="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between">
@@ -130,7 +130,7 @@ function PrintPageContent() {
             </div>
 
             {/* Print Content */}
-            <div className="max-w-7xl mx-auto px-4 py-6">
+            <div className="max-w-7xl mx-auto px-4 py-6 print:p-0 print:max-w-none">
                 <PinPrintView pins={pins} vesselName={vesselName} />
             </div>
         </div>

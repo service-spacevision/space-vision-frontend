@@ -98,59 +98,53 @@ export function AddMikroTikVesselForm({
     }
 
     return (
-        <div className="min-h-screen">
-            {/* Header */}
-            <div className="text-center pb-8 mb-8 border-b border-gray-200 dark:border-gray-700">
-                <div className="w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-4">
-                    <HiOutlineServer className="text-primary text-2xl" />
+        <div className="max-h-[calc(100vh-8rem)] overflow-y-auto">
+            {/* Compact Header */}
+            {/* <div className="text-center pb-4 mb-4 border-b border-gray-200 dark:border-gray-700">
+                <div className="w-12 h-12 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-2">
+                    <HiOutlineServer className="text-primary text-xl" />
                 </div>
-                <h2 className="text-2xl font-bold text-gray-900 dark:text-gray-100 mb-2">
+                <h2 className="text-xl font-bold text-gray-900 dark:text-gray-100 mb-1">
                     Smartbox Router Configuration
                 </h2>
-                <p className="text-gray-600 dark:text-gray-400 max-w-2xl mx-auto">
-                    Configure your vessel&apos;s Smartbox router for remote
-                    management and monitoring. Ensure the router is accessible
-                    via the internet and API access is enabled.
+                <p className="text-sm text-gray-600 dark:text-gray-400 max-w-2xl mx-auto">
+                    Configure your vessel&apos;s Smartbox router for remote management and monitoring.
                 </p>
-            </div>
+            </div> */}
 
-            {/* Two Column Layout - Full Page */}
+            {/* Two Column Layout - Compact */}
             <form onSubmit={handleSubmit}>
-                <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
                     {/* Left Side - Information & Guidelines */}
-                    <div className="space-y-6">
+                    <div className="space-y-3">
                         <div>
-                            <h3 className="text-xl font-semibold text-gray-900 dark:text-gray-100 mb-4 flex items-center gap-2">
-                                <HiOutlineCog className="text-primary" />
+                            <h3 className="text-lg font-semibold text-gray-900 dark:text-gray-100 mb-2 flex items-center gap-2">
+                                <HiOutlineCog className="text-primary text-base" />
                                 Configuration Guidelines
                             </h3>
                             
                             {/* Configuration Steps Info */}
                             <Card className="border border-blue-200 dark:border-blue-800 bg-blue-50 dark:bg-blue-900/20">
-                                <div className="p-6">
-                                    <h4 className="text-base font-semibold text-blue-900 dark:text-blue-100 mb-3">
+                                <div className="p-3">
+                                    <h4 className="text-sm font-semibold text-blue-900 dark:text-blue-100 mb-2">
                                         Before you begin:
                                     </h4>
-                                    <ul className="space-y-3 text-sm text-blue-800 dark:text-blue-200">
-                                        <li className="flex items-start gap-2">
+                                    <ul className="space-y-1.5 text-xs text-blue-800 dark:text-blue-200">
+                                        <li className="flex items-start gap-1.5">
                                             <span className="text-blue-500 mt-0.5">•</span>
-                                            <span>Ensure the Smartbox router has a public IP address or is accessible via port forwarding</span>
+                                            <span>Ensure router has public IP or port forwarding</span>
                                         </li>
-                                        <li className="flex items-start gap-2">
+                                        <li className="flex items-start gap-1.5">
                                             <span className="text-blue-500 mt-0.5">•</span>
-                                            <span>API service must be enabled on the router (System → Services → API)</span>
+                                            <span>API service enabled (System → Services → API)</span>
                                         </li>
-                                        <li className="flex items-start gap-2">
+                                        <li className="flex items-start gap-1.5">
                                             <span className="text-blue-500 mt-0.5">•</span>
-                                            <span>Configure firewall rules to allow API access from our management servers</span>
+                                            <span>Firewall rules allow API access</span>
                                         </li>
-                                        <li className="flex items-start gap-2">
+                                        <li className="flex items-start gap-1.5">
                                             <span className="text-blue-500 mt-0.5">•</span>
-                                            <span>Default API port is 8728 (standard) or 8729 (SSL) - can be customized</span>
-                                        </li>
-                                        <li className="flex items-start gap-2">
-                                            <span className="text-blue-500 mt-0.5">•</span>
-                                            <span>Ensure a valid admin user with API access permissions is configured</span>
+                                            <span>Default API port: 8728 (standard) or 8729 (SSL)</span>
                                         </li>
                                     </ul>
                                 </div>
@@ -159,33 +153,31 @@ export function AddMikroTikVesselForm({
 
                         {/* Connection Test Info */}
                         <Card className="border border-gray-200 dark:border-gray-700">
-                            <div className="p-6">
-                                <div className="flex items-center gap-3 mb-4">
-                                    <HiOutlineCheckCircle className="text-green-500 text-xl" />
-                                    <h4 className="text-base font-semibold text-gray-900 dark:text-gray-100">
+                            <div className="p-3">
+                                <div className="flex items-center gap-2 mb-2">
+                                    <HiOutlineCheckCircle className="text-green-500 text-base" />
+                                    <h4 className="text-sm font-semibold text-gray-900 dark:text-gray-100">
                                         Connection Verification
                                     </h4>
                                 </div>
 
-                                <div className="space-y-3">
-                                    <p className="text-sm text-gray-600 dark:text-gray-400">
-                                        After submitting the form, we&apos;ll automatically test the
-                                        connection to your Smartbox router to ensure everything is
-                                        configured correctly.
+                                <div className="space-y-2">
+                                    <p className="text-xs text-gray-600 dark:text-gray-400">
+                                        Connection will be tested automatically after submission.
                                     </p>
                                     
-                                    <div className="bg-gray-50 dark:bg-gray-800 rounded-lg p-4 space-y-2">
-                                        <div className="flex items-center gap-2 text-sm text-gray-700 dark:text-gray-300">
-                                            <div className="w-2 h-2 bg-green-400 rounded-full"></div>
-                                            <span>Connection test will run automatically</span>
+                                    <div className="bg-gray-50 dark:bg-gray-800 rounded p-2 space-y-1">
+                                        <div className="flex items-center gap-1.5 text-xs text-gray-700 dark:text-gray-300">
+                                            <div className="w-1.5 h-1.5 bg-green-400 rounded-full"></div>
+                                            <span>Connection test</span>
                                         </div>
-                                        <div className="flex items-center gap-2 text-sm text-gray-700 dark:text-gray-300">
-                                            <div className="w-2 h-2 bg-blue-400 rounded-full"></div>
-                                            <span>API accessibility will be verified</span>
+                                        <div className="flex items-center gap-1.5 text-xs text-gray-700 dark:text-gray-300">
+                                            <div className="w-1.5 h-1.5 bg-blue-400 rounded-full"></div>
+                                            <span>API verification</span>
                                         </div>
-                                        <div className="flex items-center gap-2 text-sm text-gray-700 dark:text-gray-300">
-                                            <div className="w-2 h-2 bg-purple-400 rounded-full"></div>
-                                            <span>Router information will be retrieved</span>
+                                        <div className="flex items-center gap-1.5 text-xs text-gray-700 dark:text-gray-300">
+                                            <div className="w-1.5 h-1.5 bg-purple-400 rounded-full"></div>
+                                            <span>Router info retrieval</span>
                                         </div>
                                     </div>
                                 </div>
@@ -194,26 +186,26 @@ export function AddMikroTikVesselForm({
 
                         {/* Additional Info */}
                         <Card className="border border-gray-200 dark:border-gray-700">
-                            <div className="p-6">
-                                <div className="flex items-center gap-3 mb-4">
-                                    <HiOutlineGlobeAlt className="text-orange-500 text-xl" />
-                                    <h4 className="text-base font-semibold text-gray-900 dark:text-gray-100">
+                            <div className="p-3">
+                                <div className="flex items-center gap-2 mb-2">
+                                    <HiOutlineGlobeAlt className="text-orange-500 text-base" />
+                                    <h4 className="text-sm font-semibold text-gray-900 dark:text-gray-100">
                                         Network Requirements
                                     </h4>
                                 </div>
 
-                                <div className="space-y-2 text-sm text-gray-600 dark:text-gray-400">
-                                    <p className="flex items-start gap-2">
+                                <div className="space-y-1 text-xs text-gray-600 dark:text-gray-400">
+                                    <p className="flex items-start gap-1.5">
                                         <span className="text-orange-500 mt-0.5">→</span>
-                                        <span>The router must be reachable from the internet</span>
+                                        <span>Router must be internet-reachable</span>
                                     </p>
-                                    <p className="flex items-start gap-2">
+                                    <p className="flex items-start gap-1.5">
                                         <span className="text-orange-500 mt-0.5">→</span>
-                                        <span>Static IP or Dynamic DNS recommended for reliability</span>
+                                        <span>Static IP or Dynamic DNS recommended</span>
                                     </p>
-                                    <p className="flex items-start gap-2">
+                                    <p className="flex items-start gap-1.5">
                                         <span className="text-orange-500 mt-0.5">→</span>
-                                        <span>SSL/TLS encryption is highly recommended for production</span>
+                                        <span>SSL/TLS encryption recommended</span>
                                     </p>
                                 </div>
                             </div>
@@ -221,25 +213,25 @@ export function AddMikroTikVesselForm({
                     </div>
 
                     {/* Right Side - Form Inputs */}
-                    <div className="space-y-6">
+                    <div className="space-y-3">
                         <div>
-                            <h3 className="text-xl font-semibold text-gray-900 dark:text-gray-100 mb-4 flex items-center gap-2">
-                                <HiOutlineServer className="text-primary" />
+                            <h3 className="text-lg font-semibold text-gray-900 dark:text-gray-100 mb-2 flex items-center gap-2">
+                                <HiOutlineServer className="text-primary text-base" />
                                 Vessel Configuration
                             </h3>
 
                             {/* Vessel Information */}
-                            <Card className="border border-gray-200 dark:border-gray-700 mb-6">
-                                <div className="p-6">
-                                    <div className="flex items-center gap-3 mb-4">
-                                        <HiOutlineCheckCircle className="text-gray-400 text-lg" />
-                                        <h4 className="text-base font-medium text-gray-900 dark:text-gray-100">
+                            <Card className="border border-gray-200 dark:border-gray-700 mb-3">
+                                <div className="p-3">
+                                    <div className="flex items-center gap-2 mb-2">
+                                        <HiOutlineCheckCircle className="text-gray-400 text-base" />
+                                        <h4 className="text-sm font-medium text-gray-900 dark:text-gray-100">
                                             Vessel Information
                                         </h4>
                                     </div>
 
                                     <div>
-                                        <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                                        <label className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">
                                             Vessel Name *
                                         </label>
                                         <Input
@@ -254,33 +246,33 @@ export function AddMikroTikVesselForm({
                                             }
                                             invalid={!!errors.vesselName}
                                             disabled={loading}
-                                            className="w-full"
+                                            className="w-full text-sm"
                                         />
                                         {errors.vesselName && (
-                                            <p className="text-red-500 text-xs mt-1">
+                                            <p className="text-red-500 text-xs mt-0.5">
                                                 {errors.vesselName}
                                             </p>
                                         )}
-                                        <p className="text-xs text-gray-500 mt-1">
-                                            This will be used to identify the vessel in the system
+                                        <p className="text-xs text-gray-500 mt-0.5">
+                                            Used to identify the vessel in the system
                                         </p>
                                     </div>
                                 </div>
                             </Card>
 
                             {/* Network Configuration */}
-                            <Card className="border border-gray-200 dark:border-gray-700 mb-6">
-                                <div className="p-6">
-                                    <div className="flex items-center gap-3 mb-4">
-                                        <HiOutlineGlobeAlt className="text-gray-400 text-lg" />
-                                        <h4 className="text-base font-medium text-gray-900 dark:text-gray-100">
+                            <Card className="border border-gray-200 dark:border-gray-700 mb-3">
+                                <div className="p-3">
+                                    <div className="flex items-center gap-2 mb-2">
+                                        <HiOutlineGlobeAlt className="text-gray-400 text-base" />
+                                        <h4 className="text-sm font-medium text-gray-900 dark:text-gray-100">
                                             Network Configuration
                                         </h4>
                                     </div>
 
-                                    <div className="space-y-4">
+                                    <div className="space-y-3">
                                         <div>
-                                            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                                            <label className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">
                                                 Router IP Address *
                                             </label>
                                             <Input
@@ -295,21 +287,21 @@ export function AddMikroTikVesselForm({
                                                 }
                                                 invalid={!!errors.routerIp}
                                                 disabled={true}
-                                                className="w-full"
+                                                className="w-full text-sm"
                                                 
                                             />
                                             {errors.routerIp && (
-                                                <p className="text-red-500 text-xs mt-1">
+                                                <p className="text-red-500 text-xs mt-0.5">
                                                     {errors.routerIp}
                                                 </p>
                                             )}
-                                            <p className="text-xs text-gray-500 mt-1">
-                                                The public IP address or hostname of the Smartbox router
+                                            <p className="text-xs text-gray-500 mt-0.5">
+                                                Public IP or hostname of the router
                                             </p>
                                         </div>
 
                                         <div>
-                                            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                                            <label className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">
                                                 API Port *
                                             </label>
                                             <Input
@@ -324,17 +316,17 @@ export function AddMikroTikVesselForm({
                                                 }
                                                 invalid={!!errors.apiPort}
                                                 disabled={loading}
-                                                className="w-full"
+                                                className="w-full text-sm"
                                                 min="1"
                                                 max="65535"
                                             />
                                             {errors.apiPort && (
-                                                <p className="text-red-500 text-xs mt-1">
+                                                <p className="text-red-500 text-xs mt-0.5">
                                                     {errors.apiPort}
                                                 </p>
                                             )}
-                                            <p className="text-xs text-gray-500 mt-1">
-                                                Port for Smartbox API access (default: 8728 standard, 8729 SSL)
+                                            <p className="text-xs text-gray-500 mt-0.5">
+                                                Default: 8728 (standard), 8729 (SSL)
                                             </p>
                                         </div>
                                     </div>
@@ -342,13 +334,13 @@ export function AddMikroTikVesselForm({
                             </Card>
 
                             {/* Form Actions */}
-                            <div className="flex flex-col sm:flex-row gap-3">
+                            <div className="flex flex-col sm:flex-row gap-2">
                                 <Button
                                     type="submit"
                                     variant="solid"
                                     loading={loading}
                                     disabled={loading}
-                                    className="flex-1"
+                                    className="flex-1 text-sm py-2"
                                 >
                                     {loading ? 'Adding Vessel...' : 'Add Vessel'}
                                 </Button>
@@ -358,7 +350,7 @@ export function AddMikroTikVesselForm({
                                     variant="plain"
                                     onClick={resetForm}
                                     disabled={loading}
-                                    className="flex-1 text-gray-600 hover:text-gray-900 dark:text-gray-400 dark:hover:text-gray-100"
+                                    className="flex-1 text-sm py-2 text-gray-600 hover:text-gray-900 dark:text-gray-400 dark:hover:text-gray-100"
                                 >
                                     Reset Form
                                 </Button>
@@ -366,11 +358,11 @@ export function AddMikroTikVesselForm({
 
                             {/* Success Message */}
                             {submitted && Object.keys(errors).length === 0 && !loading && (
-                                <div className="bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-lg p-4 mt-4">
-                                    <div className="flex items-center gap-2">
-                                        <HiOutlineCheckCircle className="text-green-500 text-lg" />
-                                        <p className="text-green-800 dark:text-green-200 font-medium">
-                                            Vessel added successfully! Processing your request...
+                                <div className="bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-lg p-2 mt-2">
+                                    <div className="flex items-center gap-1.5">
+                                        <HiOutlineCheckCircle className="text-green-500 text-base" />
+                                        <p className="text-green-800 dark:text-green-200 font-medium text-xs">
+                                            Vessel added successfully! Processing...
                                         </p>
                                     </div>
                                 </div>
