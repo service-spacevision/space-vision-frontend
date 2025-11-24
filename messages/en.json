@@ -74,7 +74,9 @@
             "pinGenerator" : "Pin Generator",
             "generatePin" : "Generate Pin",
             "pinGeneratorDesc" : "Generate and manage pins",
-            "generatePinDesc" : "Generate new pins"
+            "generatePinDesc" : "Generate new pins",
+            "pinList" : "Pin List",
+            "pinListDesc" : "List of all generated pins"
         },
         "accessControl" : {
             "accessControl" : "Access Control",

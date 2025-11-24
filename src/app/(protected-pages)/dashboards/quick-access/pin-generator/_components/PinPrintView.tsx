@@ -17,9 +17,9 @@ const PinPrintView = ({ pins, vesselName }: PinPrintViewProps) => {
             if (canvas) {
                 const loginUrl = `http://hotspot.info/login?username=${pin.username}&password=${pin.password}`
                 QRCode.toCanvas(canvas, loginUrl, {
-                    width: 100,
+                    width: 70,
                     margin: 0,
-                    errorCorrectionLevel: 'H',
+                    errorCorrectionLevel: 'M',
                     color: {
                         dark: '#000000',  // Black for QR dots
                         light: '#ffffff'  // White background
@@ -78,88 +78,111 @@ const PinPrintView = ({ pins, vesselName }: PinPrintViewProps) => {
         <div className="print-container">
             <style jsx global>{`
                 @media print {
+                    * {
+                        -webkit-print-color-adjust: exact !important;
+                        print-color-adjust: exact !important;
+                    }
+                    
+                    html, body {
+                        height: auto;
+                        overflow: visible;
+                        margin: 0;
+                        padding: 0;
+                        background: white !important;
+                    }
+                    
                     body * {
                         visibility: hidden;
                     }
+                    
                     .print-container,
                     .print-container * {
                         visibility: visible;
                     }
+                    
                     .print-container {
                         position: absolute;
                         left: 0;
                         top: 0;
                         width: 100%;
+                        background: white !important;
                     }
+                    
                     @page {
                         size: A4;
-                        margin: 10mm;
+                        margin: 6mm;
                     }
-                }
-
-                .pin-voucher {
-                    break-inside: avoid;
-                    page-break-inside: avoid;
+                    
+                    /* Reduce spacing in print */
+                    .print-header {
+                        margin-bottom: 0.5rem !important;
+                        padding-bottom: 0.25rem !important;
+                    }
+                    
+                    .pin-voucher {
+                        break-inside: avoid;
+                        page-break-inside: avoid;
+                    }
                 }
             `}</style>
 
             {/* Header - only on first page */}
-            <div className="text-center mb-6 pb-4 border-b-2 border-gray-300">
-                <h1 className="text-2xl font-bold text-gray-800">
+            <div className="print-header text-center mb-2 pb-1 border-b border-gray-300">
+                <h1 className="text-lg font-bold text-gray-800">
                     {vesselName
                         ? `${vesselName} - Access Vouchers`
                         : 'Access Vouchers'}
                 </h1>
-                <p className="text-sm text-gray-600 mt-1">
+                <p className="text-[10px] text-gray-600 mt-0.5">
                     Generated: {formatDate(new Date())}
                 </p>
             </div>
 
-            {/* Vouchers Grid - 3 columns */}
-            <div className="grid grid-cols-3 gap-3">
+            {/* Vouchers Grid - 4 columns for 16 pins */}
+            <div className="grid grid-cols-3 gap-1.5">
                 {pins.map((pin, index) => (
                     <div
                         key={pin.id}
-                        className="pin-voucher border-2 border-black rounded-xl p-3 bg-white"
+                        className="pin-voucher border-2 border-black rounded-lg p-1.5 bg-white"
                     >
                         {/* Header: Logo and Voucher Number */}
-                        <div className="flex justify-between items-start">
-                            <div className="flex items-center mb-3">
+                        <div className="flex justify-between items-start mb-1">
+                            <div className="flex items-center">
                                 <img
                                     src="/img/logo/space-vision-logo-dark-full.png"
                                     alt="Space Vision Logo"
-                                    className="h-20 w-auto"
+                                    className="h-10 w-auto"
                                 />
                             </div>
-                            <div className="text-xs font-bold text-gray-600">
+                            <div className="text-[9px] font-bold text-gray-600">
                                 [{index + 1}]
                             </div>
                         </div>
 
                         {/* Brand Name - Center */}
-                        <div className="text-center mb-3">
-                            <div className="font-bold text-lg text-gray-800">
+                        <div className="text-center mb-1">
+                            <div className="font-bold text-xs text-gray-800">
                                 Space Vision
                             </div>
                         </div>
 
                         {/* Credentials and QR Code - Side by Side */}
-                        <div className="flex gap-2 mb-3">
+                        <div className="flex gap-1 mb-1">
                             {/* Credentials - Left Side */}
-                            <div className="flex-1 space-y-2">
+                            <div className="flex-1 space-y-1">
                                 <div>
-                                    <div className="text-xs text-gray-600 font-medium mb-0.5">
+                                    <div className="text-[8px] text-gray-600 font-medium mb-0.5">
                                         Username
                                     </div>
-                                    <div className="bg-white border border-black rounded px-2 py-1 text-center font-mono text-xs font-bold text-gray-800">
+                                    <div className="bg-white border border-black rounded px-1 py-0.5 text-center font-mono text-[9px] font-bold text-gray-800">
                                         {pin.username}
                                     </div>
                                 </div>
                                 <div>
-                                    <div className="text-xs text-gray-600 font-medium mb-0.5">
+                                    <div className="text-[8px] text-gray-600 font-medium mb-0.5">
                                         Password
                                     </div>
-                                    <div className="bg-white border border-black rounded px-2 py-1 text-center font-mono text-xs font-bold text-gray-800">
+                                    <div className="bg-white border border-black rounded px-1 py-0.5 text-center font-mono text-[9px] font-bold text-gray-800">
                                         {pin.password}
                                     </div>
                                 </div>
@@ -167,7 +190,7 @@ const PinPrintView = ({ pins, vesselName }: PinPrintViewProps) => {
 
                             {/* QR Code - Right Side */}
                             <div className="flex items-center">
-                                <div className="bg-white rounded-lg p-1.5 border-2 border-black shadow-sm">
+                                <div className="bg-white rounded p-0.5 border border-black shadow-sm">
                                     <canvas
                                         id={`qr-${index}`}
                                         className="rounded"
@@ -177,8 +200,8 @@ const PinPrintView = ({ pins, vesselName }: PinPrintViewProps) => {
                         </div>
 
                         {/* Plan Details */}
-                        <div className="text-center border-t border-black pt-2">
-                            <div className="font-bold text-sm text-gray-800">
+                        <div className="text-center border-t border-black pt-1">
+                            <div className="font-bold text-[10px] text-gray-800">
                                 {pin.profile || pin.server ? (
                                     <>
                                         {getValidityPeriod(pin)}
@@ -190,20 +213,12 @@ const PinPrintView = ({ pins, vesselName }: PinPrintViewProps) => {
                                     'Standard Access'
                                 )}
                             </div>
-                            <div className="text-xs text-gray-600 mt-0.5">
-                                Login: http://hotspot.info
+                            <div className="text-[8px] text-gray-600 mt-0.5">
+                                Login: hotspot.info
                             </div>
                         </div>
                     </div>
                 ))}
-            </div>
-
-            {/* Footer */}
-            <div className="mt-6 pt-4 border-t border-gray-300 text-center text-xs text-gray-500">
-                <p>
-                    Please keep your credentials secure. Do not share with
-                    others.
-                </p>
             </div>
         </div>
     )

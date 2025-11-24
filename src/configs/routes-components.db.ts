@@ -180,6 +180,27 @@ export const data = [
         description: 'Hotspot PIN generator page under Mikrotik management navigation',
     },
     {
+        // All Pins
+        name: 'nav_platform_mikrotik_management_hotspot_pin_list',
+        resource: 'All Generated Pins',
+        action: 'view',
+        scope: 'organization',
+        category: 'navigation',
+        section: 'organization',
+        description: 'All generated pins page under hotspot PIN generator navigation',
+    },
+    {
+        // Pin print
+        name: 'nav_platform_mikrotik_management_hotspot_pin_print',
+        resource: 'Print Generated Pins',
+        action: 'view',
+        scope: 'organization',
+        category: 'navigation',
+        section: 'organization',
+        description: 'Print generated pins page under hotspot PIN generator navigation',
+
+    },
+    {
         name: 'nav_platform_mikrotik_management_firewall',
         resource: 'Platform Firewall',
         action: 'view',
