@@ -81,6 +81,13 @@ export default function Page() {
                     JSON.stringify(generatedPins),
                 )
                 sessionStorage.setItem('printVessel', data.vesselName)
+                sessionStorage.setItem('printNumberOfPins', numberOfPins.toString())
+                // Store data limit in GB if available
+                if (data.type === 'mikrotik' && limitBytesTotal) {
+                    sessionStorage.setItem('printDataLimit', limitBytesTotal.toString())
+                } else {
+                    sessionStorage.removeItem('printDataLimit')
+                }
 
                 // Open print page in new tab
                 window.open(

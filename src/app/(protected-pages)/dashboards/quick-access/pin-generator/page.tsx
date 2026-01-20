@@ -106,6 +106,13 @@ export default function Page() {
                 const generatedPins = transformPinDataArrayToStoredPins(response.data)
                 sessionStorage.setItem('printPins', JSON.stringify(generatedPins))
                 sessionStorage.setItem('printVessel', data.vesselName)
+                sessionStorage.setItem('printNumberOfPins', data.numberOfPins.toString())
+                // Store data limit in GB if available
+                if (data.type === 'mikrotik' && data.limitBytesTotal) {
+                    sessionStorage.setItem('printDataLimit', data.limitBytesTotal.toString())
+                } else {
+                    sessionStorage.removeItem('printDataLimit')
+                }
                 
                 // Open print page in new tab
                 window.open('/dashboards/quick-access/pin-generator/print', '_blank')

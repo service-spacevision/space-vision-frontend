@@ -174,7 +174,7 @@ const PinPrintView = ({ pins, vesselName }: PinPrintViewProps) => {
                                     <div className="text-[8px] text-gray-600 font-medium mb-0.5">
                                         Username
                                     </div>
-                                    <div className="bg-white border border-black rounded px-1 py-0.5 text-center font-mono text-[9px] font-bold text-gray-800">
+                                    <div className="bg-white border border-black rounded px-1 py-0.5 text-center text-[9px] font-bold text-gray-800" style={{ fontFamily: '"Times New Roman", Times, serif' }}>
                                         {pin.username}
                                     </div>
                                 </div>
@@ -182,7 +182,7 @@ const PinPrintView = ({ pins, vesselName }: PinPrintViewProps) => {
                                     <div className="text-[8px] text-gray-600 font-medium mb-0.5">
                                         Password
                                     </div>
-                                    <div className="bg-white border border-black rounded px-1 py-0.5 text-center font-mono text-[9px] font-bold text-gray-800">
+                                    <div className="bg-white border border-black rounded px-1 py-0.5 text-center text-[9px] font-bold text-gray-800" style={{ fontFamily: '"Times New Roman", Times, serif' }}>
                                         {pin.password}
                                     </div>
                                 </div>

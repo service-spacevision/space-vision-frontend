@@ -92,6 +92,9 @@ const PinTable = ({
         // Store in sessionStorage
         sessionStorage.setItem('printPins', JSON.stringify(selectedPinsData))
         sessionStorage.setItem('printVessel', selectedPinsData[0]?.vesselName || '')
+        // Clear numberOfPins and dataLimit since these are selected pins (not from generation)
+        sessionStorage.removeItem('printNumberOfPins')
+        sessionStorage.removeItem('printDataLimit')
         
         // Open in new tab
         window.open('/dashboards/quick-access/pin-generator/print', '_blank')

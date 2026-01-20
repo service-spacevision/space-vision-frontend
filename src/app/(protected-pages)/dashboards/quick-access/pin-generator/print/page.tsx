@@ -49,7 +49,28 @@ function PrintPageContent() {
         if (pins.length > 0) {
             const timestamp = new Date().toISOString().split('T')[0] // YYYY-MM-DD
             const vesselPart = vesselName ? `${vesselName.replace(/[^a-zA-Z0-9]/g, '_')}_` : ''
-            document.title = `${vesselPart}Access_Vouchers_${timestamp}_${pins.length}_PINs`
+            
+            // Get numberOfPins and dataLimit from sessionStorage
+            const numberOfPins = sessionStorage.getItem('printNumberOfPins')
+            const dataLimitGB = sessionStorage.getItem('printDataLimit')
+            
+            // Build filename parts
+            const parts = [vesselPart.slice(0, -1)] // Remove trailing underscore
+            
+            if (numberOfPins) {
+                parts.push(`${numberOfPins}_PINs`)
+            } else {
+                // If no numberOfPins, this is from table selection
+                parts.push(`${pins.length}_PINs`)
+            }
+            
+            if (dataLimitGB) {
+                parts.push(`${dataLimitGB}GB`)
+            }
+            
+            parts.push(timestamp)
+            
+            document.title = parts.filter(Boolean).join('_')
         }
     }, [pins, vesselName])
 
@@ -61,6 +82,8 @@ function PrintPageContent() {
         // Clear sessionStorage
         sessionStorage.removeItem('printPins')
         sessionStorage.removeItem('printVessel')
+        sessionStorage.removeItem('printNumberOfPins')
+        sessionStorage.removeItem('printDataLimit')
         
         // Close the tab if it was opened in a new tab
         // Otherwise, navigate back
