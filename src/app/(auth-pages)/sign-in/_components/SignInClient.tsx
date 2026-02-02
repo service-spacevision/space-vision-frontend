@@ -19,9 +19,9 @@ const SignInClient = () => {
         setSubmitting(true)
 
         signInMutation.mutate(
-            { 
-                credentials: values, 
-                callbackUrl: callbackUrl || undefined 
+            {
+                credentials: values,
+                callbackUrl: callbackUrl || undefined,
             },
             {
                 onError: (error) => {
@@ -30,8 +30,8 @@ const SignInClient = () => {
                 },
                 onSuccess: () => {
                     setSubmitting(false)
-                }
-            }
+                },
+            },
         )
     }
 

@@ -4,7 +4,9 @@ import ApiService from '@/services/ApiService'
 import type { 
     GetVesselsParams,
     GetVesselsResponse,
-    AddVesselFormData
+    AddVesselFormData,
+    UpdateVesselFormData,
+    SubscriptionPlan
 } from '../types'
 
 export async function apiGetVessels(
@@ -22,6 +24,14 @@ export async function apiGetVessels(
     })
 }
 
+export async function apiGetAllVessels(): Promise<GetVesselsResponse> {
+    return ApiService.fetchDataWithAxios<GetVesselsResponse>({
+        url: '/api/vessels/',
+        method: 'get',
+        params: { all: true },
+    })
+}
+
 export async function apiCreateVessel(
     data: AddVesselFormData
 ): Promise<{ success: boolean; message: string; data: unknown }> {
@@ -34,10 +44,10 @@ export async function apiCreateVessel(
 
 export async function apiUpdateVessel(
     id: number,
-    data: Partial<AddVesselFormData>
+    data: Partial<UpdateVesselFormData>
 ): Promise<{ success: boolean; message: string; data: unknown }> {
-    return ApiService.fetchDataWithAxios<{ success: boolean; message: string; data: unknown }, Partial<AddVesselFormData>>({
-        url: `/api/vessels/${id}`,
+    return ApiService.fetchDataWithAxios<{ success: boolean; message: string; data: unknown }, Partial<UpdateVesselFormData>>({
+        url: `/api/vessels?id=${id}`,
         method: 'put',
         data,
     })
@@ -47,7 +57,7 @@ export async function apiDeleteVessel(
     id: number
 ): Promise<{ success: boolean; message: string }> {
     return ApiService.fetchDataWithAxios<{ success: boolean; message: string }>({
-        url: `/api/vessels/${id}`,
+        url: `/api/vessels?id=${id}`,
         method: 'delete',
     })
 }
@@ -59,5 +69,12 @@ export async function apiGetVesselsByGroup(
         url: '/api/vessels/group',
         method: 'get',
         params: { groupId },
+    })
+}
+
+export async function apiGetSubscriptionPlans(): Promise<{ success: boolean; message: string; data: SubscriptionPlan[] }> {
+    return ApiService.fetchDataWithAxios<{ success: boolean; message: string; data: SubscriptionPlan[] }>({
+        url: '/api/subscription-plans',
+        method: 'get',
     })
 }

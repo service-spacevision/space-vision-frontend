@@ -1,18 +1,21 @@
 'use client'
 
 import { useState, useRef } from 'react'
-import Avatar from '@/components/ui/Avatar'
+// import Avatar from '@/components/ui/Avatar'
 import Button from '@/components/ui/Button'
 import Input from '@/components/ui/Input'
 import ConfirmDialog from '@/components/shared/ConfirmDialog'
 import { Form, FormItem } from '@/components/ui/Form'
-import classNames from '@/utils/classNames'
-import sleep from '@/utils/sleep'
-import isLastChild from '@/utils/isLastChild'
+// import classNames from '@/utils/classNames'
+// import sleep from '@/utils/sleep'
+// import isLastChild from '@/utils/isLastChild'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm, Controller } from 'react-hook-form'
 import { z } from 'zod'
 import type { ZodType } from 'zod'
+import { useChangePassword } from '@/hooks/api/useUserProfile'
+import { HiEyeSlash } from 'react-icons/hi2'
+import { HiEye } from 'react-icons/hi'
 
 type PasswordSchema = {
     currentPassword: string
@@ -20,26 +23,26 @@ type PasswordSchema = {
     confirmNewPassword: string
 }
 
-const authenticatorList = [
-    {
-        label: 'Google Authenticator',
-        value: 'googleAuthenticator',
-        img: '/img/others/google.png',
-        desc: 'Using Google Authenticator app generates time-sensitive codes for secure logins.',
-    },
-    {
-        label: 'Okta Verify',
-        value: 'oktaVerify',
-        img: '/img/others/okta.png',
-        desc: 'Receive push notifications from Okta Verify app on your phone for quick login approval.',
-    },
-    {
-        label: 'E Mail verification',
-        value: 'emailVerification',
-        img: '/img/others/email.png',
-        desc: 'Unique codes sent to email for confirming logins.',
-    },
-]
+// const authenticatorList = [
+//     {
+//         label: 'Google Authenticator',
+//         value: 'googleAuthenticator',
+//         img: '/img/others/google.png',
+//         desc: 'Using Google Authenticator app generates time-sensitive codes for secure logins.',
+//     },
+//     {
+//         label: 'Okta Verify',
+//         value: 'oktaVerify',
+//         img: '/img/others/okta.png',
+//         desc: 'Receive push notifications from Okta Verify app on your phone for quick login approval.',
+//     },
+//     {
+//         label: 'E Mail verification',
+//         value: 'emailVerification',
+//         img: '/img/others/email.png',
+//         desc: 'Unique codes sent to email for confirming logins.',
+//     },
+// ]
 
 const validationSchema: ZodType<PasswordSchema> = z
     .object({
@@ -59,29 +62,43 @@ const validationSchema: ZodType<PasswordSchema> = z
     })
 
 const SettingsSecurity = () => {
-    const [selected2FaType, setSelected2FaType] = useState(
-        'googleAuthenticator',
-    )
+    // const [selected2FaType, setSelected2FaType] = useState(
+    //     'googleAuthenticator',
+    // )
     const [confirmationOpen, setConfirmationOpen] = useState(false)
-    const [isSubmitting, setIsSubmitting] = useState(false)
+    const [showCurrentPassword, setShowCurrentPassword] = useState(false)
+    const [showNewPassword, setShowNewPassword] = useState(false)
+    const [showConfirmPassword, setShowConfirmPassword] = useState(false)
 
     const formRef = useRef<HTMLFormElement>(null)
+    const changePasswordMutation = useChangePassword()
 
     const {
         getValues,
         handleSubmit,
         formState: { errors },
         control,
+        reset,
     } = useForm<PasswordSchema>({
         resolver: zodResolver(validationSchema),
     })
 
     const handlePostSubmit = async () => {
-        setIsSubmitting(true)
-        await sleep(1000)
-        console.log('getValues', getValues())
-        setConfirmationOpen(false)
-        setIsSubmitting(false)
+        const formData = getValues()
+        
+        try {
+            await changePasswordMutation.mutateAsync({
+                currentPassword: formData.currentPassword,
+                newPassword: formData.newPassword,
+            })
+            
+            // Reset form and close dialog on success
+            reset()
+            setConfirmationOpen(false)
+        } catch (error) {
+            // Error is handled by the mutation's onError callback
+            console.error('Password change failed:', error)
+        }
     }
 
     const onSubmit = async () => {
@@ -111,12 +128,25 @@ const SettingsSecurity = () => {
                         name="currentPassword"
                         control={control}
                         render={({ field }) => (
-                            <Input
-                                type="password"
-                                autoComplete="off"
-                                placeholder="•••••••••"
-                                {...field}
-                            />
+                            <div className="relative">
+                                <Input
+                                    type={showCurrentPassword ? "text" : "password"}
+                                    autoComplete="off"
+                                    placeholder="•••••••••"
+                                    {...field}
+                                />
+                                <button
+                                    type="button"
+                                    className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-500 hover:text-gray-700"
+                                    onClick={() => setShowCurrentPassword(!showCurrentPassword)}
+                                >
+                                    {showCurrentPassword ? (
+                                        <HiEyeSlash className="h-5 w-5" />
+                                    ) : (
+                                        <HiEye className="h-5 w-5" />
+                                    )}
+                                </button>
+                            </div>
                         )}
                     />
                 </FormItem>
@@ -129,12 +159,25 @@ const SettingsSecurity = () => {
                         name="newPassword"
                         control={control}
                         render={({ field }) => (
-                            <Input
-                                type="password"
-                                autoComplete="off"
-                                placeholder="•••••••••"
-                                {...field}
-                            />
+                            <div className="relative">
+                                <Input
+                                    type={showNewPassword ? "text" : "password"}
+                                    autoComplete="off"
+                                    placeholder="•••••••••"
+                                    {...field}
+                                />
+                                <button
+                                    type="button"
+                                    className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-500 hover:text-gray-700"
+                                    onClick={() => setShowNewPassword(!showNewPassword)}
+                                >
+                                    {showNewPassword ? (
+                                        <HiEyeSlash className="h-5 w-5" />
+                                    ) : (
+                                        <HiEye className="h-5 w-5" />
+                                    )}
+                                </button>
+                            </div>
                         )}
                     />
                 </FormItem>
@@ -147,12 +190,25 @@ const SettingsSecurity = () => {
                         name="confirmNewPassword"
                         control={control}
                         render={({ field }) => (
-                            <Input
-                                type="password"
-                                autoComplete="off"
-                                placeholder="•••••••••"
-                                {...field}
-                            />
+                            <div className="relative">
+                                <Input
+                                    type={showConfirmPassword ? "text" : "password"}
+                                    autoComplete="off"
+                                    placeholder="•••••••••"
+                                    {...field}
+                                />
+                                <button
+                                    type="button"
+                                    className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-500 hover:text-gray-700"
+                                    onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                                >
+                                    {showConfirmPassword ? (
+                                        <HiEyeSlash className="h-5 w-5" />
+                                    ) : (
+                                        <HiEye className="h-5 w-5" />
+                                    )}
+                                </button>
+                            </div>
                         )}
                     />
                 </FormItem>
@@ -167,7 +223,7 @@ const SettingsSecurity = () => {
                 type="warning"
                 title="Update password"
                 confirmButtonProps={{
-                    loading: isSubmitting,
+                    loading: changePasswordMutation.isPending,
                     onClick: handlePostSubmit,
                 }}
                 onClose={() => setConfirmationOpen(false)}
@@ -176,7 +232,7 @@ const SettingsSecurity = () => {
             >
                 <p>Are you sure you want to change your password?</p>
             </ConfirmDialog>
-            <div className="mb-8">
+            {/* <div className="mb-8">
                 <h4>2-Step verification</h4>
                 <p>
                     Your account holds great value to hackers. Enable two-step
@@ -234,7 +290,7 @@ const SettingsSecurity = () => {
                         </div>
                     ))}
                 </div>
-            </div>
+            </div> */}
         </div>
     )
 }

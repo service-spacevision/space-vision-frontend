@@ -1,21 +1,21 @@
 'use client'
 
 import { Card } from '@/components/ui/Card'
-import type { StarlinkUsageItem } from '../types'
+import type { KitDataItem } from '../types'
 
 interface UsageStatsProps {
-    data: StarlinkUsageItem[]
+    data: KitDataItem[]
 }
 
 // Calculate statistics from API data
-const calculateStats = (data: StarlinkUsageItem[]) => {
-    const uniqueKits = new Set(data.map(item => item.kitNumber))
-    const uniqueVessels = new Set(data.map(item => item.vesselName).filter(Boolean))
+const calculateStats = (data: KitDataItem[]) => {
+    const uniqueKits = new Set(data.map(item => item.vesselkit_number))
+    const uniqueVessels = new Set(data.map(item => item.vessel_name).filter(Boolean))
     
     return data.reduce((totals, item) => ({
-        totalPriority: totals.totalPriority + item.mobilePriorityGb,
-        totalStandard: totals.totalStandard + item.standardGb,
-        totalCombined: totals.totalCombined + item.mobilePriorityGb + item.standardGb,
+        totalPriority: totals.totalPriority + item.totalPriorityGB,
+        totalStandard: totals.totalStandard + item.totalStandardGB,
+        totalCombined: totals.totalCombined + item.totalPriorityGB + item.totalStandardGB,
         kitCount: uniqueKits.size,
         vesselCount: uniqueVessels.size
     }), {

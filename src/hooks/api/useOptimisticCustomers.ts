@@ -42,6 +42,7 @@ export const useOptimisticUpdateCustomer = () => {
             // Optimistically update the cache
             queryClient.setQueriesData(
                 { queryKey: customerKeys.lists() },
+                // eslint-disable-next-line @typescript-eslint/no-explicit-any
                 (old: any) => {
                     if (!old?.list) return old
                     
@@ -96,6 +97,7 @@ export const useOptimisticDeleteCustomer = () => {
             // Optimistically remove the customer
             queryClient.setQueriesData(
                 { queryKey: customerKeys.lists() },
+                // eslint-disable-next-line @typescript-eslint/no-explicit-any
                 (old: any) => {
                     if (!old?.list) return old
                     

@@ -41,11 +41,20 @@ export interface KitDataSeries {
 export interface KitDataItem {
     id: number
     vessel_name: string
+    group_name: string
     vesselkit_number: string
     startDate: number
     endDate: number
     totalPriorityGB: number
     totalStandardGB: number
+    currentMonthUsage: number
+    chargebeeSubscriptionId: string
+    usageLimitGB: number | null
+    subscription_plan: string | null
+    publicIP_Enabled: boolean | null
+    createdAt: string | null
+    updatedAt: string | null
+    combinedGB: number
     series: KitDataSeries[]
     range: string[]
 }
@@ -86,6 +95,7 @@ export interface FilterOptions {
     endDate?: Date | null
     page?: number
     pageSize?: number
+    search?: string
 }
 
 export interface UsageData {

@@ -12,6 +12,11 @@ const authRoutes = Object.entries(_authRoutes).map(([key]) => key)
 export default function middleware(request: NextRequest) {
     const { nextUrl } = request
     
+    // Bypass middleware for standalone routes (like crew-login)
+    if (nextUrl.pathname.startsWith('/crew-login')) {
+        return NextResponse.next()
+    }
+    
     // Get token from cookies or localStorage (Note: localStorage not available in middleware)
     // You can use cookies to store authentication state
     const token = request.cookies.get('auth-token')?.value
@@ -19,8 +24,14 @@ export default function middleware(request: NextRequest) {
 
     const isPublicRoute = publicRoutes.includes(nextUrl.pathname)
     const isAuthRoute = authRoutes.includes(nextUrl.pathname)
+    const isMfaVerifyRoute = nextUrl.pathname === '/mfa-verify'
 
     if (isAuthRoute) {
+        // Allow access to MFA verify route even if signed in (for MFA pending state)
+        if (isMfaVerifyRoute) {
+            return NextResponse.next()
+        }
+        
         if (isSignedIn) {
             /** Redirect to authenticated entry path if signed in & path is auth route */
             return NextResponse.redirect(

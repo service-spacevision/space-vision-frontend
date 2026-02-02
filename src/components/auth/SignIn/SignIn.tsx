@@ -15,7 +15,7 @@ type SignInProps = {
 }
 
 const SignIn = ({
-    signUpUrl = '/sign-up',
+    // signUpUrl = '/sign-up',
     forgetPasswordUrl = '/forgot-password',
     onSignIn,
 }: SignInProps) => {
@@ -27,10 +27,10 @@ const SignIn = ({
         <>
             <div className="mb-8">
                 <Logo
-                    type="streamline"
+                    type="full"
                     mode={mode}
-                    logoWidth={60}
-                    logoHeight={60}
+                    logoWidth={120}
+                    logoHeight={120}
                 />
             </div>
             <div className="mb-10">
@@ -59,7 +59,7 @@ const SignIn = ({
                 }
                 onSignIn={onSignIn}
             />
-            <div>
+            {/* <div>
                 <div className="mt-6 text-center">
                     <span>{`Don't have an account yet?`} </span>
                     <ActionLink
@@ -70,7 +70,7 @@ const SignIn = ({
                         Sign up
                     </ActionLink>
                 </div>
-            </div>
+            </div> */}
         </>
     )
 }

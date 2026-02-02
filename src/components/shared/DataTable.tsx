@@ -131,10 +131,12 @@ function DataTable<T>(props: DataTableProps<T>) {
         },
         checkboxChecked,
         indeterminateCheckboxChecked,
-        instanceId = 'data-table',
+        instanceId: instanceIdProp,
         ref,
         ...rest
     } = props
+
+    const instanceId = instanceIdProp || 'data-table'
 
     const { pageSize, pageIndex, total } = pagingData
 
@@ -187,8 +189,8 @@ function DataTable<T>(props: DataTableProps<T>) {
                             checked={
                                 indeterminateCheckboxChecked
                                     ? indeterminateCheckboxChecked(
-                                          table.getRowModel().rows,
-                                      )
+                                        table.getRowModel().rows,
+                                    )
                                     : table.getIsAllRowsSelected()
                             }
                             indeterminate={table.getIsSomeRowsSelected()}
@@ -287,9 +289,9 @@ function DataTable<T>(props: DataTableProps<T>) {
                                             <div
                                                 className={classNames(
                                                     header.column.getCanSort() &&
-                                                        'cursor-pointer select-none point',
+                                                    'cursor-pointer select-none point',
                                                     loading &&
-                                                        'pointer-events-none',
+                                                    'pointer-events-none',
                                                 )}
                                                 onClick={header.column.getToggleSortingHandler()}
                                             >
@@ -380,9 +382,9 @@ function DataTable<T>(props: DataTableProps<T>) {
                     total={total}
                     onChange={handlePaginationChange}
                 />
-                <div style={{ minWidth: 130 }}>
+                <div style={{ minWidth: 130 }} suppressHydrationWarning>
                     <Select
-                        instanceId={instanceId}
+                        instanceId={`${instanceId}-pagesize`}
                         size="sm"
                         menuPlacement="top"
                         isSearchable={false}

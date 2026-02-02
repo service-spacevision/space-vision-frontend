@@ -5,7 +5,12 @@ import Loading from '@/components/shared/Loading'
 import { COLORS } from '@/constants/chart.constant'
 import { TbDeviceDesktop, TbDeviceMobile, TbDeviceTablet } from 'react-icons/tb'
 import dynamic from 'next/dynamic'
-import type { DeviceSessionData } from '../types'
+
+type DeviceSessionData = {
+    series: number[]
+    labels: string[]
+    percentage: string[]
+}
 
 type DeviceSessionProps = {
     data: DeviceSessionData

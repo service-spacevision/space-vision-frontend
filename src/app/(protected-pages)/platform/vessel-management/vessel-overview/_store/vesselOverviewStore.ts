@@ -12,7 +12,10 @@ interface VesselOverviewState {
     // UI State
     isLoading: boolean
     isAddModalOpen: boolean
+    isEditModalOpen: boolean
     isFilterModalOpen: boolean
+    isDeleteModalOpen: boolean
+    selectedVessel: Vessel | null
     
     // Filters
     filters: VesselFilterOptions
@@ -29,9 +32,17 @@ interface VesselOverviewState {
     openAddModal: () => void
     closeAddModal: () => void
     
+    // Edit modal actions
+    openEditModal: (vessel: Vessel) => void
+    closeEditModal: () => void
+    
     // Filter modal actions
     openFilterModal: () => void
     closeFilterModal: () => void
+    
+    // Delete modal actions
+    openDeleteModal: (vessel: Vessel) => void
+    closeDeleteModal: () => void
     
     // Vessel actions
     addVessel: (vessel: AddVesselFormData) => void
@@ -48,7 +59,10 @@ export const useVesselOverviewStore = create<VesselOverviewState>()(
             totalVessels: 0,
             isLoading: false,
             isAddModalOpen: false,
+            isEditModalOpen: false,
             isFilterModalOpen: false,
+            isDeleteModalOpen: false,
+            selectedVessel: null,
             filters: defaultFilters,
 
             // Data actions
@@ -72,8 +86,8 @@ export const useVesselOverviewStore = create<VesselOverviewState>()(
                 filters: {
                     ...state.filters,
                     [key]: value,
-                    // Reset page when filtering
-                    ...(key !== 'currentPage' && key !== 'pageSize' ? { currentPage: 1 } : {})
+                    // Reset page when filtering (but not when changing page, pageSize, or sorting)
+                    ...(key !== 'currentPage' && key !== 'pageSize' && key !== 'sortBy' && key !== 'sortOrder' ? { currentPage: 1 } : {})
                 }
             })),
 
@@ -85,9 +99,29 @@ export const useVesselOverviewStore = create<VesselOverviewState>()(
             openAddModal: () => set({ isAddModalOpen: true }),
             closeAddModal: () => set({ isAddModalOpen: false }),
 
+            // Edit modal actions
+            openEditModal: (vessel) => set({ 
+                isEditModalOpen: true, 
+                selectedVessel: vessel 
+            }),
+            closeEditModal: () => set({ 
+                isEditModalOpen: false, 
+                selectedVessel: null 
+            }),
+
             // Filter modal actions
             openFilterModal: () => set({ isFilterModalOpen: true }),
             closeFilterModal: () => set({ isFilterModalOpen: false }),
+
+            // Delete modal actions
+            openDeleteModal: (vessel) => set({ 
+                isDeleteModalOpen: true, 
+                selectedVessel: vessel 
+            }),
+            closeDeleteModal: () => set({ 
+                isDeleteModalOpen: false, 
+                selectedVessel: null 
+            }),
 
             // Vessel actions
             addVessel: (vesselData) => {
@@ -99,6 +133,7 @@ export const useVesselOverviewStore = create<VesselOverviewState>()(
                     status: 'active',
                     createdAt: new Date().toISOString(),
                     updatedAt: new Date().toISOString(),
+                    isActive: true,
                 }
                 
                 set((state) => ({

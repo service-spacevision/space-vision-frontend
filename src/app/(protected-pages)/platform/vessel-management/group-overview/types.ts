@@ -11,6 +11,7 @@ export interface VesselGroup {
     maintenanceVessels: number
     totalDataUsage: number // in GB
     lastActivity?: string
+    isActive: boolean // Whether the group is active or not
 }
 
 export interface GroupFilterOptions {
@@ -26,6 +27,7 @@ export interface AddGroupFormData {
 // API Types
 export interface CreateVesselGroupRequest {
     groupName: string
+    isActive?: boolean
 }
 
 export interface CreateVesselGroupResponse {
@@ -52,8 +54,9 @@ export interface GetVesselGroupsResponse {
 }
 
 export interface GetVesselGroupsParams {
-    page?: number
+    currentPage?: number
     pageSize?: number
+    groupName?: string
     search?: string
     all?: boolean
 }
@@ -64,4 +67,43 @@ export interface GroupTableData {
     page: number
     pageSize: number
     loading: boolean
+}
+
+// New types for grouped vessels
+export interface Vessel {
+    id: number
+    vesselsKitNumber: string
+    name: string
+    subscriptionPlan: string
+    groupId: number
+    deviceId: number | null
+    createdAt: string
+    updatedAt: string
+}
+
+export interface GroupWithVessels {
+    id: number
+    groupName: string
+    createdAt: string
+    updatedAt: string
+    vessels: Vessel[]
+}
+
+export interface GetGroupedVesselsResponse {
+    success: boolean
+    message: string
+    data: GroupWithVessels[]
+    pagination: {
+        currentPage: number
+        pageSize: number
+        totalItems: number
+        totalPages: number
+    }
+}
+
+export interface GetGroupedVesselsParams {
+    search?: string
+    groupId?: number
+    currentPage?: number
+    pageSize?: number
 }

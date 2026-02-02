@@ -7,10 +7,9 @@ import Pagination from '@/components/ui/Pagination'
 import Select from '@/components/ui/Select'
 import { COLORS } from '@/constants/chart.constant'
 import { useVesselStatusStore } from '@/store/vesselStatusStore'
-import { useStarlinkKitData } from '@/hooks/api'
-import { formatDateForAPI } from '../utils'
 import isEmpty from 'lodash/isEmpty'
 import dynamic from 'next/dynamic'
+import { MdOutlineSatelliteAlt } from 'react-icons/md'
 
 type ChartLegendProps = {
     label: string
@@ -22,6 +21,29 @@ type ChartLegendProps = {
 type PageSizeOption = {
     value: number
     label: string
+}
+
+type KitDataItem = {
+    id: number
+    vessel_name: string
+    vesselkit_number: string
+    startDate: number
+    endDate: number
+    totalPriorityGB: number
+    totalStandardGB: number
+    series: {
+        name: string
+        data: number[]
+    }[]
+    range: string[]
+}
+
+interface UsageChartProps {
+    data: KitDataItem[]
+    loading?: boolean
+    totalItems?: number
+    currentPage?: number
+    pageSize?: number
 }
 
 const pageSizeOptions: PageSizeOption[] = [
@@ -53,87 +75,14 @@ const ChartLegend = ({ label, value, color, showBadge = true }: ChartLegendProps
     </div>
 )
 
-const UsageChart = () => {
-    const { filters, updateFilter } = useVesselStatusStore()
-    
-    // Build API parameters from filters (same logic as VesselStatusContainer)
-    const buildApiParams = () => {
-        const params: Record<string, string | number> = {
-            currentPage: filters.page || 1,
-            pageSize: filters.pageSize || 10
-        }
-
-        // Handle date range
-        if (filters.dateRange === 'custom' && filters.startDate && filters.endDate) {
-            const startDate = formatDateForAPI(filters.startDate)
-            const endDate = formatDateForAPI(filters.endDate)
-            
-            if (startDate && endDate) {
-                params.startDate = startDate
-                params.endDate = endDate
-            }
-        } else {
-            // For all predefined ranges, calculate dates and send explicit start/end dates
-            const today = new Date()
-            let startDate: Date
-            let endDate: Date
-
-            switch (filters.dateRange) {
-                case 'today':
-                    // Today: same date for start and end
-                    startDate = new Date(today)
-                    endDate = new Date(today)
-                    break
-                case 'last-7-days':
-                    // Last 7 days: 7 days ago to today
-                    startDate = new Date(today)
-                    startDate.setDate(today.getDate() - 6) // Include today as the 7th day
-                    endDate = new Date(today)
-                    break
-                case 'this-month':
-                    // This month: 1st day of current month to last day of current month
-                    // new Date(year, month + 1, 0) automatically gets the last day of the current month
-                    // This works for months with 28, 29, 30, or 31 days
-                    startDate = new Date(today.getFullYear(), today.getMonth(), 1)
-                    endDate = new Date(today.getFullYear(), today.getMonth() + 1, 0) // Last day of current month
-                    break
-                default:
-                    // Default to today if no valid range
-                    startDate = new Date(today)
-                    endDate = new Date(today)
-            }
-
-            const formattedStartDate = formatDateForAPI(startDate)
-            const formattedEndDate = formatDateForAPI(endDate)
-            
-            if (formattedStartDate && formattedEndDate) {
-                params.startDate = formattedStartDate
-                params.endDate = formattedEndDate
-            }
-        }
-
-        // Handle vessel filter - only add if it's a real vessel ID (not placeholder values)
-        if (filters.vessel && 
-            filters.vessel !== 'all-vessels' && 
-            filters.vessel !== 'choose-vessel' && 
-            filters.vessel !== 'no-vessels') {
-            params.vesselName = filters.vessel
-        }
-
-        // Handle group filter - only add if it's a real group ID (not placeholder values)
-        if (filters.group && 
-            filters.group !== 'all-groups' && 
-            filters.group !== 'choose-group') {
-            params.group = filters.group
-        }
-
-        return params
-    }
-
-    const apiParams = buildApiParams()
-    
-    // Fetch real kit data
-    const { data: kitDataResponse, isLoading, error } = useStarlinkKitData(apiParams)
+const UsageChart = ({
+    data: kitData = [],
+    loading: isLoading = false,
+    totalItems = 0,
+    currentPage = 1,
+    pageSize = 10
+}: UsageChartProps) => {
+    const { updateFilter } = useVesselStatusStore()
 
     // Handle pagination change
     const handlePaginationChange = (page: number) => {
@@ -164,28 +113,7 @@ const UsageChart = () => {
         )
     }
 
-    // Handle error state
-    if (error) {
-        return (
-            <Card className="p-6">
-                <div className="text-center py-8">
-                    <div className="text-red-600 dark:text-red-400 mb-2">
-                        Error loading chart data
-                    </div>
-                    <p className="text-gray-600 dark:text-gray-400">
-                        Please try again or contact support if the problem persists.
-                    </p>
-                </div>
-            </Card>
-        )
-    }
-
     // Handle empty data
-    const kitData = kitDataResponse?.data || []
-    const totalItems = kitDataResponse?.pagination?.total || 0
-    const currentPage = filters.page || 1
-    const pageSize = filters.pageSize || 10
-    
     if (isEmpty(kitData)) {
         return (
             <Card className="p-6">
@@ -199,7 +127,8 @@ const UsageChart = () => {
                         </h3>
                     </div>
                     <div className="text-center py-8">
-                        <div className="text-gray-600 dark:text-gray-400 mb-2">
+                        <MdOutlineSatelliteAlt className="mx-auto h-12 w-12 text-gray-400 dark:text-gray-500" />
+                        <div className="text-gray-600 dark:text-gray-400 my-2">
                             No chart data available
                         </div>
                         <p className="text-sm text-gray-500 dark:text-gray-500">

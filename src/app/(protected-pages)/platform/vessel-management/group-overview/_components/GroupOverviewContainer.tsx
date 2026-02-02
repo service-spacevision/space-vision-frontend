@@ -7,12 +7,16 @@ import toast from '@/components/ui/toast'
 import { HiOutlinePlus } from 'react-icons/hi'
 import { useGroupOverviewStore } from '../_store/groupOverviewStore'
 
-import { useVesselGroups, useCreateVesselGroup, useUpdateVesselGroup, useDeleteVesselGroup } from '../_api/useGroup'
+import { useVesselGroups, useCreateVesselGroup, useUpdateVesselGroup, useDeleteVesselGroup, useGroupedVessels } from '../_api/useGroup'
 import GroupsTable from './GroupsTable'
+import GroupedVesselsTreeView from './GroupedVesselsTreeView'
+import ViewToggle from './ViewToggle'
 import AddGroupModal from './AddGroupModal'
 import EditGroupModal from './EditGroupModal'
 import DeleteGroupModal from './DeleteGroupModal'
-import type { VesselGroup, AddGroupFormData } from '../types'
+import type { VesselGroup, AddGroupFormData, GroupWithVessels } from '../types'
+import { useComponentPermission } from '@/hooks/usePermissions'
+import { useSystemUser } from '@/hooks/useSystemUser'
 
 
 
@@ -24,8 +28,12 @@ export default function GroupOverviewContainer() {
         isEditModalOpen,
         isDeleteModalOpen,
         selectedGroup,
+        currentView,
         filters,
+        treeViewFilters,
         updateFilter,
+        updateTreeViewFilter,
+        setCurrentView,
         openAddModal,
         closeAddModal,
         openEditModal,
@@ -34,12 +42,28 @@ export default function GroupOverviewContainer() {
         closeDeleteModal,
     } = useGroupOverviewStore()
 
+    // Check permissions
+    const { hasPermission: canCreateGroup, isLoading: createGroupPermissionLoading } = useComponentPermission('comp_platform_vessel_management_group_overview_add_group')
+    
+    // Check if user is system user (can toggle group active status)
+    const isSystemUser = useSystemUser()
+
     // API hooks
     const { data: vesselGroupsData, isLoading, error: fetchError } = useVesselGroups({
-        page: filters.page,
+        currentPage: filters.page,
         pageSize: filters.pageSize,
-        search: filters.search || undefined,
-    })
+        // search: filters.search || undefined,
+        groupName: filters.search || undefined,
+    }, currentView === 'table')
+
+    const { data: groupedVesselsData, isLoading: isLoadingGroupedVessels, error: groupedVesselsError } = useGroupedVessels(
+        {
+            ...treeViewFilters,
+            currentPage: treeViewFilters.currentPage || 1,
+            pageSize: treeViewFilters.pageSize || 10,
+        },
+        currentView === 'tree'
+    )
 
     const createGroupMutation = useCreateVesselGroup()
     const updateGroupMutation = useUpdateVesselGroup()
@@ -64,6 +88,19 @@ export default function GroupOverviewContainer() {
         }
     }, [fetchError])
 
+    useEffect(() => {
+        if (groupedVesselsError) {
+            toast.push(
+                <Notification type="danger">
+                    Failed to load grouped vessels. Please refresh the page.
+                </Notification>,
+                {
+                    placement: 'top-center',
+                }
+            )
+        }
+    }, [groupedVesselsError])
+
     // Extract groups from API response with memoization
     const groups = useMemo(() => vesselGroupsData?.data || [], [vesselGroupsData?.data])
     const totalGroups = useMemo(() => vesselGroupsData?.pagination?.total || 0, [vesselGroupsData?.pagination?.total])
@@ -79,38 +116,45 @@ export default function GroupOverviewContainer() {
         }
     }
 
+    const handleTreeViewPaginationChange = (page: number, pageSize: number) => {
+        updateTreeViewFilter('currentPage', page)
+        if (pageSize !== (treeViewFilters.pageSize || 10)) {
+            updateTreeViewFilter('pageSize', pageSize)
+        }
+    }
+
     const handleEdit = (group: VesselGroup) => {
         openEditModal(group)
+    }
+
+    const handleEditGroupFromTree = (group: GroupWithVessels) => {
+        // Convert GroupWithVessels to VesselGroup format for the modal
+        const vesselGroup: VesselGroup = {
+            id: group.id,
+            groupName: group.groupName,
+            name: group.groupName,
+            vesselCount: group.vessels.length,
+            status: 'active', // Default status since it's not in the API response
+            createdAt: group.createdAt,
+            updatedAt: group.updatedAt,
+            activeVessels: group.vessels.length, // Assume all are active for now
+            inactiveVessels: 0,
+            maintenanceVessels: 0,
+            totalDataUsage: 0, // This would need to be calculated if available
+            isActive: true // Default to active since it's not in the API response
+        }
+        openEditModal(vesselGroup)
     }
 
     const handleAddGroup = async (data: AddGroupFormData) => {
         try {
             await createGroupMutation.mutateAsync({
-                groupName: data.name
+                groupName: data.name,
+                isActive: true
             })
             closeAddModal()
-
-            // Show success toast
-            toast.push(
-                <Notification type="success">
-                    Group &ldquo;{data.name}&rdquo; created successfully!
-                </Notification>,
-                {
-                    placement: 'top-center',
-                }
-            )
         } catch (error) {
             console.error('Failed to create group:', error)
-
-            // Show error toast
-            toast.push(
-                <Notification type="danger">
-                    Failed to create group. Please try again.
-                </Notification>,
-                {
-                    placement: 'top-center',
-                }
-            )
         }
     }
 
@@ -120,7 +164,10 @@ export default function GroupOverviewContainer() {
         try {
             await updateGroupMutation.mutateAsync({
                 id: selectedGroup.id,
-                data: { groupName: data.name }
+                data: { 
+                    groupName: data.name,
+                    isActive: true 
+                }
             })
             closeEditModal()
 
@@ -208,6 +255,56 @@ export default function GroupOverviewContainer() {
     const handleDelete = (group: VesselGroup) => {
         openDeleteModal(group)
     }
+    
+    const handleToggleActive = async (group: VesselGroup, isActive: boolean) => {
+        if (!isSystemUser) return
+        
+        try {
+            await updateGroupMutation.mutateAsync({
+                id: group.id,
+                data: {
+                    isActive
+                }
+            })
+            
+            // Show success toast
+            toast.push(
+                <Notification type="success">
+                    Group &ldquo;{group.name || group.groupName}&rdquo; is now {isActive ? 'active' : 'inactive'}
+                </Notification>,
+                { placement: 'top-center' }
+            )
+        } catch (error) {
+            console.error('Failed to update group status:', error)
+            
+            // Show error toast
+            toast.push(
+                <Notification type="danger">
+                    Failed to update group status. Please try again.
+                </Notification>,
+                { placement: 'top-center' }
+            )
+        }
+    }
+
+    const handleDeleteGroupFromTree = (group: GroupWithVessels) => {
+        // Convert GroupWithVessels to VesselGroup format for the modal
+        const vesselGroup: VesselGroup = {
+            id: group.id,
+            groupName: group.groupName,
+            name: group.groupName,
+            vesselCount: group.vessels.length,
+            status: 'active', // Default status since it's not in the API response
+            createdAt: group.createdAt,
+            updatedAt: group.updatedAt,
+            activeVessels: group.vessels.length, // Assume all are active for now
+            inactiveVessels: 0,
+            maintenanceVessels: 0,
+            totalDataUsage: 0, // This would need to be calculated if available
+            isActive: true // Default to active since it's not in the API response
+        }
+        openDeleteModal(vesselGroup)
+    }
 
     // Don't render until after hydration to prevent mismatch
     if (!isMounted) {
@@ -223,13 +320,21 @@ export default function GroupOverviewContainer() {
                             Manage and organize your vessel groups for better fleet control
                         </p>
                     </div>
-                    <Button
-                        variant="solid"
-                        icon={<HiOutlinePlus />}
-                        disabled
-                    >
-                        Add New Group
-                    </Button>
+                   {
+                    createGroupPermissionLoading ? (
+                        <div className="w-32 h-10 bg-gray-200 dark:bg-gray-700 rounded-md animate-pulse"></div>
+                    ) : (
+                        canCreateGroup && (
+                            <Button
+                                variant="solid"
+                                onClick={openAddModal}
+                                icon={<HiOutlinePlus />}
+                                disabled={true}
+                            >
+                                Add New Group
+                            </Button>
+                        )
+                    )}
                 </div>
 
 
@@ -249,32 +354,59 @@ export default function GroupOverviewContainer() {
                         Manage and organize your vessel groups for better fleet control
                     </p>
                 </div>
-                <Button
-                    variant="solid"
-                    onClick={openAddModal}
-                    icon={<HiOutlinePlus />}
-                    disabled={isLoading}
-                >
-                    Add New Group
-                </Button>
+                <div className="flex items-center gap-4">
+                    <ViewToggle
+                        currentView={currentView}
+                        onViewChange={setCurrentView}
+                        disabled={isLoading || isLoadingGroupedVessels}
+                    />
+                    {createGroupPermissionLoading ? (
+                        <div className="w-32 h-10 bg-gray-200 dark:bg-gray-700 rounded-md animate-pulse"></div>
+                    ) : (
+                        canCreateGroup && (
+                            <Button
+                                variant="solid"
+                                onClick={openAddModal}
+                                icon={<HiOutlinePlus />}
+                                disabled={isLoading || isLoadingGroupedVessels}
+                            >
+                                Add New Group
+                            </Button>
+                        )
+                    )}
+                </div>
             </div>
 
 
 
-            {/* Groups Table */}
-            <GroupsTable
-                groups={paginatedGroups}
-                loading={isLoading}
-                totalItems={totalFilteredGroups}
-                filters={filters}
-                onPaginationChange={handlePaginationChange}
-                onSearchChange={(search) => updateFilter('search', search)}
-                onSort={() => {
-                    // Client-side sorting only, no API call
-                }}
-                onEdit={handleEdit}
-                onDelete={handleDelete}
-            />
+            {/* Content - Table or Tree View */}
+            {currentView === 'table' ? (
+                <GroupsTable
+                    groups={paginatedGroups}
+                    loading={isLoading}
+                    totalItems={totalFilteredGroups}
+                    filters={filters}
+                    onPaginationChange={handlePaginationChange}
+                    onSearchChange={(search) => updateFilter('search', search)}
+                    onSort={() => {
+                        // Client-side sorting only, no API call
+                    }}
+                    onEdit={handleEdit}
+                    onDelete={handleDelete}
+                    onToggleActive={handleToggleActive}
+                />
+            ) : (
+                <GroupedVesselsTreeView
+                    groupedData={groupedVesselsData?.data || []}
+                    loading={isLoadingGroupedVessels}
+                    filters={treeViewFilters}
+                    totalItems={groupedVesselsData?.pagination?.totalItems || 0}
+                    onSearchChange={(search) => updateTreeViewFilter('search', search)}
+                    onPaginationChange={handleTreeViewPaginationChange}
+                    onEditGroup={handleEditGroupFromTree}
+                    onDeleteGroup={handleDeleteGroupFromTree}
+                />
+            )}
 
             {/* Add Group Modal */}
             <AddGroupModal

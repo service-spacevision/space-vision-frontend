@@ -21,6 +21,10 @@ const dashboardsRoute: Routes = {
         key: 'otpVerification',
         authority: [],
     },
+    '/mfa-verify': {
+        key: 'mfaVerify',
+        authority: [],
+    },
 }
 
 export default dashboardsRoute

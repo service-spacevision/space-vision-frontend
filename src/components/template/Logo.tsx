@@ -9,6 +9,7 @@ interface LogoProps extends CommonProps {
     imgClass?: string
     logoWidth?: number
     logoHeight?: number
+    logoPath?: string // Allow custom logo path
 }
 
 const LOGO_SRC_PATH = '/img/logo/'
@@ -22,22 +23,28 @@ const Logo = (props: LogoProps) => {
         style,
         logoWidth,
         logoHeight,
+        logoPath,
     } = props
 
-    const width = logoWidth || (type === 'full' ? 120 : 40)
-    const height = logoHeight || (type === 'full' ? 40 : 40)
+    const width = logoWidth || (type === 'full' ? 80 : 48)
+    const height = logoHeight || (type === 'full' ? 80 : 48)
+
+    // Helper function to get logo source with fallback paths
+    const getLogoSrc = (filename: string) => {
+        return logoPath || `${LOGO_SRC_PATH}${filename}`
+    }
 
     return (
-        <div className={classNames('logo', className)} style={style}>
+        <div className={classNames('logo flex items-center', className)} style={style}>
             {mode === 'light' && (
                 <>
                     <Image
                         className={classNames(
-                            '',
-                            type === 'full' ? '' : 'hidden',
+                            'transition-all duration-200',
+                            type === 'full' ? 'block' : 'hidden',
                             imgClass,
                         )}
-                        src={`${LOGO_SRC_PATH}space-vision-logo-light-full.png`}
+                        src={getLogoSrc('space-vision-logo-light-full.png')}
                         alt={`${APP_NAME} logo`}
                         width={width}
                         height={height}
@@ -45,11 +52,11 @@ const Logo = (props: LogoProps) => {
                     />
                     <Image
                         className={classNames(
-                            '',
-                            type === 'streamline' ? '' : 'hidden',
+                            'transition-all duration-200',
+                            type === 'streamline' ? 'block' : 'hidden',
                             imgClass,
                         )}
-                        src={`${LOGO_SRC_PATH}space-vision-logo-light-streamline.png`}
+                        src={getLogoSrc('space-vision-logo-light-streamline.png')}
                         alt={`${APP_NAME} logo`}
                         width={width}
                         height={height}
@@ -61,10 +68,11 @@ const Logo = (props: LogoProps) => {
                 <>
                     <Image
                         className={classNames(
-                            type === 'full' ? '' : 'hidden',
+                            'transition-all duration-200',
+                            type === 'full' ? 'block' : 'hidden',
                             imgClass,
                         )}
-                        src={`${LOGO_SRC_PATH}space-vision-logo-dark-full.png`}
+                        src={getLogoSrc('space-vision-logo-dark-full.png')}
                         alt={`${APP_NAME} logo`}
                         width={width}
                         height={height}
@@ -72,10 +80,11 @@ const Logo = (props: LogoProps) => {
                     />
                     <Image
                         className={classNames(
-                            type === 'streamline' ? '' : 'hidden',
+                            'transition-all duration-200',
+                            type === 'streamline' ? 'block' : 'hidden',
                             imgClass,
                         )}
-                        src={`${LOGO_SRC_PATH}space-vision-logo-dark-streamline.png`}
+                        src={getLogoSrc('space-vision-logo-dark-streamline.png')}
                         alt={`${APP_NAME} logo`}
                         width={width}
                         height={height}

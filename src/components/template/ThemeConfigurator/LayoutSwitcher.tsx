@@ -3,18 +3,18 @@ import Segment from '@/components/ui/Segment'
 import useTheme from '@/utils/hooks/useTheme'
 import {
     LAYOUT_COLLAPSIBLE_SIDE,
-    LAYOUT_STACKED_SIDE,
-    LAYOUT_TOP_BAR_CLASSIC,
-    LAYOUT_FRAMELESS_SIDE,
-    LAYOUT_CONTENT_OVERLAY,
-    LAYOUT_BLANK,
+    // LAYOUT_STACKED_SIDE,
+    // LAYOUT_TOP_BAR_CLASSIC,
+    // LAYOUT_FRAMELESS_SIDE,
+    // LAYOUT_CONTENT_OVERLAY,
+    // LAYOUT_BLANK,
 } from '@/constants/theme.constant'
 import CollapsibleSideSvg from '@/assets/svg/CollapsibleSideSvg'
-import StackedSideSvg from '@/assets/svg/StackedSideSvg'
-import TopBarClassicSvg from '@/assets/svg/TopBarClassicSvg'
-import FrameLessSideSvg from '@/assets/svg/FrameLessSideSvg'
-import ContentOverlaySvg from '@/assets/svg/ContentOverlaySvg'
-import BlankSvg from '@/assets/svg/BlankSvg'
+// import StackedSideSvg from '@/assets/svg/StackedSideSvg'
+// import TopBarClassicSvg from '@/assets/svg/TopBarClassicSvg'
+// import FrameLessSideSvg from '@/assets/svg/FrameLessSideSvg'
+// import ContentOverlaySvg from '@/assets/svg/ContentOverlaySvg'
+// import BlankSvg from '@/assets/svg/BlankSvg'
 import type { LayoutType } from '@/@types/theme'
 
 const layouts = [
@@ -25,41 +25,41 @@ const layouts = [
         srcDark: '/img/thumbs/layouts/classic-dark.jpg',
         svg: <CollapsibleSideSvg height={'100%'} width={'100%'} />,
     },
-    {
-        value: LAYOUT_STACKED_SIDE,
-        label: 'Stacked',
-        src: '/img/thumbs/layouts/modern.jpg',
-        srcDark: '/img/thumbs/layouts/modern-dark.jpg',
-        svg: <StackedSideSvg height={'100%'} width={'100%'} />,
-    },
-    {
-        value: LAYOUT_TOP_BAR_CLASSIC,
-        label: 'Top bar',
-        src: '/img/thumbs/layouts/stackedSide.jpg',
-        srcDark: '/img/thumbs/layouts/stackedSide-dark.jpg',
-        svg: <TopBarClassicSvg height={'100%'} width={'100%'} />,
-    },
-    {
-        value: LAYOUT_FRAMELESS_SIDE,
-        label: 'Frameless',
-        src: '/img/thumbs/layouts/simple.jpg',
-        srcDark: '/img/thumbs/layouts/simple-dark.jpg',
-        svg: <FrameLessSideSvg height={'100%'} width={'100%'} />,
-    },
-    {
-        value: LAYOUT_CONTENT_OVERLAY,
-        label: 'Overlay',
-        src: '/img/thumbs/layouts/decked.jpg',
-        srcDark: '/img/thumbs/layouts/decked-dark.jpg',
-        svg: <ContentOverlaySvg height={'100%'} width={'100%'} />,
-    },
-    {
-        value: LAYOUT_BLANK,
-        label: 'Blank',
-        src: '/img/thumbs/layouts/blank.jpg',
-        srcDark: '/img/thumbs/layouts/blank-dark.jpg',
-        svg: <BlankSvg height={'100%'} width={'100%'} />,
-    },
+    // {
+    //     value: LAYOUT_STACKED_SIDE,
+    //     label: 'Stacked',
+    //     src: '/img/thumbs/layouts/modern.jpg',
+    //     srcDark: '/img/thumbs/layouts/modern-dark.jpg',
+    //     svg: <StackedSideSvg height={'100%'} width={'100%'} />,
+    // },
+    // {
+    //     value: LAYOUT_TOP_BAR_CLASSIC,
+    //     label: 'Top bar',
+    //     src: '/img/thumbs/layouts/stackedSide.jpg',
+    //     srcDark: '/img/thumbs/layouts/stackedSide-dark.jpg',
+    //     svg: <TopBarClassicSvg height={'100%'} width={'100%'} />,
+    // },
+    // {
+    //     value: LAYOUT_FRAMELESS_SIDE,
+    //     label: 'Frameless',
+    //     src: '/img/thumbs/layouts/simple.jpg',
+    //     srcDark: '/img/thumbs/layouts/simple-dark.jpg',
+    //     svg: <FrameLessSideSvg height={'100%'} width={'100%'} />,
+    // },
+    // {
+    //     value: LAYOUT_CONTENT_OVERLAY,
+    //     label: 'Overlay',
+    //     src: '/img/thumbs/layouts/decked.jpg',
+    //     srcDark: '/img/thumbs/layouts/decked-dark.jpg',
+    //     svg: <ContentOverlaySvg height={'100%'} width={'100%'} />,
+    // },
+    // {
+    //     value: LAYOUT_BLANK,
+    //     label: 'Blank',
+    //     src: '/img/thumbs/layouts/blank.jpg',
+    //     srcDark: '/img/thumbs/layouts/blank-dark.jpg',
+    //     svg: <BlankSvg height={'100%'} width={'100%'} />,
+    // },
 ]
 
 const LayoutSwitcher = () => {

@@ -1,5 +1,0 @@
-export { default as UserFilters } from './UserFilters'
-export { default as UserTable } from './UserTable'
-export { default as AddUserModal } from './AddUserModal'
-export { default as EditRoleModal } from './EditRoleModal'
-export { default as ChangePasswordModal } from './ChangePasswordModal'

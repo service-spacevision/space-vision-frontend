@@ -22,7 +22,9 @@
                 "hotspot": "Hotspot",
                 "hotspotDesc": "Manage hotspot settings",
                 "adminPanel": "Admin Panel",
-                "adminPanelDesc": "Access admin panel settings"
+                "adminPanelDesc": "Access admin panel settings",
+                "userOverview": "User Overview",
+                "userOverviewDesc": "Access user overview settings"
             }
         },
 
@@ -53,13 +55,15 @@
         "telephony" : {
             "telephony" : "Telephony"
         },
-        "mikrotikManagement" : {
-            "mikrotikManagement" : "Mikrotik Management",
-            "mikrotikStatus" : "Mikrotik Status",
-            "addmikrotikVessel" : "Add Mikrotik Vessel",
-            "mikrotikManagementDesc" : "Mikrotik management",
-            "mikrotikStatusDesc" : "Monitor Mikrotik status",
-            "addmikrotikVesselDesc" : "Add a new Mikrotik vessel"
+        "smartboxManagement" : {
+            "smartboxManagement" : "Smartbox Management",
+            "smartboxStatus" : "Smartbox Status",
+            "addsmartboxVessel" : "Add Smartbox Vessel",
+            "smartboxManagementDesc" : "Smartbox management",
+            "smartboxStatusDesc" : "Monitor Smartbox status",
+            "addsmartboxVesselDesc" : "Add a new Smartbox vessel",
+            "smartboxVessels" : "Smartbox Vessels",
+            "smartboxVesselsDesc" : "List of all Smartbox vessels"
         },
         "emailManagement" : {
             "emailManagement" : "Email Management",
@@ -70,7 +74,27 @@
             "pinGenerator" : "Pin Generator",
             "generatePin" : "Generate Pin",
             "pinGeneratorDesc" : "Generate and manage pins",
-            "generatePinDesc" : "Generate new pins"
+            "generatePinDesc" : "Generate new pins",
+            "pinList" : "Pin List",
+            "pinListDesc" : "List of all generated pins"
+        },
+        "accessControl" : {
+            "accessControl" : "Access Control",
+            "accessControlDesc" : "Manage access control settings",
+            "groupPermissions": "Group Permissions",
+            "groupPermissionsDesc": "Manage permissions for groups",
+            "manageOrganizations": "Manage Organization",
+            "manageOrganizationDesc": "Organization management settings",
+            "permissionManagement": "Permission Management",
+            "permissionManagementDesc": "Manage user permissions",
+            "sandboxPermissions": "Sandbox Permissions",
+            "sandboxPermissionsDesc": "Manage permissions for Sandbox devices"
+        },
+        "organizationManagement": {
+            "organizationManagement": "Organization",
+            "organizationOverview": "Manage Organizations",
+            "organizationManagementDesc": "Manage organizations",
+            "organizationOverviewDesc": "Overview of all organizations"
         },
 
         "concepts": "Concepts",

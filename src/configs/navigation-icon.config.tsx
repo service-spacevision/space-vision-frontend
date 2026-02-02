@@ -90,9 +90,14 @@ import {
     PiDotsThreeCircleDuotone,
     PiCircleHalfTiltDuotone,
     PiHouseLineDuotone,
+    PiPhoneDuotone,
 } from 'react-icons/pi'
 
 import type { JSX } from 'react'
+import { GoOrganization } from 'react-icons/go'
+import { LuRouter } from 'react-icons/lu'
+import { FaWifi } from 'react-icons/fa'
+import { SiCodeship } from 'react-icons/si'
 
 export type NavigationIcons = Record<string, JSX.Element>
 
@@ -198,6 +203,17 @@ const navigationIcon: NavigationIcons = {
     sharedComponentDoc: <PiShareNetworkDuotone />,
     utilsDoc: <PiToolboxDuotone />,
     changeLog: <PiCodeDuotone />,
+    // New Added Icons
+    userManagement : <PiUsersDuotone />,
+    crewManagement : <PiUserListDuotone />,
+    vesselManagement: <SiCodeship />,
+    telephony : <PiPhoneDuotone />,
+    mikrotikManagement: <LuRouter />,
+    pinGenerator : <PiKeyholeDuotone />,
+    accessControl : <PiShieldCheckDuotone />,
+    hotspot: <FaWifi />,
+    userOverview : <PiUserGearDuotone />,
+    organizationManagement: <GoOrganization />,
 }
 
 export default navigationIcon

@@ -1,23 +1,25 @@
 'use client'
 
-import { useMemo, useState, useCallback, useEffect } from 'react'
+import { useMemo, useState, useCallback, useEffect, useRef } from 'react'
+
 import { debounce } from 'lodash'
 import { Card } from '@/components/ui/Card'
 import { Button } from '@/components/ui/Button'
-import { Badge } from '@/components/ui/Badge'
 import { Dropdown } from '@/components/ui/Dropdown'
 import {
     HiOutlinePencil,
     HiOutlineTrash,
     HiOutlineDotsVertical,
-    HiOutlineSearch
+    HiOutlineSearch,
 } from 'react-icons/hi'
 import { SiCodeship } from 'react-icons/si'
 import Input from '@/components/ui/Input'
 import DataTable from '@/components/shared/DataTable'
+import StatusBadge from '../../../../ui-components/status/_components/StatusBadge'
+import Switcher from '@/components/ui/Switcher/Switcher'
+import { useSystemUser } from '@/hooks/useSystemUser'
 import type { Vessel, VesselFilterOptions } from '../types'
-import type { ColumnDef } from '@/components/shared/DataTable'
-import { getStatusColor, getStatusLabel } from '../utils'
+import type { ColumnDef, OnSortParam } from '@/components/shared/DataTable'
 
 interface VesselTableProps {
     vessels: Vessel[]
@@ -26,9 +28,10 @@ interface VesselTableProps {
     filters: VesselFilterOptions
     onPaginationChange: (page: number, pageSize: number) => void
     onSearchChange: (search: string) => void
-    onSort: () => void
+    onSort: (sort: OnSortParam) => void
     onEdit: (vessel: Vessel) => void
     onDelete: (vessel: Vessel) => void
+    onToggleActive?: (vessel: Vessel, isActive: boolean) => void
 }
 
 export default function VesselTable({
@@ -40,17 +43,24 @@ export default function VesselTable({
     onSearchChange,
     onSort,
     onEdit,
-    onDelete
+    onDelete,
+    onToggleActive
 }: VesselTableProps) {
     // Local state for search input to prevent API calls on every keystroke
     const [searchInput, setSearchInput] = useState(filters.name || '')
+    const searchInputRef = useRef<HTMLInputElement>(null)
+    const [wasFocused] = useState(false)
+
+    // Ref to maintain focus on the search input
+
+    const [shouldMaintainFocus, setShouldMaintainFocus] = useState(false)
 
     // Debounced search function
-    const debouncedSearch = useCallback(
-        debounce((searchTerm: string) => {
+    const debouncedSearch = useMemo(
+        () => debounce((searchTerm: string) => {
             onSearchChange(searchTerm)
         }, 500), // 500ms delay
-        [onSearchChange]
+        [onSearchChange],
     )
 
     // Update local search input when filters.name changes (e.g., from external reset)
@@ -58,11 +68,53 @@ export default function VesselTable({
         setSearchInput(filters.name || '')
     }, [filters.name])
 
+    // Preserve focus after re-renders
+    useEffect(() => {
+        if (wasFocused && searchInputRef.current && document.activeElement !== searchInputRef.current) {
+            searchInputRef.current.focus()
+        }
+    })
+
     // Handle search input change
     const handleSearchInputChange = (value: string) => {
         setSearchInput(value)
+        setShouldMaintainFocus(true)
         debouncedSearch(value)
     }
+
+
+
+    // Handle input focus
+    const handleInputFocus = () => {
+        setShouldMaintainFocus(true)
+    }
+
+    // Handle input blur
+    const handleInputBlur = () => {
+        setShouldMaintainFocus(false)
+    }
+
+    // Maintain focus after re-renders when user is actively typing
+    useEffect(() => {
+        if (
+            shouldMaintainFocus &&
+            searchInputRef.current &&
+            document.activeElement !== searchInputRef.current
+        ) {
+            const cursorPosition = searchInputRef.current.selectionStart
+            searchInputRef.current.focus()
+            // Restore cursor position
+            if (cursorPosition !== null) {
+                searchInputRef.current.setSelectionRange(
+                    cursorPosition,
+                    cursorPosition,
+                )
+            }
+        }
+    }, [vessels, shouldMaintainFocus]) // Re-run when vessels data changes
+
+    // Handle focus events
+
 
     // Cleanup debounce on unmount
     useEffect(() => {
@@ -71,15 +123,22 @@ export default function VesselTable({
         }
     }, [debouncedSearch])
 
-    const getStatusBadge = (status: Vessel['status']) => {
-        return (
-            <Badge className={getStatusColor(status)}>
-                {getStatusLabel(status)}
-            </Badge>
-        )
+    // Add system user check
+    const isSystemUser = useSystemUser()
+    
+    const getStatusBadge = (vessel: Vessel) => {
+        // Determine status based on isActive flag
+        const status = vessel.isActive ? 'active' : 'inactive'
+        return <StatusBadge status={status} size="md" />
     }
+    
+    const handleToggleActive = useCallback((vessel: Vessel, isActive: boolean) => {
+        if (onToggleActive) {
+            onToggleActive(vessel, isActive)
+        }
+    }, [onToggleActive])
 
-    const ActionDropdown = ({ vessel }: { vessel: Vessel }) => (
+    const ActionDropdown = useCallback(({ vessel }: { vessel: Vessel }) => (
         <Dropdown
             trigger="click"
             placement="bottom-end"
@@ -103,7 +162,7 @@ export default function VesselTable({
                 Delete Vessel
             </Dropdown.Item>
         </Dropdown>
-    )
+    ), [onEdit, onDelete])
 
     const columns = useMemo<ColumnDef<Vessel>[]>(() => [
         {
@@ -152,10 +211,54 @@ export default function VesselTable({
             )
         },
         {
+            header: 'Router Type',
+            accessorKey: 'isMikrotik',
+            enableSorting: true,
+            cell: ({ row }) => (
+                <div className="flex items-center">
+                    {row.original.isMikrotik ? (
+                        <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-400">
+                            Mikrotik
+                        </span>
+                    ) : (
+                        <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300">
+                            Other
+                        </span>
+                    )}
+                </div>
+            )
+        },
+        {
+            header: 'API Port',
+            accessorKey: 'apiPort',
+            enableSorting: true,
+            cell: ({ row }) => (
+                <div className="text-sm text-gray-700 dark:text-gray-300">
+                    {row.original.isMikrotik ? (
+                        <span className="font-mono">{row.original.apiPort}</span>
+                    ) : (
+                        <span className="text-gray-400 dark:text-gray-500">-</span>
+                    )}
+                </div>
+            )
+        },
+        {
             header: 'Status',
             accessorKey: 'status',
             enableSorting: true,
-            cell: ({ row }) => getStatusBadge(row.original.status || 'active')
+            cell: ({ row }) => (
+                <div className="flex items-center space-x-2">
+                    {getStatusBadge(row.original)}
+                    {isSystemUser && (
+                        <Switcher
+                            checked={row.original.isActive}
+                            onChange={(checked) => handleToggleActive(row.original, checked)}
+                            disabled={loading}
+                            className="ml-2"
+                        />
+                    )}
+                </div>
+            )
         },
         {
             header: () => <div className="text-right">Actions</div>,
@@ -168,7 +271,7 @@ export default function VesselTable({
                 </div>
             )
         }
-    ], [])
+    ], [ActionDropdown, handleToggleActive, isSystemUser, loading])
 
     const handlePaginationChange = (page: number) => {
         onPaginationChange(page, filters.pageSize)
@@ -178,8 +281,8 @@ export default function VesselTable({
         onPaginationChange(1, pageSize)
     }
 
-    const handleSort = () => {
-        onSort()
+    const handleSort = (sort: OnSortParam) => {
+        onSort(sort)
     }
 
     return (
@@ -198,10 +301,16 @@ export default function VesselTable({
                     <div className="flex items-center gap-4">
                         <div className="relative">
                             <Input
+                                ref={searchInputRef}
+                           
                                 type="text"
                                 placeholder="Search vessels..."
                                 value={searchInput}
-                                onChange={(e) => handleSearchInputChange(e.target.value)}
+                                onChange={(e) =>
+                                    handleSearchInputChange(e.target.value)
+                                }
+                                onFocus={handleInputFocus}
+                                onBlur={handleInputBlur}
                                 className="pl-10 w-64"
                                 disabled={loading}
                             />
@@ -233,8 +342,7 @@ export default function VesselTable({
                             <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
                                 {filters.name
                                     ? 'Try adjusting your search criteria.'
-                                    : 'Get started by adding a new vessel.'
-                                }
+                                    : 'Get started by adding a new vessel.'}
                             </p>
                         </div>
                     }

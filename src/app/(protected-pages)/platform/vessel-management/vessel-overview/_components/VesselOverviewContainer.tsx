@@ -2,32 +2,57 @@
 
 import { useMemo } from 'react'
 import { Button } from '@/components/ui/Button'
+// import Notification from '@/components/ui/Notification'
+// import toast from '@/components/ui/toast'
 import { HiOutlinePlus, HiOutlineFilter } from 'react-icons/hi'
+
 import { useVesselOverviewStore } from '../_store/vesselOverviewStore'
-import { useVessels, useCreateVessel, useDeleteVessel } from '../_api/useVessels'
+import { useVessels, useCreateVessel, useUpdateVessel, useDeleteVessel } from '../_api/useVessels'
 import VesselTable from './VesselTable'
 import AddVesselModal from './AddVesselModal'
+import EditVesselModal from './EditVesselModal'
 import FilterModal from './FilterModal'
-import type { Vessel, GetVesselsParams } from '../types'
+import DeleteVesselModal from './DeleteVesselModal'
+import type { Vessel, GetVesselsParams, AddVesselFormData, UpdateVesselFormData, VesselFilterOptions } from '../types'
+import type { OnSortParam } from '@/components/shared/DataTable'
+import { useComponentPermission } from '@/hooks/usePermissions'
+import { useSystemUser } from '@/hooks/useSystemUser'
 
 export default function VesselOverviewContainer() {
     const {
         isAddModalOpen,
+        isEditModalOpen,
         isFilterModalOpen,
+        isDeleteModalOpen,
+        selectedVessel,
         filters,
         setFilters,
         updateFilter,
         resetFilters,
         openAddModal,
         closeAddModal,
+        openEditModal,
+        closeEditModal,
         openFilterModal,
         closeFilterModal,
+        openDeleteModal,
+        closeDeleteModal,
     } = useVesselOverviewStore()
 
-    // Prepare API params from filters
+    // Check permissions
+    const { hasPermission: canCreateVessel, isLoading: createVesselPermissionLoading } = useComponentPermission('comp_platform_vessel_management_vessel_overview_add_vessel')
+    
+    // Check if user is system user (can toggle vessel active status)
+    const isSystemUser = useSystemUser()
+
+    // Prepare API params from filters (excluding sort params - we'll sort locally)
     const apiParams: GetVesselsParams = useMemo(() => ({
         name: filters.name || undefined,
+        vesselsKitNumber: filters.vesselsKitNumber || undefined,
+        subscriptionPlan: filters.subscriptionPlan || undefined,
         groupId: filters.groupId || undefined,
+        deviceId: filters.deviceId || undefined,
+        mikrotikFilter: filters.mikrotikFilter || undefined,
         currentPage: filters.currentPage,
         pageSize: filters.pageSize,
     }), [filters])
@@ -40,10 +65,47 @@ export default function VesselOverviewContainer() {
 
     // Mutations
     const createVesselMutation = useCreateVessel()
+    const updateVesselMutation = useUpdateVessel()
     const deleteVesselMutation = useDeleteVessel()
 
-    // Extract data from API response
-    const vessels = vesselsResponse?.data || []
+    // Extract data from API response and apply local sorting
+    const vessels = useMemo(() => {
+        const rawVessels = vesselsResponse?.data || []
+        
+        if (!filters.sortBy || !filters.sortOrder) {
+            return rawVessels
+        }
+
+        const sorted = [...rawVessels].sort((a, b) => {
+            const key = filters.sortBy as keyof Vessel
+            let aValue = a[key]
+            let bValue = b[key]
+
+            // Handle null/undefined values
+            if (aValue === null || aValue === undefined) return 1
+            if (bValue === null || bValue === undefined) return -1
+
+            // Convert to string for comparison
+            if (typeof aValue === 'string') {
+                aValue = aValue.toLowerCase()
+            }
+            if (typeof bValue === 'string') {
+                bValue = bValue.toLowerCase()
+            }
+
+            // Compare values
+            if (aValue < bValue) {
+                return filters.sortOrder === 'asc' ? -1 : 1
+            }
+            if (aValue > bValue) {
+                return filters.sortOrder === 'asc' ? 1 : -1
+            }
+            return 0
+        })
+
+        return sorted
+    }, [vesselsResponse?.data, filters.sortBy, filters.sortOrder])
+    
     const pagination = vesselsResponse?.pagination || {
         currentPage: 1,
         pageSize: 10,
@@ -60,32 +122,123 @@ export default function VesselOverviewContainer() {
         updateFilter('name', search)
     }
 
-    const handleEditVessel = (vessel: Vessel) => {
-        // In real app, this would open edit modal
-        console.log('Edit vessel:', vessel)
+    const handleSort = (sort: OnSortParam) => {
+        // Update the filters with sort parameters for local sorting
+        if (sort.order === '') {
+            // Clear sorting
+            updateFilter('sortBy', undefined)
+            updateFilter('sortOrder', undefined)
+        } else {
+            updateFilter('sortBy', sort.key as string)
+            updateFilter('sortOrder', sort.order)
+        }
+        // Note: No need to reset to first page for local sorting since we're sorting all data
     }
 
-    const handleDeleteVessel = async (vessel: Vessel) => {
-        // Show confirmation dialog
-        if (window.confirm(`Are you sure you want to delete "${vessel.name}"?`)) {
-            try {
-                await deleteVesselMutation.mutateAsync(vessel.id)
-                // Refetch will happen automatically due to query invalidation
-            } catch (error) {
-                console.error('Failed to delete vessel:', error)
-                // You might want to show a toast notification here
-            }
+    const handleEditVessel = (vessel: Vessel) => {
+        openEditModal(vessel)
+    }
+
+    const handleUpdateVessel = async (vesselData: UpdateVesselFormData) => {
+        if (!selectedVessel) return
+        
+        try {
+            await updateVesselMutation.mutateAsync({
+                id: selectedVessel.id,
+                data: {
+                    ...vesselData,
+                    groupId: Number(vesselData.groupId), // Ensure groupId is a number
+                    deviceId: vesselData.deviceId || undefined // Handle empty deviceId
+                }
+            })
+            closeEditModal()
+        } catch (error) {
+            console.error('Failed to update vessel:', error)
+
         }
     }
 
-    const handleAddVessel = async (vesselData: any) => {
+    const handleDeleteVessel = (vessel: Vessel) => {
+        openDeleteModal(vessel)
+    }
+    
+    const handleToggleActive = async (vessel: Vessel, isActive: boolean) => {
+        if (!isSystemUser) return
+        
         try {
-            await createVesselMutation.mutateAsync(vesselData)
+            await updateVesselMutation.mutateAsync({
+                id: vessel.id,
+                data: {
+                    isActive
+                }
+            })
+            
+            // Could add a toast notification here
+            // toast.push(
+            //     <Notification type="success">
+            //         Vessel {vessel.name} is now {isActive ? 'active' : 'inactive'}
+            //     </Notification>,
+            //     { placement: 'top-center' }
+            // )
+        } catch (error) {
+            console.error('Failed to update vessel status:', error)
+        }
+    }
+
+    const handleConfirmDelete = async () => {
+        if (!selectedVessel) return
+
+        // const vesselName = selectedVessel.name
+
+        // // Show loading toast
+        // const loadingToastId = toast.push(
+        //     <Notification type="info">
+        //         Deleting vessel &ldquo;{vesselName}&rdquo;...
+        //     </Notification>,
+        //     {
+        //         placement: 'top-center',
+        //     }
+        // )
+
+        try {
+            await deleteVesselMutation.mutateAsync(selectedVessel.id)
+            closeDeleteModal()
+
+            // // Remove loading toast and show success
+            // if (loadingToastId) {
+            //     const resolvedId = await loadingToastId
+            //     if (resolvedId) {
+            //         toast.remove(resolvedId)
+            //     }
+            // }
+
+        } catch (error) {
+            console.error('Failed to delete vessel:', error)
+
+            // // Remove loading toast and show error
+            // if (loadingToastId) {
+            //     const resolvedId = await loadingToastId
+            //     if (resolvedId) {
+            //         toast.remove(resolvedId)
+            //     }
+            // }
+        }
+    }
+
+    const handleFiltersChange = (newFilters: VesselFilterOptions) => {
+        setFilters(newFilters)
+        closeFilterModal()
+    }
+
+    const handleAddVessel = async (vesselData: AddVesselFormData) => {
+        try {
+            await createVesselMutation.mutateAsync({
+                ...vesselData,
+                groupId: Number(vesselData.groupId) // Ensure groupId is a number
+            })
             closeAddModal()
-            // Refetch will happen automatically due to query invalidation
         } catch (error) {
             console.error('Failed to create vessel:', error)
-            // You might want to show a toast notification here
         }
     }
 
@@ -110,14 +263,20 @@ export default function VesselOverviewContainer() {
                     >
                         Filters
                     </Button>
-                    <Button
-                        variant="solid"
-                        onClick={openAddModal}
-                        icon={<HiOutlinePlus />}
-                        disabled={isLoading}
-                    >
-                        Add New Vessel
-                    </Button>
+                    {createVesselPermissionLoading ? (
+                        <div className="w-10 h-10 bg-gray-200 text-gray-400 rounded-md animate-pulse"></div>
+                    ) : (
+                        canCreateVessel && (
+                            <Button
+                                variant="solid"
+                                onClick={openAddModal}
+                                icon={<HiOutlinePlus />}
+                                disabled={isLoading}
+                            >
+                                Add New Vessel
+                            </Button>
+                        )
+                    )}
                 </div>
             </div>
 
@@ -129,11 +288,10 @@ export default function VesselOverviewContainer() {
                 filters={filters}
                 onPaginationChange={handlePaginationChange}
                 onSearchChange={handleSearchChange}
-                onSort={() => {
-                    // Client-side sorting only, no API call
-                }}
+                onSort={handleSort}
                 onEdit={handleEditVessel}
                 onDelete={handleDeleteVessel}
+                onToggleActive={handleToggleActive}
             />
 
             {/* Add Vessel Modal */}
@@ -144,13 +302,31 @@ export default function VesselOverviewContainer() {
                 loading={createVesselMutation.isPending}
             />
 
+            {/* Edit Vessel Modal */}
+            <EditVesselModal
+                isOpen={isEditModalOpen}
+                onClose={closeEditModal}
+                onSubmit={handleUpdateVessel}
+                vessel={selectedVessel}
+                loading={updateVesselMutation.isPending}
+            />
+
             {/* Filter Modal */}
             <FilterModal
                 isOpen={isFilterModalOpen}
                 onClose={closeFilterModal}
                 filters={filters}
-                onFiltersChange={setFilters}
+                onFiltersChange={handleFiltersChange}
                 onResetFilters={resetFilters}
+            />
+
+            {/* Delete Vessel Modal */}
+            <DeleteVesselModal
+                isOpen={isDeleteModalOpen}
+                onClose={closeDeleteModal}
+                onConfirm={handleConfirmDelete}
+                vessel={selectedVessel}
+                loading={deleteVesselMutation.isPending}
             />
         </div>
     )

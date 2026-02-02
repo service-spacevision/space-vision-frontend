@@ -1,7 +1,8 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
-import type { VesselGroup, GroupFilterOptions } from '../types'
+import type { VesselGroup, GroupFilterOptions, GetGroupedVesselsParams } from '../types'
 import { defaultFilters } from '../utils'
+import type { ViewMode } from '../_components/ViewToggle'
 
 interface GroupOverviewState {
     // UI State
@@ -9,12 +10,16 @@ interface GroupOverviewState {
     isEditModalOpen: boolean
     isDeleteModalOpen: boolean
     selectedGroup: VesselGroup | null
+    currentView: ViewMode
 
     // Filters
     filters: GroupFilterOptions
+    treeViewFilters: GetGroupedVesselsParams
 
     // Actions
     updateFilter: <K extends keyof GroupFilterOptions>(key: K, value: GroupFilterOptions[K]) => void
+    updateTreeViewFilter: <K extends keyof GetGroupedVesselsParams>(key: K, value: GetGroupedVesselsParams[K]) => void
+    setCurrentView: (view: ViewMode) => void
 
     // Modal actions
     openAddModal: () => void
@@ -33,7 +38,12 @@ export const useGroupOverviewStore = create<GroupOverviewState>()(
             isEditModalOpen: false,
             isDeleteModalOpen: false,
             selectedGroup: null,
+            currentView: 'table' as ViewMode,
             filters: defaultFilters,
+            treeViewFilters: {
+                currentPage: 1,
+                pageSize: 10
+            },
 
             // Filter actions
             updateFilter: (key, value) => set((state) => ({
@@ -44,6 +54,17 @@ export const useGroupOverviewStore = create<GroupOverviewState>()(
                     ...(key !== 'page' ? { page: 1 } : {})
                 }
             })),
+
+            updateTreeViewFilter: (key, value) => set((state) => ({
+                treeViewFilters: {
+                    ...state.treeViewFilters,
+                    [key]: value,
+                    // Reset page when changing search (except page itself)
+                    ...(key !== 'currentPage' && key !== 'pageSize' ? { currentPage: 1 } : {})
+                }
+            })),
+
+            setCurrentView: (view) => set({ currentView: view }),
 
             // Modal actions
             openAddModal: () => set({ isAddModalOpen: true }),
@@ -71,6 +92,8 @@ export const useGroupOverviewStore = create<GroupOverviewState>()(
             name: 'group-overview-storage',
             partialize: (state) => ({
                 filters: state.filters,
+                currentView: state.currentView,
+                treeViewFilters: state.treeViewFilters,
             }),
         }
     )

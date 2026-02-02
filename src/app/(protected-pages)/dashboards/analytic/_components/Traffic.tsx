@@ -12,7 +12,15 @@ import {
     createColumnHelper,
 } from '@tanstack/react-table'
 import dynamic from 'next/dynamic'
-import type { TrafficData } from '../types'
+
+type TrafficData = {
+    source: string
+    visits: number
+    uniqueVisitors: number
+    bounceRate: string
+    avgSessionDuration: string
+    progress: number
+}
 
 type TrafficTableProps = {
     data: TrafficData[]

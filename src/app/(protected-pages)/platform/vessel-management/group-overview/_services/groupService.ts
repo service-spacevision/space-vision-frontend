@@ -5,7 +5,9 @@ import type {
     CreateVesselGroupRequest,
     CreateVesselGroupResponse,
     GetVesselGroupsResponse,
-    GetVesselGroupsParams
+    GetVesselGroupsParams,
+    GetGroupedVesselsResponse,
+    GetGroupedVesselsParams
 } from '../types'
 
 export async function apiCreateVesselGroup(
@@ -41,7 +43,7 @@ export async function apiUpdateVesselGroup(
     data: Partial<CreateVesselGroupRequest>
 ): Promise<CreateVesselGroupResponse> {
     return ApiService.fetchDataWithAxios<CreateVesselGroupResponse, Partial<CreateVesselGroupRequest>>({
-        url: `/api/vessel-groups/${id}`,
+        url: `/api/vessel-groups?id=${id}`,
         method: 'put',
         data,
     })
@@ -51,7 +53,17 @@ export async function apiDeleteVesselGroup(
     id: number
 ): Promise<{ success: boolean; message: string }> {
     return ApiService.fetchDataWithAxios<{ success: boolean; message: string }>({
-        url: `/api/vessel-groups/${id}`,
+        url: `/api/vessel-groups?groupId=${id}`,
         method: 'delete',
+    })
+}
+
+export async function apiGetGroupedVessels(
+    params: GetGroupedVesselsParams = {}
+): Promise<GetGroupedVesselsResponse> {
+    return ApiService.fetchDataWithAxios<GetGroupedVesselsResponse>({
+        url: '/api/vessels/grouped',
+        method: 'get',
+        params,
     })
 }
